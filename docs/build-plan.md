@@ -39,6 +39,14 @@ Write findings to `docs/honegumi-notes.md`.
 4. A Take-it-to-Ax page and notebook for each of the first two, matching Phase 2. The two-dye page uses Honegumi's linear-constraint option if it exists (see Phase 0 notes).
 Verify each new problem with measured runs (median over several seeds, BO vs random) before writing any lesson text that claims BO wins.
 
+## Phase 1b / 1c / 2: the dilution lab, concept pages, and Ax to match
+Built in small steps from `docs/lab-build-steps.md` (L0 to L32), following `docs/lab-spec.md` (what to build),
+`docs/design-spec.md` (new look, new pages only) and the reference animation `docs/reference/robot-scene.html`.
+- 1b: the lab (`lab/dilution.html`, Compare tab), checkpoints A to D.
+- 1c: the concept pages (Bayesian optimization, Surrogate models, Acquisition functions), checkpoint E.
+- 2 (update): the existing dilution Ax page, script and notebook brought in line with the lab, then the old workspace hands dilution visitors to the lab, checkpoint F.
+Questions and decisions made along the way are in `docs/open-issues.md` under "Lab".
+
 ## Phase 4: optional
 - Game mode: pick surrogate and acquisition, fresh target each round, scoreboard, noise toggle.
 - Median-over-seeds comparison panel.

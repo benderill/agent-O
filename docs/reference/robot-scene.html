@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference prototype: dilution robot scene</title>
+<style>
+/* Reference only. This is a self-contained prototype of the lab scene, with hand-picked water volumes.
+   Port its drawing and motion into src/lab/dilution/scene.js. Do not copy its demo logic (WATER list, test loop). */
+body{margin:0;padding:16px;font-family:'IBM Plex Sans',system-ui,sans-serif;color:#3d4b59;background:#f7f9f9}
+button{min-height:44px;padding:0 16px;border:1px solid #2f5f85;color:#2f5f85;background:transparent;border-radius:4px;font:inherit}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:8px 0 0}
+.sw{width:28px;height:28px;border-radius:4px;border:1px solid #c9d1d7;display:inline-block;vertical-align:middle}
+svg{max-width:760px}
+svg text.ts{font-size:12px;fill:#3d4b59}
+</style>
+</head>
+<body>
+<svg width="100%" viewBox="0 0 680 420" role="img" aria-label="Liquid-handling robot running ten dilution tests in a vial rack">
+<defs><clipPath id="tipclip"><polygon points="-5,124 5,124 1.5,156 -1.5,156"/></clipPath></defs>
+<rect x="54" y="48" width="572" height="306" fill="#eef1f4"/>
+<rect x="54" y="296" width="572" height="58" fill="#e4e8ed"/>
+<rect x="40" y="30" width="14" height="324" fill="#9aa0a8"/>
+<rect x="626" y="30" width="14" height="324" fill="#9aa0a8"/>
+<rect x="40" y="30" width="600" height="18" rx="3" fill="#7d838c"/>
+<rect x="40" y="44" width="600" height="4" fill="#6a7079"/>
+<rect x="40" y="354" width="600" height="8" fill="#e3e6ea"/>
+<rect x="40" y="362" width="600" height="18" rx="2" fill="#b7bdc5"/>
+<rect x="70" y="284" width="50" height="70" rx="4" fill="#f4f8fb" fill-opacity="0.8" stroke="#9aa0a8" stroke-width="1"/>
+<rect id="dyeliq" x="72" y="292" width="46" height="60" fill="#1c3f9a"/>
+<ellipse id="dyesurf" cx="95" cy="292" rx="23" ry="3" fill="#4a68b8"/>
+<rect x="76" y="290" width="3" height="56" fill="#ffffff" fill-opacity="0.5"/>
+<rect x="130" y="284" width="50" height="70" rx="4" fill="#f4f8fb" fill-opacity="0.8" stroke="#9aa0a8" stroke-width="1"/>
+<rect id="waterliq" x="132" y="292" width="46" height="60" fill="#cfe6f2"/>
+<ellipse id="watersurf" cx="155" cy="292" rx="23" ry="3" fill="#e4f1f8"/>
+<rect x="136" y="290" width="3" height="56" fill="#ffffff" fill-opacity="0.7"/>
+<rect x="206" y="330" width="404" height="24" rx="3" fill="#3d4650"/>
+<rect x="206" y="322" width="404" height="8" rx="2" fill="#aeb4bc"/>
+<rect x="206" y="284" width="404" height="6" fill="#cfd4da"/>
+<rect x="206" y="284" width="6" height="46" fill="#aeb4bc"/>
+<rect x="604" y="284" width="6" height="46" fill="#aeb4bc"/>
+<g id="vials"></g>
+<g id="cam">
+<polygon id="cone" points="-3,330 3,330 10,304 -10,304" fill="#EF9F27" opacity="0"/>
+<rect x="-22" y="334" width="44" height="16" rx="3" fill="#1b1f24" stroke="#9aa0a8" stroke-width="0.8"/>
+<circle cx="0" cy="334" r="5" fill="#cfd3d8" stroke="#1b1f24" stroke-width="1.5"/>
+<circle cx="0" cy="334" r="2" fill="#1b1f24"/>
+</g>
+<g id="head">
+<rect x="-26" y="48" width="52" height="8" rx="2" fill="#4a5058"/>
+<rect x="-26" y="28" width="52" height="24" rx="4" fill="#5f6670"/>
+<circle id="led" cx="18" cy="40" r="3" fill="#5DCAA5"/>
+<rect id="rail" x="-3" y="52" width="6" height="160" fill="#8b919a"/>
+<g id="zslide">
+<rect x="-13" y="84" width="26" height="16" rx="3" fill="#5f6670"/>
+<g id="plunger"><rect x="-6" y="52" width="12" height="7" rx="2" fill="#2f5f85"/><rect x="-2" y="59" width="4" height="11" fill="#9aa0a8"/></g>
+<rect x="-8" y="70" width="16" height="46" rx="3" fill="#eceef1" stroke="#8b919a" stroke-width="1"/>
+<rect x="3" y="71" width="4" height="44" fill="#d5d9de"/>
+<rect x="-8" y="104" width="16" height="4" fill="#2f5f85"/>
+<rect x="-5" y="76" width="8" height="8" fill="#ffffff" stroke="#9aa0a8" stroke-width="0.5"/>
+<rect x="-6" y="116" width="12" height="9" rx="2" fill="#8b919a"/>
+<polygon points="-5,124 5,124 1.5,156 -1.5,156" fill="#f4f6f8" stroke="#8b919a" stroke-width="0.8"/>
+<g clip-path="url(#tipclip)"><rect id="tipfill" x="-6" y="156" width="12" height="0" fill="#1c3f9a"/></g>
+</g>
+</g>
+<text class="ts" x="95" y="402" text-anchor="middle">Dye</text>
+<text class="ts" x="155" y="402" text-anchor="middle">Water</text>
+<text class="ts" x="408" y="402" text-anchor="middle">Vial rack, camera underneath</text>
+<text class="ts" x="228" y="238" text-anchor="middle">Target</text>
+</svg>
+<div class="row">
+<button id="pp" onclick="toggle()">Pause</button>
+<button onclick="nextTest()">Next test</button>
+<span id="status" aria-live="polite">Starting</span>
+</div>
+<div class="row">
+<span id="recipe">Test 1 of 10</span>
+<span>Mixed <span id="sw1" class="sw" style="background:#fff"></span></span>
+<span>Target <span id="sw2" class="sw"></span></span>
+<span>Color distance <b id="de">-</b></span>
+<span>Best so far <b id="best">-</b></span>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+/* Color model: same as src/problems/color-model.js. In the real code import it, do not copy it. */
+const dil=w=>{const c=1/(1+w);return[Math.exp(-2.6*c),Math.exp(-1.5*c),Math.exp(-0.35*c)]};
+const css=r=>'rgb('+r.map(v=>Math.round(v*255)).join(',')+')';
+const lite=r=>r.map(v=>v+(1-v)*0.3);
+const lin=v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);
+const lab=r=>{const R=lin(r[0]),G=lin(r[1]),B=lin(r[2]);const X=0.4124564*R+0.3575761*G+0.1804375*B,Y=0.2126729*R+0.7151522*G+0.072175*B,Z=0.0193339*R+0.119192*G+0.9503041*B;const f=t=>t>0.008856?Math.cbrt(t):7.787*t+16/116;const fx=f(X/0.95047),fy=f(Y),fz=f(Z/1.08883);return[116*fy-16,500*(fx-fy),200*(fy-fz)]};
+const dE=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+const TARGET=dil(11),TLAB=lab(TARGET);
+/* Demo only: hand-picked water volumes. In the real lab the optimizer proposes these. */
+const WATER=[3,22,7,12,14,10,9.5,11.5,10.5,11.2];
+const N=10,DX=95,TX=155,HOME=190,TRAVEL=80,CAMHOME=408,FULL=60,VB=320;
+const VX=Array.from({length:11},(_,i)=>228+i*36);
+const WCOL=[0.81,0.9,0.95];
+const ease=p=>p<0.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const volH=w=>6+34*Math.sqrt(w/30);
+const S={hx:HOME,hy:TRAVEL,tip:0,tipc:dil(0),flash:0,led:0,camx:CAMHOME,dye:FULL,water:FULL,vh:Array(11).fill(0),vc:Array(11).fill(dil(0))};
+S.vh[0]=volH(11);S.vc[0]=TARGET;
+const vg=$('vials'),vl=[],vs=[];
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+VX.forEach((x,i)=>{
+vl.push(el('path',{},vg));
+vs.push(el('ellipse',{cx:x,rx:8.5,ry:2.5},vg));
+el('path',{d:'M'+(x-10)+' 268 V314 Q'+(x-10)+' 322 '+x+' 322 Q'+(x+10)+' 322 '+(x+10)+' 314 V268',fill:'#ffffff','fill-opacity':0.35,stroke:'#8b919a','stroke-width':1.2},vg);
+el('ellipse',{cx:x,cy:268,rx:10,ry:3,fill:'none',stroke:'#8b919a','stroke-width':1.2},vg);
+el('rect',{x:x-7,y:274,width:2,height:36,fill:'#ffffff','fill-opacity':0.7},vg);
+const t=el('text',{class:'ts',x:x,y:258,'text-anchor':'middle'},vg);t.textContent=i===0?'T':String(i)});
+let test=-1,best=null,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,phases=[],pi=0,pt=0,from={};
+function mv(x,label){return{d:800,label,led:0,init:()=>{from.hx=S.hx},f:p=>{S.hx=from.hx+(x-from.hx)*ease(p)}}}
+function dn(y,label){return{d:500,label,led:0,init:()=>{from.hy=S.hy;from.ty=typeof y==='function'?y():y},f:p=>{S.hy=from.hy+(from.ty-from.hy)*ease(p)}}}
+function up(label){return{d:500,label,led:0,init:()=>{from.hy=S.hy},f:p=>{S.hy=from.hy+(TRAVEL-from.hy)*ease(p)}}}
+function asp(col,key,drop,label){return{d:700,label,led:0,init:()=>{S.tipc=col;from.lv=S[key]},f:p=>{const e=ease(p);S.tip=e;S[key]=from.lv-drop*e}}}
+/* Dip depth follows the liquid surface: tip bottom = surface + 8 px. Tip bottom is 156 + hy. */
+const topDye=()=>352-S.dye+8-156;
+const topWater=()=>352-S.water+8-156;
+function build(){
+const k=(test%N)+1,w=WATER[test%N],wx=VX[k];
+$('recipe').textContent='Test '+(test%N+1)+' of '+N+': 1 ml dye + '+w+' ml water, vial '+k;
+$('sw1').style.background='#ffffff';$('de').textContent='-';
+const fin=dil(w);
+return[
+mv(DX,'Moving to the dye reservoir'),dn(topDye,'Lowering the pipette into the dye'),asp(dil(0),'dye',3,'Taking up 1 ml of dye'),up('Lifting the pipette'),
+mv(wx,'Moving to vial '+k),dn(134,'Lowering the pipette'),
+{d:700,label:'Adding 1 ml of dye to the empty vial',led:0,init:()=>{S.vc[k]=dil(0)},f:p=>{S.tip=1-ease(p);S.vh[k]=volH(0)*ease(p)}},
+up('Lifting the pipette'),
+mv(TX,'Moving to the water reservoir'),dn(topWater,'Lowering the pipette into the water'),asp(WCOL,'water',w*0.3,'Taking up '+w+' ml of water'),up('Lifting the pipette'),
+mv(wx,'Moving back to vial '+k),dn(134,'Lowering the pipette'),
+{d:1100,label:'Adding '+w+' ml of water',led:0,init:()=>{},f:p=>{const e=ease(p);S.tip=1-e;S.vh[k]=volH(w*e);S.vc[k]=dil(w*e)}},
+up('Lifting the pipette'),
+{d:600,label:'Mixing',led:0,init:()=>{from.hx=S.hx},f:p=>{S.hx=from.hx+Math.sin(p*20)*2}},
+{d:2800,label:'Camera comparing the target vial with vial '+k,led:1,init:()=>{from.cx=S.camx;const d=dE(lab(fin),TLAB);$('sw1').style.background=css(fin);$('de').textContent=d.toFixed(1);best=best===null?d:Math.min(best,d);$('best').textContent=best.toFixed(1)},f:p=>{
+if(p<0.2){S.camx=from.cx+(VX[0]-from.cx)*ease(p/0.2);S.flash=0}
+else if(p<0.45){S.camx=VX[0];S.flash=1}
+else if(p<0.6){S.camx=VX[0]+(wx-VX[0])*ease((p-0.45)/0.15);S.flash=0}
+else if(p<0.9){S.camx=wx;S.flash=1}
+else{S.camx=wx+(CAMHOME-wx)*ease((p-0.9)/0.1);S.flash=0}}},
+mv(HOME,'Returning to the start')
+]}
+function nextTest(){test++;if(test%N===0){for(let i=1;i<11;i++){S.vh[i]=0}S.dye=FULL;S.water=FULL;best=null;$('best').textContent='-'}phases=build();pi=0;pt=0;S.tip=0;S.flash=0;S.hy=TRAVEL;S.hx=HOME;S.camx=CAMHOME;phases[0].init&&phases[0].init()}
+function toggle(){playing=!playing;$('pp').textContent=playing?'Pause':'Play'}
+function draw(){
+$('head').setAttribute('transform','translate('+S.hx.toFixed(1)+',0)');
+$('zslide').setAttribute('transform','translate(0,'+S.hy.toFixed(1)+')');
+$('rail').setAttribute('height',(54+S.hy).toFixed(1));
+$('plunger').setAttribute('transform','translate(0,'+((1-S.tip)*5).toFixed(1)+')');
+const th=S.tip*32;$('tipfill').setAttribute('y',156-th);$('tipfill').setAttribute('height',th);$('tipfill').setAttribute('fill',css(S.tipc));
+vl.forEach((p,i)=>{const x=VX[i],h=Math.max(S.vh[i],0),t=VB-h,on=h>0.5;p.setAttribute('d','M'+(x-8.5)+' '+t+' H'+(x+8.5)+' V'+(VB-5)+' Q'+(x+8.5)+' '+VB+' '+x+' '+VB+' Q'+(x-8.5)+' '+VB+' '+(x-8.5)+' '+(VB-5)+' Z');p.setAttribute('fill',css(S.vc[i]));p.setAttribute('opacity',on?1:0);vs[i].setAttribute('cy',t);vs[i].setAttribute('fill',css(lite(S.vc[i])));vs[i].setAttribute('opacity',on?1:0)});
+$('dyeliq').setAttribute('y',352-S.dye);$('dyeliq').setAttribute('height',S.dye);$('dyesurf').setAttribute('cy',352-S.dye);
+$('waterliq').setAttribute('y',352-S.water);$('waterliq').setAttribute('height',S.water);$('watersurf').setAttribute('cy',352-S.water);
+$('cam').setAttribute('transform','translate('+S.camx.toFixed(1)+',0)');
+$('cone').setAttribute('opacity',(S.flash*0.4).toFixed(2));
+$('led').setAttribute('fill',S.led?'#EF9F27':'#5DCAA5');
+}
+let last=0;
+function frame(t){
+const dt=last?Math.min(t-last,60):0;last=t;
+if(playing){
+const ph=phases[pi];pt+=dt;
+const p=Math.min(pt/ph.d,1);ph.f(p);S.led=ph.led;
+$('status').textContent=ph.label;
+if(p>=1){pi++;pt=0;if(pi>=phases.length){nextTest();}else{phases[pi].init&&phases[pi].init()}}
+}
+draw();requestAnimationFrame(frame)}
+$('sw2').style.background=css(TARGET);
+nextTest();
+if(!playing){$('pp').textContent='Play'}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
