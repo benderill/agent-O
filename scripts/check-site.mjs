@@ -302,6 +302,15 @@ async function actCompare(page, url) {
   await slot('B').locator('select[data-k="lab"]').selectOption({ index: 1 });
   if (!(await filled('B')) || (await slot('B').locator('.src').innerText()).toLowerCase() !== 'saved from the lab') bad.push('the lab run should move into slot B');
   if (await filled('C')) bad.push('slot C should be free after the move');
+  // D5: the progress chart has a line and an end label per run, and the random-search reference.
+  const lines = await page.locator('#progress .c-line').count();
+  if (lines !== 2) bad.push(`progress chart: expected 2 run lines, got ${lines}`);
+  const chartText = await page.locator('#progress').textContent();
+  for (const t of ['Run A', 'Run B', 'Random search, for reference', 'Below 2: hard to tell apart']) if (!chartText.includes(t)) bad.push(`progress chart is missing "${t}"`);
+  if (!(await page.locator('#progress .c-ref').count())) bad.push('progress chart: random-search reference missing');
+  await page.evaluate(() => window.__store.clear());
+  await page.reload({ waitUntil: 'networkidle' });
+  if (!(await page.locator('#noResults').isVisible()) || (await page.locator('#results').isVisible())) bad.push('with no runs, the results should give way to a hint');
   return bad;
 }
 

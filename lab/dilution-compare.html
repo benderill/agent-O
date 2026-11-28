@@ -45,6 +45,15 @@
     <p class="banner" id="storeProblem" role="status" hidden></p>
     <div class="slots" id="slots"></div>
   </section>
+
+  <p class="note no-results" id="noResults">Run at least one setting to see the comparison here.</p>
+  <div id="results" hidden>
+    <section class="progress" aria-labelledby="hProgress">
+      <div class="sec-head"><h2 id="hProgress">Progress</h2><span class="aside">Best color distance so far, test by test</span></div>
+      <div class="chart"><svg id="progress" role="img" aria-label="Progress chart"></svg></div>
+      <p class="note">Each run has its own line style and marker: Run A solid with circles, Run B dashed with squares, Run C dotted with triangles. The dashed line at 2 marks where colors become hard to tell apart. The thin dotted line is the median of 20 random-search runs from the same starting tests, for reference.</p>
+    </section>
+  </div>
 </main>
 
 <section class="band-sage" aria-labelledby="hTry">

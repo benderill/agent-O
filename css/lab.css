@@ -111,3 +111,24 @@
 .slot .param label { display: flex; justify-content: space-between; gap: 8px; }
 .slot .param output { font-family: var(--mono); color: var(--navy); }
 .slot-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Compare: results */
+.no-results { margin-top: 24px; }
+#results > section { margin-top: 40px; }
+.chart svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.chart text { font-family: var(--sans); }
+.c-label { font-size: 11px; fill: var(--slate); }
+.c-strong { fill: var(--navy); font-weight: 600; }
+.c-axis { stroke: var(--line); }
+.c-grid { stroke: var(--dove); }
+.c-shared { fill: var(--dove); opacity: 0.6; }
+.c-threshold { stroke: var(--pine); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.c-ref { fill: none; stroke: var(--slate); stroke-width: 1.5; stroke-dasharray: 1 4; stroke-linecap: round; }
+.c-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.c-line.c-A { stroke: var(--steel); }
+.c-line.c-B { stroke: var(--pine); }
+.c-line.c-C { stroke: var(--navy); }
+.c-mark { stroke: var(--mist); stroke-width: 1; }
+.c-mark.c-A { fill: var(--steel); }
+.c-mark.c-B { fill: var(--pine); }
+.c-mark.c-C { fill: var(--navy); }
