@@ -35,6 +35,8 @@ const PAGES = [
   { name: 'ackley-6d', path: '?problem=ackley&dim=6', act: actRunOnly },
   { name: 'lesson', path: 'lessons/surrogate-acquisition.html', layoutKnown: true }, // see docs/open-issues.md
   { name: 'ax-dilution', path: 'ax/dilution.html', act: actAx },
+  { name: 'lab-run', path: 'lab/dilution.html', act: actLab },
+  { name: 'lab-compare', path: 'lab/dilution-compare.html' },
 ];
 
 async function actWorkspace(page) {
@@ -87,6 +89,13 @@ async function actRunOnly(page) {
   return bad;
 }
 
+/** The lab's Run page. Filled in step by step (L8 to L11). */
+async function actLab(page) {
+  const bad = [];
+  if (!(await page.locator('#startBtn').isVisible())) bad.push('Start run is not visible');
+  return bad;
+}
+
 async function actAx(page) {
   const bad = [];
   const code = await page.locator('#code').innerText();
@@ -111,7 +120,7 @@ async function checkLayout(page, label) {
     const out = [];
     const de = document.documentElement;
     if (de.scrollWidth > de.clientWidth + 1) out.push(`${label}: horizontal scroll (${de.scrollWidth} > ${de.clientWidth})`);
-    const sel = 'button, select, input[type=number], .sitelinks a, .catalog a, .btn, .btn-light, .check, .links a';
+    const sel = 'button, select, input[type=number], .sitelinks a, .catalog a, .btn, .btn-light, .check, .links a, .nav a, .tabs a, .site-foot a';
     for (const el of document.querySelectorAll(sel)) {
       const r = el.getBoundingClientRect();
       if (!r.width || getComputedStyle(el).visibility === 'hidden') continue;

@@ -10,7 +10,7 @@ import { PROBLEMS } from '../src/problems/index.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = 'benderill/agent-O';
-const pages = ['index.html', 'lessons/surrogate-acquisition.html', ...readdirSync(join(root, 'ax')).filter((f) => f.endsWith('.html')).map((f) => `ax/${f}`)];
+const pages = ['index.html', 'lessons/surrogate-acquisition.html', ...readdirSync(join(root, 'lab')).filter((f) => f.endsWith('.html')).map((f) => `lab/${f}`), ...readdirSync(join(root, 'ax')).filter((f) => f.endsWith('.html')).map((f) => `ax/${f}`)];
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const attrs = (html) => [...html.matchAll(/\s(?:href|src)="([^"]*)"/g)].map((m) => m[1]);
 

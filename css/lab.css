@@ -1,0 +1,70 @@
+/* Lab pages (lab/*.html). Builds on css/site.css; colors only from its custom properties.
+   Desktop: controls row (optimizer | bench), then Lab on the left and Surrogate over Acquisition on the right,
+   then the terminal. Phone (below 880px): optimizer, bench, surrogate, acquisition, lab, terminal. */
+.lab-main { padding-top: 32px; }
+.row2 { display: flex; flex-wrap: wrap; gap: 32px 40px; }
+.row2 > * { flex: 1 1 420px; min-width: 0; }
+.row2 > .bench { flex-basis: 480px; }
+
+/* Optimizer controls */
+.opt-fields { display: flex; flex-wrap: wrap; gap: 12px; }
+.opt-fields .field { flex: 1 1 230px; }
+.opt-fields.locked .field { opacity: 0.6; }
+.param { margin-top: 12px; max-width: 360px; }
+.param label { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+.param output { font-family: var(--mono); color: var(--navy); }
+.run-line { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+.run-line .status { font-size: 14px; color: var(--navy); }
+.confirm { margin-top: 14px; padding: 8px 0 8px 14px; border-left: 3px solid var(--danger); font-size: 14px; line-height: 1.6; color: var(--navy); }
+.confirm .buttons { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px; }
+.lock-note { font-size: 13px; }
+
+/* Bench controls */
+.gauges { display: flex; flex-wrap: wrap; gap: 14px 18px; }
+.gauge { flex: 1 1 110px; min-width: 100px; }
+.gauge .top { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; margin-bottom: 4px; }
+.gauge b { font-weight: 600; color: var(--navy); }
+.gauge .bar { height: 8px; background: var(--dove); border-radius: 2px; overflow: hidden; }
+.gauge .fill { height: 100%; width: 100%; background: var(--steel); }
+.gauge .state { font-size: 12px; min-height: 18px; }
+.gauge[data-status="low"] .fill { background: var(--warn); }
+.gauge[data-status="low"] .state { color: var(--warn); }
+.gauge[data-status="empty"] .fill { background: var(--danger); }
+.gauge[data-status="empty"] .state { color: var(--danger); font-weight: 600; }
+.bench-buttons { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; }
+.banner { margin-top: 14px; padding: 8px 0 8px 14px; border-left: 3px solid var(--danger); font-size: 14px; color: var(--navy); }
+.caption { margin-top: 10px; font-size: 13px; }
+
+/* Lab and plots */
+.stage { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start; }
+.stage > .lab { flex: 1.2 1 520px; min-width: 0; }
+.stage > .plots { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+@media (max-width: 879px) {
+  .stage > .plots { order: 1; }
+  .stage > .lab { order: 2; }
+}
+.scene-box { width: 100%; aspect-ratio: 600 / 370; background: var(--dove); display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; font-size: 14px; }
+.readouts { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; font-size: 14px; }
+.readouts b { color: var(--navy); font-weight: 600; }
+.status-line { flex: 1 1 100%; color: var(--navy); }
+.dots { display: inline-flex; gap: 5px; list-style: none; margin: 0; padding: 0; }
+.dots li { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--steel); }
+.dots li[data-s="done"] { background: var(--steel); }
+.dots li[data-s="current"] { background: var(--mist-blue); box-shadow: 0 0 0 2px var(--navy); }
+.swatch { display: inline-block; width: 28px; height: 28px; border-radius: 4px; border: 1px solid var(--line); vertical-align: middle; background: var(--white); }
+.plot svg { width: 100%; height: auto; display: block; overflow: visible; }
+.plot .links { margin-top: 6px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 0 16px; }
+.plot .links a { min-height: 44px; display: inline-flex; align-items: center; }
+.plot .empty { font-size: 13px; }
+
+/* Terminal */
+.terminal { margin-top: 36px; }
+.term {
+  background: var(--navy); color: var(--mist-blue); padding: 16px 20px; font-family: var(--mono); font-size: 13px; line-height: 22px;
+  white-space: pre; overflow: auto; max-height: 360px; min-height: 120px; margin: 0;
+}
+.term .t-bo { color: var(--term-bo); }
+.term .t-bench { color: var(--term-bench); }
+.term .t-camera { color: var(--term-camera); }
+.term .t-you { color: var(--term-you); }
+.phone-note { margin-top: 20px; font-size: 13px; }

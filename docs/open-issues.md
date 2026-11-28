@@ -23,6 +23,10 @@ Resolved at Checkpoint A (owner, 2026-11-28). All of these are now written into 
 - The extra events (`started`, `resumed`, `notice`, `emptied`, `bound`) and `createLab({ makeProblem, config, buildScript, camera })` are approved. The shared lab code is generic (points are arrays, supplies are keyed by liquid).
 - "Home" in the board footer links to the old workspace (`index.html`) until a new Home page exists.
 
+Checkpoint B notes (decided, tell the owner):
+- **Colors beyond the design spec's eight.** The board itself uses red `#a32d2d` (Cancel), a field border `#c9d1d7` and three terminal tag colors, and the spec asks for an amber "low" gauge. These are defined once in `css/site.css` as extra roles: `--danger`, `--warn` (`#8a5300`, 6.2:1 on mist), `--line`, `--field`, `--term-*`. The gauges use steel blue, not the board's physical dye blue, because only the scene may use physical colors.
+- **"About surrogate models / acquisition functions" links** under the plots are left out until those pages exist (checkpoint E), like the nav.
+
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 
 ## Lesson page (`lessons/surrogate-acquisition.html`)
