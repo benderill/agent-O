@@ -14,9 +14,9 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 - Commit only after `npm test` and the browser check both exit 0 (do not pipe the check through `tail` before `&&`).
 
 ## Status
-- Last completed step: N5.2.
+- Last completed step: N5.3.
 - Step in progress: none.
-- Next action: N5.3: copy back from the scratchpad n5hold folder src/lab/engine.js, src/lab/log.js, src/lab/ui/readouts.js, src/lab/dilution/plot-view.js, src/lab/dilution/record.js, src/lab/campaign.js, tests/lab-batch.test.js and scripts/check-site.mjs (the full N5 browser block), run the gate, commit 'lab: N5.3 Running a round'.
+- Next action: N5.4 Compare for batches: slot extra field 'Tests per round' (1/2/3) through campaignSettings; preset 'Compare tests per round: 1, 2, 3'; progress chart draws light vertical lines at round boundaries (roundStarts(planRounds(10, batch)) for runs with batch > 1); the takeaway mentions the round count; the summary table row 'Tests per round'. Then lab-shots state 'round' (paused mid-round) and the final report docs/next-build-report.md.
 
 ## Steps
 | Step | Title | State |
@@ -35,8 +35,8 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 | N4.5 | Compare and presets for noise | done |
 | N5.1 | Tests per round control and plan | done |
 | N5.2 | Kriging-believer proposals | done |
-| N5.3 | Running a round (supplies, deferred refit, cancel) | next |
-| N5.4 | Compare and plots for batches | |
+| N5.3 | Running a round (supplies, deferred refit, cancel) | done |
+| N5.4 | Compare and plots for batches | next |
 | Report | docs/next-build-report.md | |
 
 ## Decisions (and why)
@@ -58,6 +58,7 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 10. **N4.5 Compare under noise.** The told preset adds a no-noise reference slot; a noise-free run's answer is its best test's water; answers are scored by true distance; the chart still plots readings. Report: median |pick - 11| 0.40 ml told vs 0.78 ml not told (20 seeds, sd 1.5).
 11. **N5.1 rounds include the starting tests** (10 = 3+3+3+1 literally: round 2 is starting test 4 plus two model picks). Why: the plan's own numbers; see docs/open-issues.md. In this commit the setting is shown and stored; the engine runs rounds from N5.3.
 12. **N5.2 believer spacing.** A believed point rules out candidates within 0.02 of the unit axis, and the believer lowers EI's reference to the believed means. Why: with a confident model the picks were 0.1 ml apart.
+13. **N5.3 fits and report numbers.** Fits to real data: batch 3 makes 3, batch 2 makes 4, batch 1 refits every test. First test below 2: batch 1 at 5, batch 2 at 5, batch 3 at 7.
 
 ## Open questions
 - None yet that block the work.

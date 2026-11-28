@@ -24,10 +24,16 @@ const FORMATS = {
     const note = d.i === 1 && d.seed != null ? ` (${d.sameStart ? 'fixed start' : 'seeded start'}, seed ${d.seed})` : '';
     return [['bo', `start point ${d.i} of ${d.of}: x=${pt(d.x, d.units)}${note}`]];
   },
-  random: (d) => [['bo', `random x=${pt(d.x, d.units)}`]],
+  random: (d) => [['bo', `random x=${pt(d.x, d.units)}${d.believer ? ' (believer)' : ''}`]],
   // Told about the noise: noise=<sd>; otherwise the readings are treated as exact: jitter=1e-4.
   fit: (d) => [['bo', `fit GP(kernel=${d.kernel}, lengthscale=${n2(d.lengthscale)}, ${d.noise > 0 ? `noise=${num(d.noise)}` : `jitter=${sci(d.jitter)}`}) on n=${d.n}`]],
-  acq: (d) => [['bo', `acq=${d.label} best_f=${n2(d.best)} argmax x=${pt(d.x, d.units)} value=${d.value.toFixed(3)}`]],
+  acq: (d) => [['bo', `acq=${d.label} best_f=${n2(d.best)} argmax x=${pt(d.x, d.units)} value=${d.value.toFixed(3)}${d.believer ? ' (believer)' : ''}`]],
+  // N5: a round of tests chosen together.
+  round: (d) => {
+    const what = d.proposals && d.starts ? `${d.starts} starting test${d.starts === 1 ? '' : 's'} and proposing ${d.proposals}` : d.proposals ? `proposing ${d.proposals} test${d.proposals === 1 ? '' : 's'}` : `${d.starts} starting test${d.starts === 1 ? '' : 's'}`;
+    return [['bo', `round ${d.round} of ${d.of}: ${what}`]];
+  },
+  'round-done': (d) => [['bo', `round ${d.round} done: the model learns from its ${d.tests} test${d.tests === 1 ? '' : 's'} now`]],
   bound: (d) => {
     const where = d.dims > 1 ? `${d.side} bound of ${d.name}` : `${d.side} bound`;
     return [['bo', `proposal at ${where} (${num(d.value)}${d.unit ? ` ${d.unit}` : ''}): ${d.acquisitionLabel.toLowerCase()} is highest in the unexplored region`]];

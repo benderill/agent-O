@@ -83,6 +83,8 @@ Next build, N2 to N5 (decided while working; also in docs/next-build-progress.md
 - **Run now cards are long**: with range, reuse, noise, seed and the toggle, Run now is 9 Tab stops below the surrogate select. A "More settings" disclosure could fold the N3/N4 fields.
 - **N5.1: rounds include the starting tests.** The plan's "10 = 3+3+3+1" is read literally: the rounds split all ten tests, so with 3 per round the fixed start fills round 1 (tests 1 to 3) and the first slot of round 2 (test 4), whose other two tests are model picks made from three data points. The alternative (the four starting tests first, then rounds over six) would give 4, 3, 3.
 - **N5.2: a minimum spacing in a round.** With a confident model the believer's EI collapses next to a believed point but still peaks right beside it (after six tests the three picks were 0.1 ml apart: 11.7, 11.8 and 11.6 ml). Besides the believer, a believed point now rules out candidates within 0.02 of the unit axis (about 0.3 ml near 11 ml), so a round makes three distinct vials. The believer also lowers EI's reference value to the believed means, as the method does.
+- **N5.3: fits per round.** "Not refit between tests of a round" is tested by counting fits to real data: batch 3 makes 3 (rounds 2 to 4), batch 2 makes 4 (rounds 2 to 5), batch 1 refits after every test. Inside a round the plots ask the model again and get the frozen one.
+- **N5 report: first test below 2, default settings** (GP RBF + EI, 30 ml vial, seed 1): batch 1 at test 5, batch 2 at test 5, batch 3 at test 7 (best 0.06, 0.06 and 0.48).
 
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 

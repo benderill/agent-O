@@ -200,11 +200,24 @@ async function actLab(page, url) {
   if (!/^[\d.]+ ml, [\d.]+ ± [\d.]+$/.test(await page.locator('#pick').innerText())) bad.push(`model's pick readout: "${await page.locator('#pick').innerText()}"`);
   if ((await page.locator('#surPlot .p-pick').count()) !== 1) bad.push("the surrogate plot should mark the model's pick");
   if (!(await page.locator('#statusLine').innerText()).startsWith("Run finished. Model's pick:")) bad.push(`noise run summary: "${await page.locator('#statusLine').innerText()}"`);
-  // N5.1: tests per round and the plan line.
+  // N5: tests per round. The plan line, the round note in the middle of round 3, and Cancel mid-round.
   await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
   if ((await page.locator('#roundPlan').innerText()) !== 'rounds: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1') bad.push(`round plan for 1: ${await page.locator('#roundPlan').innerText()}`);
   await page.selectOption('#batch', '3');
   if ((await page.locator('#roundPlan').innerText()) !== 'rounds: 3, 3, 3, 1') bad.push(`round plan for 3: ${await page.locator('#roundPlan').innerText()}`);
+  await page.evaluate(() => {
+    const l = window.__lab;
+    l.on('round-test', (d) => d.round === 3 && d.index === 2 && l.pause());
+    l.on('short', (d) => setTimeout(() => l.state === 'waiting' && d.short.forEach((k) => l.addSupply(k)), 0));
+  });
+  await page.click('[data-act="start"]');
+  await page.waitForFunction(() => window.__lab.state === 'paused', null, { timeout: 20000 });
+  const roundNote = await page.locator('#acqPlot').textContent();
+  if (!roundNote.includes('Waiting for the round to finish (test 2 of 3)')) bad.push(`mid-round note: "${roundNote}"`);
+  if (!(await page.locator('#term').innerText()).includes('round 3 of 4: proposing 3 tests')) bad.push('the terminal should name round 3');
+  await page.click('[data-act="cancel"]');
+  await page.click('[data-act="yes"]');
+  if ((await state()) !== 'idle' || (await page.evaluate(() => window.__lab.freeVials())) !== 10) bad.push('Cancel mid-round should end the run and empty the vials');
   // N3.2: reuse. A finished run, then narrow to 7 to 16 ml and reuse its tests there: the terminal says [reuse], the
   // first test is a model pick, and the run makes 10 new tests.
   await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
