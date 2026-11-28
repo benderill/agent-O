@@ -200,6 +200,11 @@ async function actLab(page, url) {
   if (!/^[\d.]+ ml, [\d.]+ ± [\d.]+$/.test(await page.locator('#pick').innerText())) bad.push(`model's pick readout: "${await page.locator('#pick').innerText()}"`);
   if ((await page.locator('#surPlot .p-pick').count()) !== 1) bad.push("the surrogate plot should mark the model's pick");
   if (!(await page.locator('#statusLine').innerText()).startsWith("Run finished. Model's pick:")) bad.push(`noise run summary: "${await page.locator('#statusLine').innerText()}"`);
+  // N5.1: tests per round and the plan line.
+  await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
+  if ((await page.locator('#roundPlan').innerText()) !== 'rounds: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1') bad.push(`round plan for 1: ${await page.locator('#roundPlan').innerText()}`);
+  await page.selectOption('#batch', '3');
+  if ((await page.locator('#roundPlan').innerText()) !== 'rounds: 3, 3, 3, 1') bad.push(`round plan for 3: ${await page.locator('#roundPlan').innerText()}`);
   // N3.2: reuse. A finished run, then narrow to 7 to 16 ml and reuse its tests there: the terminal says [reuse], the
   // first test is a model pick, and the run makes 10 new tests.
   await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });

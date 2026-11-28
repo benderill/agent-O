@@ -16,6 +16,7 @@ import { mountEquipment } from './equipment-controls.js';
 import { mountSearchRange } from './range-controls.js';
 import { mountReuse } from './reuse-controls.js';
 import { mountNoise, mountNoiseTold } from './noise-controls.js';
+import { mountBatch } from '../ui/batch-controls.js';
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -83,6 +84,7 @@ mountOptimizerControls(lab, runner, {
 // Both also change which earlier tests can be reused.
 const reuse = mountReuse(lab, $('reuse'));
 const searchRange = mountSearchRange(lab, $('searchRange'), { onChange: () => { reuse.sync(); plots.draw(); } });
+mountBatch(lab, $('batchField'));
 const told = mountNoiseTold(lab, $('toldField'));
 mountNoise(lab, $('noiseSet'), { onChange: () => told.render() });
 $('surrogate').addEventListener('change', () => told.render());

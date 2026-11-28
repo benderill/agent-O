@@ -14,9 +14,9 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 - Commit only after `npm test` and the browser check both exit 0 (do not pipe the check through `tail` before `&&`).
 
 ## Status
-- Last completed step: N4.5.
+- Last completed step: N5.1.
 - Step in progress: none.
-- Next action: N5.1 Tests per round: group 3 Strategy gets a select 'Tests per round' 1/2/3 (setting batch, default 1) with the plan line 'rounds: 3, 3, 3, 1' (a pure planRounds(budget, k, nStart) in src/lab/rounds.js: the 4 starting tests stay one proposal, then rounds of k over the remaining 6 (decide: does the plan count the start as rounds? The plan says 10 = 3+3+3+1, so rounds over all 10 tests, the start being tests 1-4 inside them; record the reading). Record batch. Then N5.2 believer proposals in the Optimizer (proposeBatch(k) with fake means, lengthscale fitted once).
+- Next action: N5.2 and N5.3 are written and tested (kept in the scratchpad n5hold folder during the N5.1 commit): copy back src/optimizer.js, src/surrogates/gp.js and tests/lab-believer.test.js for N5.2 (proposeBatch with the kriging believer, BATCH_SPACING 0.02, GP fixed lengthscale, step({ x })); then the engine, log, readouts, plot-view, record, campaign, tests/lab-batch.test.js and the full check-site.mjs for N5.3. If the scratchpad is gone, rebuild from the spec text in docs/lab-spec.md.
 
 ## Steps
 | Step | Title | State |
@@ -33,8 +33,8 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 | N4.3 | Best seen and the model's pick | done |
 | N4.4 | Plots under noise (band, true curve) | done |
 | N4.5 | Compare and presets for noise | done |
-| N5.1 | Tests per round control and plan | next |
-| N5.2 | Kriging-believer proposals | |
+| N5.1 | Tests per round control and plan | done |
+| N5.2 | Kriging-believer proposals | next |
 | N5.3 | Running a round (supplies, deferred refit, cancel) | |
 | N5.4 | Compare and plots for batches | |
 | Report | docs/next-build-report.md | |
@@ -56,6 +56,7 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 8. **N4.1 noise in the engine.** The engine draws the noise at the camera action from a stream seeded by the run's seed and records the measured value through opt.step({ y }); the terminal never prints the true value. Why: the camera line precedes the record; see docs/open-issues.md.
 9. **N4.4 band.** Wider with noise at the tested points (3.9 vs 0.9), but over the whole axis the noise-free band is wider (short length-scale). Why recorded: the plan's check is at a tested point.
 10. **N4.5 Compare under noise.** The told preset adds a no-noise reference slot; a noise-free run's answer is its best test's water; answers are scored by true distance; the chart still plots readings. Report: median |pick - 11| 0.40 ml told vs 0.78 ml not told (20 seeds, sd 1.5).
+11. **N5.1 rounds include the starting tests** (10 = 3+3+3+1 literally: round 2 is starting test 4 plus two model picks). Why: the plan's own numbers; see docs/open-issues.md. In this commit the setting is shown and stored; the engine runs rounds from N5.3.
 
 ## Open questions
 - None yet that block the work.

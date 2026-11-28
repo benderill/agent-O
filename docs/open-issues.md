@@ -81,6 +81,7 @@ Next build, N2 to N5 (decided while working; also in docs/next-build-progress.md
 - **N4.5: the progress chart still plots readings** (best seen). Under noise those can dip below what the model believes; the takeaway and the table use the picks.
 - **N4 report (scripts/noise-report.mjs, tested).** Noise sd 1.5, seeds 1 to 20, GP RBF + EI, default equipment. Distance of the model's pick from 11 ml: median 0.40 ml told, 0.78 ml not told (worst 1.20 ml against 7.99 ml). True color distance at the pick: median 0.55 told, 0.98 not told. The lowest reading's water: median 0.40 ml told, 0.61 ml not told.
 - **Run now cards are long**: with range, reuse, noise, seed and the toggle, Run now is 9 Tab stops below the surrogate select. A "More settings" disclosure could fold the N3/N4 fields.
+- **N5.1: rounds include the starting tests.** The plan's "10 = 3+3+3+1" is read literally: the rounds split all ten tests, so with 3 per round the fixed start fills round 1 (tests 1 to 3) and the first slot of round 2 (test 4), whose other two tests are model picks made from three data points. The alternative (the four starting tests first, then rounds over six) would give 4, 3, 3.
 
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 
