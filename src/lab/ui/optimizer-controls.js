@@ -5,13 +5,18 @@ import { ACQUISITIONS, getAcquisition } from '../../acquisition/index.js';
 
 const ACTIVE = ['running', 'paused', 'waiting'];
 
-export function mountOptimizerControls(lab, runner, el) {
+/**
+ * options.save(): optional; saves the finished run and returns { ok, run } or { ok: false, message }.
+ * options.compareHref: where "Open Compare" goes.
+ */
+export function mountOptimizerControls(lab, runner, el, { save, compareHref } = {}) {
   const { surrogate, acquisition, acqField, paramField, param, paramLabel, paramVal, runLine, lockNote, optFields } = el;
   const budget = lab.config.budget;
   const nStart = lab.config.startPoints.length;
   let confirming = false;
   let error = '';
   let shown = ''; // the mode last drawn; within a mode only the test count changes, so focus is kept
+  let saved = null; // the result of saving the finished run: { ok, run } or { ok: false, message }
 
   surrogate.innerHTML = SURROGATES.map((s) => `<option value="${s.id}">${s.label}</option>`).join('');
   acquisition.innerHTML = ACQUISITIONS.map((a) => `<option value="${a.id}">${a.label}</option>`).join('');
@@ -51,14 +56,17 @@ export function mountOptimizerControls(lab, runner, el) {
           <div class="buttons"><button type="button" class="btn" data-act="keep">Keep running</button><button type="button" class="btn danger" data-act="yes">Yes, cancel run</button></div></div>`;
       }
     } else if (st === 'done') {
-      html = `<span class="status">Run finished: ${n} of ${budget} tests.</span>
+      const open = compareHref ? ` <a href="${compareHref}">Open Compare</a>.` : '';
+      const saveBtn = save && !(saved && saved.ok) ? '<button type="button" class="btn primary" data-act="save">Save to Compare</button>' : '';
+      html = `<span class="status">Run finished: ${n} of ${budget} tests.</span>${saveBtn}
         <button type="button" class="btn" data-act="new">Start a new run</button>`;
+      if (saved) html += `<p class="${saved.ok ? 'saved' : 'banner'}" role="status">${saved.ok ? `Saved as Run ${saved.run.slot}.${open}` : `${saved.message}${open}`}</p>`;
     } else {
       html = `<button type="button" class="btn primary" data-act="start">Start run</button>
         <span class="status">Budget ${budget} tests. The first ${nStart} are the starting design.</span>`;
     }
     if (error) html += `<p class="banner" role="alert">${error}</p>`;
-    const mode = `${locked}|${st === 'done'}|${confirming}|${error}`;
+    const mode = `${locked}|${st === 'done'}|${confirming}|${error}|${saved ? JSON.stringify(saved.ok ? saved.run.slot : saved.message) : ''}`;
     if (mode === shown) {
       const span = runLine.querySelector('[data-n]');
       if (span) span.textContent = `${n} test${n === 1 ? '' : 's'}`;
@@ -83,9 +91,10 @@ export function mountOptimizerControls(lab, runner, el) {
     else if (act === 'yes') {
       confirming = false;
       lab.cancel();
-    } else if (act === 'new') lab.finish();
+    } else if (act === 'save') saved = save();
+    else if (act === 'new') lab.finish();
     render();
-    const focus = { cancel: '[data-act="yes"]', keep: '[data-act="cancel"]', yes: '[data-act="start"]', new: '[data-act="start"]', start: '[data-act="cancel"]' }[act];
+    const focus = { cancel: '[data-act="yes"]', keep: '[data-act="cancel"]', yes: '[data-act="start"]', new: '[data-act="start"]', start: '[data-act="cancel"]', save: '[role="status"] a, [data-act="new"]' }[act];
     if (focus) runLine.querySelector(focus)?.focus();
   });
   surrogate.addEventListener('change', () => {
@@ -101,6 +110,7 @@ export function mountOptimizerControls(lab, runner, el) {
     lab.setSettings({ params: { [p.id]: Number(param.value) } });
     paramVal.textContent = fmt(p, param.value);
   });
+  lab.on('started', () => (saved = null));
   for (const ev of ['started', 'tell', 'cancelled', 'done', 'paused', 'resumed', 'short', 'emptied']) lab.on(ev, render);
 
   syncFields();

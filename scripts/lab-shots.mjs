@@ -50,6 +50,11 @@ const STATES = {
   finished: async (page) => {
     await startAndPauseAfter(page, null);
   },
+  saved: async (page) => {
+    await page.evaluate(() => localStorage.removeItem('optlive.dilution.runs.v1'));
+    await startAndPauseAfter(page, null);
+    await page.click('[data-act="save"]');
+  },
 };
 
 const wanted = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(STATES);

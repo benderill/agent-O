@@ -3,6 +3,9 @@
 import { createDilutionLab } from './lab.js';
 import { createRunner, timedPlayer } from '../ui/runner.js';
 import { mountOptimizerControls } from '../ui/optimizer-controls.js';
+import { createRunStore } from '../runs.js';
+import { toRecord } from './record.js';
+import { DILUTION_LAB } from './config.js';
 import { mountBenchControls } from '../ui/bench-controls.js';
 import { mountPlots } from './plot-view.js';
 import { mountTerminal } from '../ui/terminal.js';
@@ -14,9 +17,22 @@ const speed = q.has('speed') ? Math.max(0, Number(q.get('speed')) || 0) : 60;
 
 const lab = createDilutionLab();
 const runner = createRunner(lab, timedPlayer(lab, speed));
+const store = createRunStore(window.localStorage, DILUTION_LAB.storageKey);
+const tabLabel = () => {
+  const n = store.list().length;
+  $('compareTab').textContent = n ? `Compare (${n} saved run${n === 1 ? '' : 's'})` : 'Compare';
+};
+tabLabel();
 mountOptimizerControls(lab, runner, {
   surrogate: $('surrogate'), acquisition: $('acquisition'), acqField: $('acqField'), paramField: $('paramField'),
   param: $('param'), paramLabel: $('paramLabel'), paramVal: $('paramVal'), runLine: $('runLine'), lockNote: $('lockNote'), optFields: $('optFields'),
+}, {
+  save: () => {
+    const r = store.save(toRecord(lab.summary(), 'lab'));
+    tabLabel();
+    return r;
+  },
+  compareHref: 'dilution-compare.html',
 });
 
 mountBenchControls(lab, { gauges: $('gauges'), buttons: $('benchButtons'), banner: $('supplyBanner') });

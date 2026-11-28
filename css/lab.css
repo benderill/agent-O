@@ -92,3 +92,6 @@
   .term { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 19px; border-top-width: 12px; padding: 0 12px 12px; max-height: calc(12px + 18 * 19px + 12px); }
   .term .ln { padding-left: 9ch; text-indent: -9ch; }
 }
+
+.run-line .saved, .run-line .banner { flex: 1 1 100%; margin: 4px 0 0; font-size: 14px; color: var(--navy); }
+.run-line .saved { padding: 8px 0 8px 14px; border-left: 3px solid var(--pine); }

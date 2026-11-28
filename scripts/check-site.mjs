@@ -225,6 +225,33 @@ async function actLab(page, url) {
   if (!(await page.locator('#statusLine').innerText()).startsWith('Run finished. Best color distance')) bad.push(`status line: ${await page.locator('#statusLine').innerText()}`);
   if (!(await page.locator('#targetSw').evaluate((e) => e.style.background)).startsWith('rgb(')) bad.push('target swatch has no color');
   if ((await page.locator('#testOf').innerText()) !== 'Finished, 10 of 10') bad.push(`lab aside: ${await page.locator('#testOf').innerText()}`);
+  // D2: Save to Compare, with damaged storage (starts empty) and with all three slots full.
+  const KEY = 'optlive.dilution.runs.v1';
+  const finish = async () => {
+    await page.click('[data-act="start"]');
+    await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 30000 });
+  };
+  await page.evaluate((k) => localStorage.setItem(k, '{damaged'), KEY);
+  await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
+  if ((await page.locator('#compareTab').innerText()) !== 'Compare') bad.push('damaged storage should show no saved runs');
+  await finish();
+  if (!(await page.locator('[data-act="save"]').isVisible())) bad.push('Save to Compare should show when a run finishes');
+  if (!(await page.locator('#saveNote').isVisible())) bad.push('the note about Save to Compare should be back');
+  await page.click('[data-act="save"]');
+  const savedText = await page.locator('#runLine [role="status"]').innerText();
+  if (savedText !== 'Saved as Run A. Open Compare.') bad.push(`after saving: "${savedText}"`);
+  if ((await page.locator('#runLine [role="status"] a').getAttribute('href')) !== 'dilution-compare.html') bad.push('Open Compare should link to the Compare tab');
+  if (await page.locator('[data-act="save"]').count()) bad.push('Save to Compare should go once the run is saved');
+  if ((await page.locator('#compareTab').innerText()) !== 'Compare (1 saved run)') bad.push(`tab after saving: ${await page.locator('#compareTab').innerText()}`);
+  const stored = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
+  if (!(stored.length === 1 && stored[0].slot === 'A' && stored[0].source === 'lab' && stored[0].waters.length === 10)) bad.push('the saved record is not in storage');
+  await page.evaluate((k) => localStorage.setItem(k, JSON.stringify(['A', 'B', 'C'].map((slot) => ({ id: slot, slot, source: 'quick', ys: [1], waters: [1] })))), KEY);
+  await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
+  await finish();
+  await page.click('[data-act="save"]');
+  const full = await page.locator('#runLine .banner').innerText();
+  if (full !== 'Compare holds 3 runs. Remove one first. Open Compare.') bad.push(`full slots: "${full}"`);
+  await page.evaluate((k) => localStorage.removeItem(k), KEY);
   // The log follows the newest line with the top line whole, not cut in half.
   const scroll = await page.locator('#term').evaluate((t) => ({ top: t.scrollTop, line: parseFloat(getComputedStyle(t).lineHeight), firstTop: t.querySelector('.ln').getBoundingClientRect().top - t.getBoundingClientRect().top - parseFloat(getComputedStyle(t).borderTopWidth) + t.scrollTop }));
   if (!(scroll.top > 0)) bad.push('the full log should be scrolled to the newest line');
