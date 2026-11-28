@@ -1,13 +1,13 @@
 // Constants for the dilution lab. See docs/lab-spec.md.
-// Volumes are teaching units: one run uses 10 ml of dye and roughly 110 ml of water, so it needs about one
-// refill of each.
+// Volumes are teaching units: a run uses 10 ml of dye and about 105 to 116 ml of water, so a typical run needs
+// no refill.
 import { LOW_FRACTION } from '../config.js';
 
 const TARGET_WATER_ML = 11; // the same target as src/problems/dilution.js (tested)
 
 export const DILUTION_LAB = Object.freeze({
   problemId: 'dilution',
-  capacity: Object.freeze({ dye: 6, water: 60 }), // ml; reservoirs start full
+  capacity: Object.freeze({ dye: 20, water: 120 }), // ml; reservoirs start full
   vials: 11, // vial 0 holds the target, vials 1 to 10 are tests
   testVials: 10,
   budget: 10, // tests per run

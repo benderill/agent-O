@@ -27,10 +27,10 @@ Desktop order: hero, tab bar, controls row (two columns), then a two-column area
 - After the last test the run is finished: show "Save to Compare" (primary) and "Start a new run". Settings unlock.
 
 ### Bench controls
-- Three gauges with number and bar, never color alone: Dye `x of 6 ml`, Water `x of 60 ml`, Free vials `x of 10`. A gauge turns amber at 25% and red when the next test cannot run.
-- Buttons: Add dye (refills the dye reservoir to 6 ml), Add water (refills to 60 ml), Empty vials (empties the 10 test vials, keeps the target; during a run it does nothing except log "Cancel the run first."), Pause (toggles to Resume). Pause only stops the animation clock. It never changes the optimizer.
+- Three gauges with number and bar, never color alone: Dye `x of 20 ml`, Water `x of 120 ml`, Free vials `x of 10`. A gauge turns amber at 25% and red when the next test cannot run.
+- Buttons: Add dye (refills the dye reservoir to 20 ml), Add water (refills to 120 ml), Empty vials (empties the 10 test vials, keeps the target; during a run it does nothing except log "Cancel the run first."), Pause (toggles to Resume). Pause only stops the animation clock. It never changes the optimizer.
 - Supply rule. Before each test the engine checks the dye reservoir has at least 1 ml and the water reservoir has at least the water the optimizer chose. If not, the robot stops before picking anything up, status becomes "waiting for supplies", the matching Add button gets a red outline, a banner under the controls says what is short ("Out of dye. Test 5 needs 1.0 ml and the reservoir has 0.6 ml."), and the terminal logs it. After the visitor adds supplies the same test resumes. The optimizer state is untouched while waiting.
-- Sizes are chosen so one full run needs about one refill of each (a run uses 10 ml of dye and roughly 110 ml of water). Reservoirs start full. The ml numbers are teaching units, so show one caption: "Volumes are scaled for teaching. Real vials hold much less."
+- Sizes are chosen so a typical run needs no refill (a run uses 10 ml of dye and about 105 to 116 ml of water). Reservoirs start full. The ml numbers are teaching units, so show one caption: "Volumes are scaled for teaching. Real vials hold much less."
 - When all 10 test vials are used, the run is finished. Free vials goes to 0 and "Empty vials" is the way to reuse them.
 
 ### Lab (the scene) and its readouts

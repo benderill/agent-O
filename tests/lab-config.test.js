@@ -6,7 +6,7 @@ import { getProblem, instantiate } from '../src/problems/index.js';
 import { JITTER } from '../src/surrogates/gp.js';
 
 test('dilution lab constants match the spec', () => {
-  assert.deepEqual({ ...C.capacity }, { dye: 6, water: 60 });
+  assert.deepEqual({ ...C.capacity }, { dye: 20, water: 120 });
   assert.equal(C.vials, 11);
   assert.equal(C.testVials, 10);
   assert.equal(C.budget, 10);

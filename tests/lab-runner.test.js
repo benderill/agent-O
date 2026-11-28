@@ -26,7 +26,7 @@ test('runner: a pause between two tests holds the run, and resume finishes it', 
 });
 
 test('runner: a pause in the middle of a test, a stop for supplies, and a cancel', async () => {
-  const lab = createDilutionLab();
+  const lab = createDilutionLab({ capacity: { dye: 6, water: 60 } }); // small, so the run stops at test 7
   const runner = createRunner(lab, timedPlayer(lab, 5)); // slow enough to cancel in the middle of test 9
   let paused = false;
   lab.on('aspirate', () => {

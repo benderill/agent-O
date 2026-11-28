@@ -42,6 +42,8 @@ const STATES = {
     await startAndPauseAfter(page, 7);
   },
   waiting: async (page) => {
+    // Drawn down to 6 ml of dye and 60 ml of water, so the run stops at test 7 (full reservoirs last a typical run).
+    await page.evaluate(() => { const s = window.__lab.supplies; s.draw('dye', 14); s.draw('water', 60); });
     await page.click('[data-act="start"]');
     await page.waitForFunction(() => window.__lab.state === 'waiting', null, { timeout: 30000 });
   },

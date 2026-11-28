@@ -14,10 +14,11 @@ export function readCamera(water, targetWater = DILUTION_LAB.targetVial.water) {
 
 export const makeDilutionProblem = () => instantiate(getProblem(DILUTION_LAB.problemId));
 
-export function createDilutionLab() {
+/** overrides: optional config changes, for example { capacity: { dye: 6, water: 60 } } in a test. */
+export function createDilutionLab(overrides = {}) {
   return createLab({
     makeProblem: makeDilutionProblem,
-    config: DILUTION_LAB,
+    config: { ...DILUTION_LAB, ...overrides },
     buildScript: ({ vialIndex, x }) => buildScript({ vialIndex, waterMl: x[0] }),
     camera: (x) => readCamera(x[0]),
   });

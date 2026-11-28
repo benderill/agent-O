@@ -54,7 +54,7 @@ for (const surrogate of ['gp-rbf', 'gp-matern', 'random']) {
 }
 
 test('a run that stops for supplies resumes with the same proposal and an untouched optimizer', () => {
-  const lab = createDilutionLab();
+  const lab = createDilutionLab({ capacity: { dye: 6, water: 60 } }); // small, so the run runs short at test 7
   lab.start();
   for (let i = 0; i < 6; i++) {
     assert.equal(lab.next().status, 'ready');
@@ -84,7 +84,7 @@ test('a run that stops for supplies resumes with the same proposal and an untouc
 });
 
 test('a single short liquid names only that one, with the amounts', () => {
-  const lab = createDilutionLab();
+  const lab = createDilutionLab({ capacity: { dye: 6, water: 60 } });
   lab.start();
   for (let i = 0; i < 4; i++) {
     lab.next();

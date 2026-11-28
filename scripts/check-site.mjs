@@ -138,12 +138,15 @@ async function actLab(page, url) {
   await page.click('[data-act="start"]');
   const err = await page.locator('#runLine [role="alert"]').innerText().catch(() => '');
   if (!err.includes('Empty vials')) bad.push(`starting with full vials should point to Empty vials, got "${err}"`);
-  // L9: bench. An instant run runs short of both liquids at test 7; refills resume the same test.
+  // L9: bench. With the reservoirs drawn down to 6 ml of dye and 60 ml of water, an instant run runs short of both
+  // liquids at test 7, and refills resume the same test. (Full reservoirs, 20 and 120 ml, last a typical run.)
   await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
   const gauge = (g) => page.locator(`.gauge[data-g="${g}"]`);
   const gText = async (g) => `${await gauge(g).locator('b').innerText()} [${await gauge(g).getAttribute('data-status')}] ${await gauge(g).locator('.state').innerText()}`.trim();
-  if ((await gText('dye')) !== '6.0 of 6 ml [ok]') bad.push(`dye gauge at start: ${await gText('dye')}`);
+  if ((await gText('dye')) !== '20.0 of 20 ml [ok]') bad.push(`dye gauge at start: ${await gText('dye')}`);
+  if ((await gText('water')) !== '120.0 of 120 ml [ok]') bad.push(`water gauge at start: ${await gText('water')}`);
   if ((await gText('vials')) !== '10 of 10 [ok]') bad.push(`vials gauge at start: ${await gText('vials')}`);
+  await page.evaluate(() => { const s = window.__lab.supplies; s.draw('dye', 14); s.draw('water', 60); });
   await page.click('[data-act="start"]');
   await page.waitForFunction(() => window.__lab.state === 'waiting', null, { timeout: 20000 });
   if ((await tests()) !== 6) bad.push(`expected the stop before test 7, after ${await tests()} tests`);
@@ -156,14 +159,14 @@ async function actLab(page, url) {
   await page.click('[data-add="dye"]');
   if ((await state()) !== 'waiting') bad.push('one refill of two should not resume');
   if (!/^Out of water\. Test 7 needs [\d.]+ ml and the reservoir has 0\.0 ml\.$/.test(await banner())) bad.push(`banner after dye: "${await banner()}"`);
-  if ((await gText('dye')) !== '6.0 of 6 ml [ok]') bad.push(`dye gauge after refill: ${await gText('dye')}`);
+  if ((await gText('dye')) !== '20.0 of 20 ml [ok]') bad.push(`dye gauge after refill: ${await gText('dye')}`);
   if ((await page.locator('[data-add="dye"]').getAttribute('class')).includes('alert')) bad.push('Add dye outline should clear after the refill');
   await page.click('[data-add="water"]');
   await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 20000 });
   if (await page.locator('#supplyBanner').isVisible()) bad.push('banner should hide after the refills');
   if ((await gText('vials')) !== '0 of 10 [empty] None free: press Empty vials') bad.push(`vials gauge at the end: ${await gText('vials')}`);
   const low = await gText('dye');
-  if (!low.startsWith('2.0 of 6 ml')) bad.push(`dye after the run: ${low}`);
+  if (!low.startsWith('16.0 of 20 ml')) bad.push(`dye after the run: ${low}`);
   await page.click('[data-act="empty"]');
   if ((await gText('vials')) !== '10 of 10 [ok]') bad.push(`Empty vials: ${await gText('vials')}`);
   // Pause holds the run, Resume continues it.
@@ -180,7 +183,12 @@ async function actLab(page, url) {
   // L11: a full run's terminal and readouts carry the engine's numbers.
   await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
   if ((await page.locator('#term').innerText()) !== 'The log starts when you start a run.') bad.push('terminal placeholder missing');
-  await page.evaluate(() => window.__lab.on('short', (d) => setTimeout(() => window.__lab.state === 'waiting' && d.short.forEach((k) => window.__lab.addSupply(k)), 0)));
+  await page.evaluate(() => {
+    const l = window.__lab;
+    l.supplies.draw('dye', 14); // 6 ml and 60 ml left, so this run stops for supplies too
+    l.supplies.draw('water', 60);
+    l.on('short', (d) => setTimeout(() => l.state === 'waiting' && d.short.forEach((k) => l.addSupply(k)), 0));
+  });
   await page.click('[data-act="start"]');
   await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 30000 });
   const log = await page.locator('#term').innerText();
