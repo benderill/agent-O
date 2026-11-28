@@ -170,11 +170,11 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     pending.done++;
     if (action.type === 'aspirate') {
       const level = supplies.draw(action.liquid, action.ml);
-      emit('aspirate', { liquid: action.liquid, ml: action.ml, vial: pending.vial, level });
+      emit('aspirate', { liquid: action.liquid, ml: action.ml, vial: pending.vial, level, trip: action.trip || 1, trips: action.trips || 1 });
     } else if (action.type === 'dispense') {
       const v = vials[action.vial];
       v[action.liquid] = (v[action.liquid] || 0) + action.ml;
-      emit('dispense', { liquid: action.liquid, ml: action.ml, vial: action.vial });
+      emit('dispense', { liquid: action.liquid, ml: action.ml, vial: action.vial, trip: action.trip || 1, trips: action.trips || 1 });
     } else if (action.type === 'camera') {
       emit('camera', { vial: pending.vial, ...camera([...pending.x]) });
     }

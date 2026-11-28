@@ -16,6 +16,8 @@ const pt = (x, units = []) => (x.length === 1 ? `${f3(x[0])}${units[0] ? ` ${uni
 /** A point without units, as in tell(x=...). */
 const bare = (x) => (x.length === 1 ? f3(x[0]) : `(${x.map(f3).join(', ')})`);
 const list = (kinds) => kinds.join(' and ');
+/** " (trip 1 of 2)" when a transfer takes several pipette trips, nothing otherwise. */
+const trip = (d) => (d.trips > 1 ? ` (trip ${d.trip} of ${d.trips})` : '');
 
 const FORMATS = {
   'start-point': (d) => {
@@ -29,8 +31,8 @@ const FORMATS = {
     const where = d.dims > 1 ? `${d.side} bound of ${d.name}` : `${d.side} bound`;
     return [['bo', `proposal at ${where} (${num(d.value)}${d.unit ? ` ${d.unit}` : ''}): ${d.acquisitionLabel.toLowerCase()} is highest in the unexplored region`]];
   },
-  aspirate: (d) => [['bench', `aspirate(${d.liquid}, ${f3(d.ml)} ml) -> vial ${d.vial} | ${d.liquid} ${ml1(d.level)} ml`]],
-  dispense: (d) => [['bench', `dispense(${d.liquid}, ${f3(d.ml)} ml) -> vial ${d.vial}`]],
+  aspirate: (d) => [['bench', `aspirate(${d.liquid}, ${f3(d.ml)} ml) -> vial ${d.vial} | ${d.liquid} ${ml1(d.level)} ml${trip(d)}`]],
+  dispense: (d) => [['bench', `dispense(${d.liquid}, ${f3(d.ml)} ml) -> vial ${d.vial}${trip(d)}`]],
   camera: (d) => {
     const t = (v) => `(${v.map((c) => c.toFixed(1)).join(', ')})`;
     return [['camera', `Lab=${t(d.lab)} target=${t(d.target)} dE76=${n2(d.dE)}`]];

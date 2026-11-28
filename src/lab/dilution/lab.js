@@ -16,10 +16,11 @@ export const makeDilutionProblem = () => instantiate(getProblem(DILUTION_LAB.pro
 
 /** overrides: optional config changes, for example { capacity: { dye: 6, water: 60 } } in a test. */
 export function createDilutionLab(overrides = {}) {
+  const config = { ...DILUTION_LAB, ...overrides };
   return createLab({
     makeProblem: makeDilutionProblem,
-    config: { ...DILUTION_LAB, ...overrides },
-    buildScript: ({ vialIndex, x }) => buildScript({ vialIndex, waterMl: x[0] }),
+    config,
+    buildScript: ({ vialIndex, x }) => buildScript({ vialIndex, waterMl: x[0], dyeMl: config.dyePerTest, pipetteMax: config.pipetteMax }),
     camera: (x) => readCamera(x[0]),
   });
 }

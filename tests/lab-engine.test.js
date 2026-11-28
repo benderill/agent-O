@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createDilutionLab, readCamera } from '../src/lab/dilution/lab.js';
 import { createLab, scriptNeeds } from '../src/lab/engine.js';
 import { LOW_FRACTION } from '../src/lab/config.js';
+import { splitTrips } from '../src/lab/dilution/script.js';
 
 /** Runs until done, refilling whatever is short. Returns the events seen. */
 function runAll(lab, { refill = true } = {}) {
@@ -37,7 +38,7 @@ for (const surrogate of ['gp-rbf', 'gp-matern', 'random']) {
     assert.equal(lab.freeVials(), 0);
     lab.vials().slice(1).forEach((v, i) => {
       assert.equal(v.dye, 1);
-      assert.ok(Math.abs(v.water - s.xs[i][0]) < 1e-9);
+      assert.ok(Math.abs((v.water || 0) - s.xs[i][0]) < 1e-9); // a 0 ml test has no water at all
     });
     const cams = ev.filter((e) => e.ev === 'camera');
     assert.equal(cams.length, 10);
@@ -46,7 +47,9 @@ for (const surrogate of ['gp-rbf', 'gp-matern', 'random']) {
     assert.equal(ev.filter((e) => ['fit', 'random'].includes(e.ev)).length, 6, 'tests 5 to 10 are model or random picks');
     if (surrogate === 'random') assert.equal(ev.filter((e) => e.ev === 'acq').length, 0);
     else assert.equal(ev.filter((e) => e.ev === 'acq').length, 6);
-    assert.equal(ev.filter((e) => e.ev === 'aspirate').length, 20);
+    const tripsExpected = s.xs.reduce((n, x) => n + 1 + splitTrips(x[0], 5).length, 0); // 1 dye trip + the water trips
+    assert.equal(ev.filter((e) => e.ev === 'aspirate').length, tripsExpected);
+    assert.ok(ev.filter((e) => e.ev === 'aspirate').every((e) => e.ml <= 5 + 1e-12), 'no aspirate over the pipette size');
     assert.equal(ev.filter((e) => e.ev === 'done').length, 1);
     assert.equal(ev.at(-1).ev, 'done');
     assert.equal(ev.filter((e) => e.ev === 'tell').at(-1).remaining, 0);

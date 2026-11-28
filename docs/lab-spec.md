@@ -48,8 +48,12 @@ A read-only monospace log along the bottom, newest line at the bottom, auto-scro
 ```
 [bo]     fit GP(kernel=RBF, lengthscale=0.31, jitter=1e-4) on n=4
 [bo]     acq=EI best_f=4.12 argmax x=9.310 ml value=0.418
-[bench]  aspirate(dye, 1.000 ml) -> vial 5 | dye 3.000 ml
-[bench]  dispense(water, 9.310 ml) -> vial 5 | water 41.0 ml
+[bench]  aspirate(dye, 1.000 ml) -> vial 5 | dye 15.0 ml
+[bench]  dispense(dye, 1.000 ml) -> vial 5
+[bench]  aspirate(water, 4.655 ml) -> vial 5 | water 45.7 ml (trip 1 of 2)
+[bench]  dispense(water, 4.655 ml) -> vial 5 (trip 1 of 2)
+[bench]  aspirate(water, 4.655 ml) -> vial 5 | water 41.0 ml (trip 2 of 2)
+[bench]  dispense(water, 4.655 ml) -> vial 5 (trip 2 of 2)
 [camera] Lab=(78.2, -2.1, -14.8) target=(81.5, -1.0, -10.9) dE76=5.14
 [bo]     tell(x=9.310, y=5.14) best=4.12 remaining=5
 [bench]  dye reservoir has 0.6 ml, needs 1.000 ml
@@ -74,14 +78,15 @@ Built by Claude Code as `src/lab/dilution/scene.js`, from the working prototype 
 
 Contract:
 - `createScene(svgElement, { reducedMotion })` returns `{ play(script), pause(), resume(), step(), setSupplies({dye, water}), setVials(array), reset(), onAction(cb) }`.
-- A script is an ordered list of actions the engine builds for one test (`src/lab/dilution/script.js`): `move`(to: dye|water|vial k|home), `dip`(into: dye|water|vial k), `aspirate`(liquid, ml), `lift`, `dispense`(liquid, ml, into vial k), `mix`, `camera`(vials [0, k]).
+- A script is an ordered list of actions the engine builds for one test (`src/lab/dilution/script.js`): `move`(to: dye|water|vial k|home), `dip`(into: dye|water|vial k), `aspirate`(liquid, ml, trip, trips), `lift`, `dispense`(liquid, ml, into vial k, trip, trips), `mix`, `camera`(vials [0, k]).
+- The pipette holds at most `pipetteMax` ml (5 ml, in `src/lab/dilution/config.js`). A larger transfer is split into ceil(volume / 5) trips of equal size (9.97 ml is 4.985 + 4.985), each the sequence move, dip, aspirate, lift, move, dip, dispense, lift. A transfer of 0 ml makes no trip. The 1 ml of dye is one trip. The starting design [2, 25, 5, 18] takes 1, 5, 1 and 4 water trips. The test is still the unit for pausing and cancelling, and supplies are drawn per aspirate.
 - `play` returns a promise that resolves when the script finishes. It calls `onAction` at the moment each action starts and ends, so the engine can update supplies, gauges and the terminal in sync with the picture.
 - Timing constants live in one object at the top of the file. With reduced motion, actions finish almost instantly and the robot does not wiggle; the Step button becomes the way to watch.
 - The scene redraws from state, so Pause and Step are trivial and a tab switch can restore the picture from `setVials`/`setSupplies`.
 
 What the picture must show (each of these was corrected during design; keep them):
 1. A gantry rail across the top, a carriage, and a vertical guide rail that telescopes, so the pipette is always attached and the guide shortens when the pipette rises. Never a pipette floating on its own.
-2. A complete pipette: plunger button that depresses and releases with aspirate and dispense, a barrel with a small display and a blue band, a collar, a tip that visibly fills with the liquid it holds.
+2. A complete pipette: plunger button that depresses and releases with aspirate and dispense, a barrel with a small display showing its size ("5 ml") and a blue band, a collar, a tip that visibly fills with the liquid it holds, shown relative to the 5 ml it can hold. Volumes above 5 ml take several trips between the reservoir and the vial.
 3. Between moves the pipette rises only to a travel height just above the tallest obstacle, a few steps, never all the way up. It dips into reservoirs to just below the current liquid surface, so the tip always enters the liquid.
 4. Dye and water are open reservoirs. Their liquid levels drop with each aspiration, in proportion to the volume taken.
 5. A rack of 11 vials: the first (marked T) holds the target color, ten are tests, marked 1 to 10. Vials are glass tubes with a rim and a liquid surface. Each fills with 1 ml of dye first, then water, and its color changes as water is added using `dilutionRGB`.
@@ -103,7 +108,7 @@ The shared lab code under `src/lab/` is generic: nothing assumes one input or pa
 - `finish()` takes a finished run (`done`) back to `idle` so "Start a new run" works. The finished results stay on screen until the new run starts.
 - A new run refuses to start until there are enough free vials, with a message that points to "Empty vials".
 - With "same starting points" off, each run takes the next seed (1, 2, 3, ...). The first `[bo]` line of a run names the start and the seed: `start point 1 of 4: x=2.000 ml (fixed start, seed 1)`.
-- Terminal number formats: moved volumes and x with 3 decimals, reservoir levels with 1 decimal, shown only on aspirate and refill lines (dispense lines have no level). On-screen counters use 1 decimal. Points with several inputs print as `(1.000, 2.500)`.
+- Terminal lines: one aspirate/dispense pair per pipette trip, with " (trip 1 of 2)" when a transfer takes more than one. Number formats: moved volumes and x with 3 decimals, reservoir levels with 1 decimal, shown only on aspirate and refill lines (dispense lines have no level). On-screen counters use 1 decimal. Points with several inputs print as `(1.000, 2.500)`.
 - When a proposal lands on a bound, the terminal adds one `[bo]` line, for example `proposal at lower bound (0 ml): expected improvement is highest in the unexplored region`. The optimizer is not changed.
 - The fit line shows `jitter`, the GP's diagonal term (`JITTER`, exported from `src/surrogates/gp.js`), not measurement noise. The tag is `[camera]`.
 - Until the concept pages exist, the nav lists only the pages that exist.

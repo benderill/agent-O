@@ -18,7 +18,7 @@ Plan in ten lines:
 
 Resolved at Checkpoint A (owner, 2026-11-28). All of these are now written into docs/lab-spec.md, "Engine contract (as built)":
 - `JITTER` is exported from `src/surrogates/gp.js` and read in `src/lab/config.js`. The terminal shows `jitter=1e-4` and `[camera]`; the mockup's `noise=1e-4` and `[cam]` were wrong.
-- `finish()` returns `done` to `idle`; a new run needs empty vials and the message points to "Empty vials"; seeds count up and appear on the first `[bo]` line; reservoir levels 1 decimal, moved volumes 3 (terminal only); four bench lines per test; the nav lists only pages that exist.
+- `finish()` returns `done` to `idle`; a new run needs empty vials and the message points to "Empty vials"; seeds count up and appear on the first `[bo]` line; reservoir levels 1 decimal, moved volumes 3 (terminal only); one aspirate/dispense pair per pipette trip (was four bench lines per test, before the 5 ml pipette limit); the nav lists only pages that exist.
 - Both shortages in one stop; no reservoir level on dispense lines; a `[bo]` note when a proposal lands on a bound.
 - The extra events (`started`, `resumed`, `notice`, `emptied`, `bound`) and `createLab({ makeProblem, config, buildScript, camera })` are approved. The shared lab code is generic (points are arrays, supplies are keyed by liquid).
 - "Home" in the board footer links to the old workspace (`index.html`) until a new Home page exists.
@@ -35,6 +35,10 @@ Supply check on proposals (decided 2026-11-28, tell the owner):
 - **Starting tests checked once.** The four starting tests are checked together before test 1; tests 2 to 4 then get the per-test check only.
 - **The gauge word** names the proposal: "Too little for the starting tests" or "Too little for the next test".
 - **Open for G6 (batches).** A proposal that needs more than a reservoir holds can never run. Today it cannot happen (four starts of at most 30 ml need at most 120 ml, the water capacity), but a batch round could; G6 should cap the round or say so.
+
+Pipette volume limit (2026-11-28):
+- **Animation time grows with the trips.** The pipette holds 5 ml, so a test takes 1 dye trip plus ceil(water / 5) water trips: up to 7 trips for 30 ml, against 2 before. The scene (checkpoint C) will play every trip, so a test with a lot of water takes noticeably longer to watch. Speed per action, or a shorter move between trips, may be needed.
+- **Supplies keep 1e-9 ml.** With several trips per test, rounding each draw to 1e-6 ml let the water used drift from the sum of the tests by up to about 1e-5 ml. Levels are now kept to 1e-9 ml (comparisons allow 1e-7), so the totals are unchanged.
 
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 

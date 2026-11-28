@@ -1,10 +1,10 @@
 // Reservoirs of the lab bench, for any set of liquids: how much is left, whether the next test can run, refills.
-// Pure state, no DOM. Levels are kept to 1e-6 ml so that sums of draws do not drift (1.000 ml left is enough
+// Pure state, no DOM. Levels are kept to 1e-9 ml so that sums of draws do not drift (1.000 ml left is enough
 // for a 1.000 ml draw).
 import { LOW_FRACTION } from './config.js';
 
-const EPS = 1e-9;
-const round = (v) => Math.round(v * 1e6) / 1e6;
+const EPS = 1e-7; // ml; comparisons tolerate this much floating-point error
+const round = (v) => Math.round(v * 1e9) / 1e9; // fine enough that many pipette trips add up to the exact total
 
 /** capacity: { liquid: ml }, for example { dye: 6, water: 60 }. Reservoirs start full. */
 export function createSupplies(capacity, { lowFraction = LOW_FRACTION } = {}) {

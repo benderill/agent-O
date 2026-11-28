@@ -10,7 +10,9 @@ test('the spec examples, with the spec numbers', () => {
   assert.deepEqual(lines('fit', { kernel: 'RBF', lengthscale: 0.3104, jitter: 1e-4, n: 4 }), ['[bo]     fit GP(kernel=RBF, lengthscale=0.31, jitter=1e-4) on n=4']);
   assert.deepEqual(lines('acq', { label: 'EI', best: 4.1234, x: [9.31], units: ml, value: 0.41812 }), ['[bo]     acq=EI best_f=4.12 argmax x=9.310 ml value=0.418']);
   assert.deepEqual(lines('aspirate', { liquid: 'dye', ml: 1, vial: 5, level: 3 }), ['[bench]  aspirate(dye, 1.000 ml) -> vial 5 | dye 3.0 ml']);
-  assert.deepEqual(lines('dispense', { liquid: 'water', ml: 9.31, vial: 5 }), ['[bench]  dispense(water, 9.310 ml) -> vial 5']);
+  assert.deepEqual(lines('dispense', { liquid: 'water', ml: 4.655, vial: 5, trip: 1, trips: 1 }), ['[bench]  dispense(water, 4.655 ml) -> vial 5']);
+  assert.deepEqual(lines('aspirate', { liquid: 'water', ml: 4.655, vial: 5, level: 45.7, trip: 1, trips: 2 }), ['[bench]  aspirate(water, 4.655 ml) -> vial 5 | water 45.7 ml (trip 1 of 2)']);
+  assert.deepEqual(lines('dispense', { liquid: 'water', ml: 4.655, vial: 5, trip: 2, trips: 2 }), ['[bench]  dispense(water, 4.655 ml) -> vial 5 (trip 2 of 2)']);
   assert.deepEqual(lines('camera', { lab: [78.21, -2.12, -14.83], target: [81.49, -1.04, -10.9], dE: 5.1404 }), ['[camera] Lab=(78.2, -2.1, -14.8) target=(81.5, -1.0, -10.9) dE76=5.14']);
   assert.deepEqual(lines('tell', { x: [9.31], units: ml, y: 5.1404, best: 4.1234, remaining: 5 }), ['[bo]     tell(x=9.310, y=5.14) best=4.12 remaining=5']);
   assert.deepEqual(lines('short', { short: ['dye'], have: { dye: 0.6 }, need: { dye: 1 } }), ['[bench]  dye reservoir has 0.6 ml, needs 1.000 ml', '[bench]  paused: add dye to continue']);
