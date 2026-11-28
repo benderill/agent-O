@@ -82,7 +82,8 @@ function build(svg, n) {
     el('path', { d: `M${x - 10} 268 V314 Q${x - 10} 322 ${x} 322 Q${x + 10} 322 ${x + 10} 314 V268`, fill: '#ffffff', 'fill-opacity': 0.35, stroke: C.vialLine, 'stroke-width': 1.2 }, vg);
     el('ellipse', { cx: x, cy: 268, rx: 10, ry: 3, fill: 'none', stroke: C.vialLine, 'stroke-width': 1.2 }, vg);
     el('rect', { x: x - 7, y: 274, width: 2, height: 36, fill: '#ffffff', 'fill-opacity': 0.7 }, vg);
-    const t = el('text', { x, y: 259, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 600, fill: C.text, 'font-family': 'IBM Plex Sans, system-ui, sans-serif' }, vg);
+    // Numbers sit on the base strip under the rack, where nothing moves, so the pipette and camera never cover them.
+    const t = el('text', { x, y: 377, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 600, fill: '#243b53', 'font-family': 'IBM Plex Sans, system-ui, sans-serif' }, svg);
     t.textContent = i === 0 ? 'T' : String(i);
     vials.push({ liq, surf, x });
   }
@@ -125,28 +126,76 @@ function build(svg, n) {
 /** Pixel height of a reservoir's liquid for `ml` of `cap`; any liquid at all shows at least 2 px. */
 export const levelPx = (ml, cap) => (ml <= 0 ? 0 : Math.max(2, (Math.min(ml, cap) / cap) * GEOM.resFull));
 
-export function createScene(svg, { reducedMotion = false, capacity = { dye: 20, water: 120 }, pipetteMax = 5, testVials = 10, targetWater = 11 } = {}) {
+/** Durations in ms at 1x for each kind of action, and for the short fill after Add dye / Add water. */
+export const TIMING = { move: 600, dip: 380, aspirate: 550, lift: 380, dispense: 550, mix: 400, camera: 1600, refill: 400 };
+
+const ease = (p) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+const ml1 = (v) => v.toFixed(1);
+const ml3 = (v) => v.toFixed(3);
+const cap1 = (s) => s[0].toUpperCase() + s.slice(1);
+
+/** What the robot is doing, for the status line: "Water, trip 2 of 3: adding 4.985 ml to vial 5". */
+export function describeAction(a) {
+  const trip = a.trips > 1 ? `${cap1(a.liquid)}, trip ${a.trip} of ${a.trips}: ` : '';
+  switch (a.type) {
+    case 'move':
+      return a.to === 'home' ? 'Returning to the start' : a.to === 'vial' ? `Moving to vial ${a.vial}` : `Moving to the ${a.to} reservoir`;
+    case 'dip':
+      return a.into === 'vial' ? `Lowering the pipette into vial ${a.vial}` : `Lowering the pipette into the ${a.into}`;
+    case 'aspirate':
+      return `${trip}${trip ? 'taking' : 'Taking'} ${ml3(a.ml)} ml of ${a.liquid}`;
+    case 'dispense':
+      return `${trip}${trip ? 'adding' : 'Adding'} ${ml3(a.ml)} ml of ${a.liquid} to vial ${a.vial}`;
+    case 'lift':
+      return 'Lifting the pipette';
+    case 'mix':
+      return `Mixing vial ${a.vial}`;
+    case 'camera':
+      return `Camera comparing the target vial with vial ${a.vials[1]}`;
+    default:
+      return a.type;
+  }
+}
+
+/** The scene's accessible description: where the pipette is and what it does, in words. */
+function ariaFor(a, where) {
+  const trip = a.trips > 1 ? `, trip ${a.trip} of ${a.trips}` : '';
+  if (a.type === 'dispense') return `Pipette over vial ${a.vial}, adding ${ml3(a.ml)} millilitres of ${a.liquid}${trip}`;
+  if (a.type === 'aspirate') return `Pipette in the ${a.liquid} reservoir, taking ${ml3(a.ml)} millilitres${trip}`;
+  if (a.type === 'camera') return `Camera reading the target vial and vial ${a.vials[1]}`;
+  return `${describeAction(a)}${where ? `, pipette ${where}` : ''}`;
+}
+
+/**
+ * options: reducedMotion (no wiggle; Instant unless a speed is set), capacity, pipetteMax, testVials, targetWater,
+ * speed (1, 4 or Infinity for Instant), manualClock (time moves only with advance(ms), for tests and demos).
+ */
+export function createScene(svg, { reducedMotion = false, capacity = { dye: 20, water: 120 }, pipetteMax = 5, testVials = 10, targetWater = 11, speed, manualClock = false } = {}) {
   const nodes = build(svg, testVials + 1);
   // S: everything the picture shows. The engine's levels and vials, plus what the current action has moved so far.
   const S = {
     hx: GEOM.home, hy: GEOM.travel, camx: GEOM.camHome, flash: 0, busy: false, waiting: false,
-    tipMl: 0, tipLiquid: 'water', plunger: 0,
-    supplies: { dye: capacity.dye, water: capacity.water }, // from the engine
+    tipMl: 0, tipLiquid: 'water',
     shown: { dye: capacity.dye, water: capacity.water }, // what the reservoirs show (tweens after a refill)
     drawing: { dye: 0, water: 0 }, // ml taken by an aspirate that has not ended yet
     vials: [{ dye: 1, water: targetWater }, ...Array.from({ length: testVials }, () => ({}))],
     pour: null, // { vial, liquid, ml } a dispense in progress
-    label: 'Ready.',
+    wiggle: 0,
+    label: 'The lab bench, ready.',
+    speed: speed ?? (reducedMotion ? Infinity : 1),
   };
   nodes.display.textContent = `${pipetteMax} ml`;
+  const listeners = [];
+  const emit = (phase, action, index) => listeners.forEach((cb) => cb({ phase, action, index }));
 
   function draw() {
     const g = GEOM;
-    nodes.head.setAttribute('transform', `translate(${S.hx.toFixed(1)},0)`);
+    nodes.head.setAttribute('transform', `translate(${(S.hx + S.wiggle).toFixed(1)},0)`);
     nodes.slide.setAttribute('transform', `translate(0,${S.hy.toFixed(1)})`);
     nodes.rail.setAttribute('height', (54 + S.hy).toFixed(1));
-    nodes.plunger.setAttribute('transform', `translate(0,${(S.plunger * 5).toFixed(1)})`);
-    const th = (Math.min(S.tipMl, pipetteMax) / pipetteMax) * (g.tipBottom - g.tipTop);
+    const frac = Math.min(S.tipMl, pipetteMax) / pipetteMax; // the tip fill, relative to the pipette's size
+    nodes.plunger.setAttribute('transform', `translate(0,${((1 - frac) * 5).toFixed(1)})`); // pressed when empty
+    const th = frac * (g.tipBottom - g.tipTop);
     nodes.tipFill.setAttribute('y', (g.tipBottom - th).toFixed(2));
     nodes.tipFill.setAttribute('height', th.toFixed(2));
     nodes.tipFill.setAttribute('fill', S.tipLiquid === 'dye' ? C.dye : C.waterTip);
@@ -158,8 +207,8 @@ export function createScene(svg, { reducedMotion = false, capacity = { dye: 20, 
       nodes.r[k].surf.setAttribute('cy', (g.resBottom - h).toFixed(2));
       nodes.r[k].surf.setAttribute('opacity', h > 0 ? 1 : 0);
     }
-    nodes.dyeMl.textContent = `${Math.max(0, S.shown.dye - S.drawing.dye).toFixed(1)} ml`;
-    nodes.waterMl.textContent = `${Math.max(0, S.shown.water - S.drawing.water).toFixed(1)} ml`;
+    nodes.dyeMl.textContent = `${ml1(Math.max(0, S.shown.dye - S.drawing.dye))} ml`;
+    nodes.waterMl.textContent = `${ml1(Math.max(0, S.shown.water - S.drawing.water))} ml`;
     nodes.vials.forEach((v, i) => {
       const c = { ...S.vials[i] };
       if (S.pour && S.pour.vial === i) c[S.pour.liquid] = (c[S.pour.liquid] || 0) + S.pour.ml;
@@ -184,15 +233,198 @@ export function createScene(svg, { reducedMotion = false, capacity = { dye: 20, 
     svg.setAttribute('aria-label', S.label);
   }
 
+  // ---------- Motion: one phase per action, with its duration, start, frame and end ----------
+  const xOf = (a) => (a.to === 'dye' ? GEOM.dyeX : a.to === 'water' ? GEOM.waterX : a.to === 'home' ? GEOM.home : GEOM.vialX(a.vial));
+  /** Slide offset for a dip into a reservoir: the tip bottom 8 px below the current liquid surface (never the floor). */
+  function dipInto(liquid) {
+    const h = levelPx(Math.max(0, S.shown[liquid] - S.drawing[liquid]), capacity[liquid]);
+    const tipBottom = Math.min(GEOM.resBottom - 3, GEOM.resBottom - h + 8);
+    return tipBottom - GEOM.tipBottom;
+  }
+  const where = () => {
+    const near = (x) => Math.abs(S.hx - x) < 1;
+    if (near(GEOM.dyeX)) return 'over the dye reservoir';
+    if (near(GEOM.waterX)) return 'over the water reservoir';
+    if (near(GEOM.home)) return 'at the start';
+    for (let i = 0; i <= testVials; i++) if (near(GEOM.vialX(i))) return i === 0 ? 'over the target vial' : `over vial ${i}`;
+    return '';
+  };
+
+  function phaseFor(a) {
+    const from = {};
+    const T = (k) => (S.speed === Infinity ? 0 : TIMING[k] / S.speed);
+    switch (a.type) {
+      case 'move':
+        return { d: T('move'), init() { from.x = S.hx; }, f(p) { S.hx = from.x + (xOf(a) - from.x) * ease(p); } };
+      case 'dip':
+        return { d: T('dip'), init() { from.y = S.hy; from.to = a.into === 'vial' ? GEOM.vialDip : dipInto(a.into); }, f(p) { S.hy = from.y + (from.to - from.y) * ease(p); } };
+      case 'lift':
+        return { d: T('lift'), init() { from.y = S.hy; }, f(p) { S.hy = from.y + (GEOM.travel - from.y) * ease(p); } };
+      case 'aspirate':
+        return {
+          d: T('aspirate'),
+          init() { S.tipLiquid = a.liquid; },
+          f(p) { const e = ease(p); S.tipMl = a.ml * e; S.drawing[a.liquid] = a.ml * e; },
+          commit() { S.shown[a.liquid] = Math.max(0, S.shown[a.liquid] - a.ml); S.drawing[a.liquid] = 0; S.tipMl = a.ml; },
+        };
+      case 'dispense':
+        return {
+          d: T('dispense') * (a.liquid === 'water' ? 1.3 : 1),
+          init() { S.pour = { vial: a.vial, liquid: a.liquid, ml: 0 }; },
+          f(p) { const e = ease(p); S.tipMl = a.ml * (1 - e); S.pour.ml = a.ml * e; },
+          commit() { const v = S.vials[a.vial]; v[a.liquid] = (v[a.liquid] || 0) + a.ml; S.pour = null; S.tipMl = 0; },
+        };
+      case 'mix':
+        return { d: T('mix'), f(p) { S.wiggle = reducedMotion || p >= 1 ? 0 : Math.sin(p * 20) * 2; } };
+      case 'camera': {
+        const k = a.vials[1];
+        const t0 = GEOM.vialX(a.vials[0]);
+        const tk = GEOM.vialX(k);
+        return {
+          d: T('camera'),
+          init() { from.c = S.camx; S.busy = true; },
+          f(p) {
+            if (p < 0.2) { S.camx = from.c + (t0 - from.c) * ease(p / 0.2); S.flash = 0; }
+            else if (p < 0.45) { S.camx = t0; S.flash = 1; }
+            else if (p < 0.6) { S.camx = t0 + (tk - t0) * ease((p - 0.45) / 0.15); S.flash = 0; }
+            else if (p < 0.9) { S.camx = tk; S.flash = 1; }
+            else { S.camx = tk + (GEOM.camHome - tk) * ease((p - 0.9) / 0.1); S.flash = 0; }
+          },
+          commit() { S.camx = GEOM.camHome; S.flash = 0; S.busy = false; },
+        };
+      }
+      default:
+        return { d: 0, f() {} };
+    }
+  }
+
+  // Playback state: the script being played, the current phase and its elapsed time.
+  let run = null; // { script, i, phase, t, started, resolve }
+  let paused = false;
+  let stepping = false;
+
+  function startPhase() {
+    const a = run.script[run.i];
+    run.phase = phaseFor(a);
+    run.t = 0;
+    run.phase.init && run.phase.init();
+    S.label = ariaFor(a, where());
+    emit('start', a, run.i);
+  }
+  function endPhase() {
+    const a = run.script[run.i];
+    run.phase.f(1);
+    run.phase.commit && run.phase.commit();
+    emit('end', a, run.i);
+    run.i++;
+    run.phase = null;
+    if (run.i >= run.script.length) {
+      const done = run.resolve;
+      run = null;
+      draw();
+      done({ completed: true });
+      return false;
+    }
+    return true;
+  }
+
+  /** Moves the clock by dt ms (scaled durations are already in the phases). Zero-length phases all run at once. */
+  function advance(dt) {
+    if (!run || paused) return;
+    let budget = dt;
+    for (let guard = 0; run && guard < 10000; guard++) {
+      if (!run.phase) startPhase();
+      const ph = run.phase;
+      const left = ph.d - run.t;
+      if (left > budget) {
+        run.t += budget;
+        ph.f(Math.min(1, run.t / ph.d));
+        break;
+      }
+      budget -= Math.max(0, left);
+      if (!endPhase()) break;
+    }
+    draw();
+  }
+
+  let last = 0;
+  let raf = 0;
+  function frame(now) {
+    raf = 0;
+    const dt = last ? Math.min(now - last, 60) : 0;
+    last = now;
+    advance(dt);
+    if (run && !paused) raf = requestAnimationFrame(frame);
+    else last = 0;
+  }
+  const kick = () => {
+    if (!manualClock && !raf && run && !paused) raf = requestAnimationFrame(frame);
+  };
+
+  // A short fill animation after Add dye / Add water, independent of the robot's clock.
+  let fill = null;
+  function fillTo(target) {
+    const d = S.speed === Infinity || manualClock ? 0 : TIMING.refill;
+    if (!d) {
+      S.shown = { ...target };
+      draw();
+      return;
+    }
+    const start = { ...S.shown };
+    const t0 = performance.now();
+    if (fill) cancelAnimationFrame(fill);
+    const tick = (now) => {
+      const p = Math.min(1, (now - t0) / d);
+      for (const k of Object.keys(target)) S.shown[k] = target[k] > start[k] ? start[k] + (target[k] - start[k]) * ease(p) : target[k];
+      draw();
+      fill = p < 1 ? requestAnimationFrame(tick) : null;
+    };
+    fill = requestAnimationFrame(tick);
+  }
+
   const api = {
     state: S,
     draw,
-    /** The engine's reservoir levels, in ml. */
-    setSupplies({ dye, water }) {
-      S.supplies = { dye, water };
-      S.shown = { dye, water };
-      S.drawing = { dye: 0, water: 0 };
+    /** Plays one test's robot script. Resolves { completed: true } at its end, or { cancelled: true } on reset(). */
+    play(script) {
+      if (run) return Promise.reject(new Error('The scene is already playing a script'));
+      return new Promise((resolve) => {
+        run = { script, i: 0, phase: null, t: 0, resolve };
+        if (manualClock) return;
+        if (paused) {
+          startPhase(); // show what comes next while paused; Step plays it
+          draw();
+        }
+        kick();
+      });
+    },
+    pause() {
+      paused = true;
+    },
+    resume() {
+      paused = false;
+      kick();
+    },
+    /** While paused: finishes the current action at once and shows the start of the next one. */
+    step() {
+      if (!run || !paused || stepping) return;
+      stepping = true;
+      if (!run.phase) startPhase();
+      const more = endPhase();
+      if (more && run) startPhase();
+      stepping = false;
       draw();
+    },
+    get paused() { return paused; },
+    get playing() { return Boolean(run); },
+    /** Engine reservoir levels in ml. A rise (a refill) fills with a short animation; a drop snaps. */
+    setSupplies(levels) {
+      S.drawing = { dye: 0, water: 0 };
+      if (Object.keys(levels).some((k) => levels[k] > S.shown[k] + 1e-9)) fillTo(levels);
+      else {
+        S.shown = { ...levels };
+        draw();
+      }
     },
     /** The engine's vials: [{ dye, water }] with the target first. */
     setVials(vials) {
@@ -204,9 +436,36 @@ export function createScene(svg, { reducedMotion = false, capacity = { dye: 20, 
       S.label = text;
       draw();
     },
-    reset() {
-      Object.assign(S, { hx: GEOM.home, hy: GEOM.travel, camx: GEOM.camHome, flash: 0, busy: false, tipMl: 0, plunger: 0, pour: null, drawing: { dye: 0, water: 0 } });
+    /** The status light turns amber while the run waits for supplies; the robot stays where it is (home). */
+    setWaiting(on) {
+      S.waiting = on;
       draw();
+    },
+    /** 1, 4 or Infinity (Instant). Takes effect from the next action. */
+    setSpeed(v) {
+      S.speed = v;
+    },
+    get speed() { return S.speed; },
+    onAction(cb) {
+      listeners.push(cb);
+      return () => listeners.splice(listeners.indexOf(cb), 1);
+    },
+    /** Stops any script (its promise resolves { cancelled: true }) and puts the robot back at the start. */
+    reset() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      last = 0;
+      const r = run;
+      run = null;
+      paused = false;
+      Object.assign(S, { hx: GEOM.home, hy: GEOM.travel, camx: GEOM.camHome, flash: 0, busy: false, waiting: false, tipMl: 0, wiggle: 0, pour: null, drawing: { dye: 0, water: 0 } });
+      draw();
+      if (r) r.resolve({ cancelled: true });
+    },
+    /** Moves the clock by ms (only with manualClock). */
+    advance(ms) {
+      if (run && !run.phase) startPhase();
+      advance(ms);
     },
   };
   draw();

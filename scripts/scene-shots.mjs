@@ -8,11 +8,34 @@ import { chromium } from 'playwright';
 import { serve } from './serve.mjs';
 
 const PORT = 8769;
-const PAGE = `http://localhost:${PORT}/agent-O/lab/dev/scene-demo.html`;
+const PAGE = `http://localhost:${PORT}/agent-O/lab/dev/scene-demo.html?manual`;
 const out = fileURLToPath(new URL('../docs/screenshots/', import.meta.url));
 
 /** Each set: a list of [frame name, function run in the page before the screenshot]. */
 export const SETS = {
+  // One test at 1x on the manual clock: vial 5, 9.97 ml of water (one dye trip, two water trips), tests 1 to 4 done.
+  test: [
+    ['00-start', () => {
+      const s = window.__scene;
+      s.setVials([{ dye: 1, water: 11 }, { dye: 1, water: 2 }, { dye: 1, water: 25 }, { dye: 1, water: 5 }, { dye: 1, water: 18 }, {}, {}, {}, {}, {}, {}]);
+      s.setSupplies({ dye: 16, water: 70 });
+      window.__startTest(5, 9.97);
+      window.__at(0);
+    }],
+    ['01-move-to-dye', () => window.__at(300)],
+    ['02-dip-into-dye', () => window.__at(980)],
+    ['03-take-dye', () => window.__at(1400)],
+    ['04-carry-at-travel-height', () => window.__at(2200)],
+    ['05-dye-into-vial', () => window.__at(3200)],
+    ['06-dip-into-water', () => window.__at(4800)],
+    ['07-water-trip-1', () => window.__at(5300)],
+    ['08-pour-trip-1', () => window.__at(7100)],
+    ['09-pour-trip-2', () => window.__at(11000)],
+    ['10-mix', () => window.__at(11990)],
+    ['11-camera-target', () => window.__at(12700)],
+    ['12-camera-vial-5', () => window.__at(13400)],
+    ['13-done', () => window.__at(14400)],
+  ],
   static: [
     ['full', () => {}],
     ['five-filled', () => {

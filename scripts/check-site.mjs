@@ -37,6 +37,7 @@ const PAGES = [
   { name: 'ax-dilution', path: 'ax/dilution.html', act: actAx },
   { name: 'lab-run', path: 'lab/dilution.html', act: actLab },
   { name: 'lab-compare', path: 'lab/dilution-compare.html', act: actCompare },
+  { name: 'scene-demo', path: 'lab/dev/scene-demo.html?manual', act: actScene },
 ];
 
 async function actWorkspace(page) {
@@ -367,6 +368,56 @@ async function actCompare(page, url) {
   await page.evaluate(() => window.__store.clear());
   await page.reload({ waitUntil: 'networkidle' });
   if (!(await page.locator('#noResults').isVisible()) || (await page.locator('#results').isVisible())) bad.push('with no runs, the results should give way to a hint');
+  return bad;
+}
+
+/** The robot scene on its demo page (manual clock): the animation acceptance checks, measured frame by frame. */
+async function actScene(page) {
+  const bad = await page.evaluate(async () => {
+    const out = [];
+    const s = window.__scene;
+    const S = s.state;
+    const svg = document.getElementById('scene');
+    const G = { travelTip: 236, rim: 268, resBottom: 352, tipBottom: 156 };
+    s.setVials([{ dye: 1, water: 11 }, { dye: 1, water: 2 }, { dye: 1, water: 25 }, {}, {}, {}, {}, {}, {}, {}, {}]);
+    s.setSupplies({ dye: 3.2, water: 21 }); // low levels: the dip must still go below the surface
+    let current = null;
+    const camAt = [];
+    s.onAction((e) => (current = e.phase === 'start' ? e.action : null));
+    const done = s.play(window.__buildScript({ vialIndex: 3, waterMl: 9.97 }));
+    let finished = false;
+    done.then(() => (finished = true));
+    for (let t = 0; t < 30000 && !finished; t += 20) {
+      s.advance(20);
+      await Promise.resolve();
+      const rail = Number(svg.querySelector('rect[height][x="-3"]')?.getAttribute('height'));
+      const tipBottom = G.tipBottom + S.hy;
+      if (Math.abs(rail - (54 + S.hy)) > 0.2) out.push(`detached pipette at ${t} ms`);
+      if (!current) continue;
+      if (current.type === 'move' && Math.abs(tipBottom - G.travelTip) > 0.5) out.push(`moving with the tip at ${tipBottom.toFixed(0)}, not at travel height, at ${t} ms`);
+      if (current.type === 'aspirate') {
+        const levelMl = Math.max(0, S.shown[current.liquid] - S.drawing[current.liquid]);
+        const cap = current.liquid === 'dye' ? 20 : 120;
+        const surface = G.resBottom - Math.max(levelMl > 0 ? 2 : 0, (levelMl / cap) * 60);
+        if (!(tipBottom > surface)) out.push(`aspirating ${current.liquid} with the tip above the surface at ${t} ms`);
+      }
+      if (current.type === 'dispense' && !(tipBottom > G.rim + 10)) out.push(`dispensing with the tip outside the vial at ${t} ms`);
+      if (current.type === 'camera' && S.flash === 1) camAt.push(Math.round(S.camx));
+    }
+    if (!finished) out.push('the script did not finish');
+    const lit = [...new Set(camAt)];
+    if (lit.join(',') !== '228,336') out.push(`camera lit at x = ${lit.join(', ')}, expected the target (228) then vial 3 (336)`);
+    const v = S.vials[3];
+    if (Math.abs(v.water - 9.97) > 1e-9 || v.dye !== 1) out.push(`vial 3 holds ${JSON.stringify(v)}`);
+    return out;
+  });
+  // The vial's drawn color equals dilutionRGB(9.97): compare against the color model in the page.
+  const color = await page.evaluate(async () => {
+    const { dilutionRGB, rgbCss } = await import('../../src/problems/color-model.js');
+    const fills = [...document.querySelectorAll('#scene path')].map((p) => p.getAttribute('fill')).filter((f) => f && f.startsWith('rgb('));
+    return { want: rgbCss(dilutionRGB(9.97)), has: fills.includes(rgbCss(dilutionRGB(9.97))) };
+  });
+  if (!color.has) bad.push(`no vial drawn in ${color.want}`);
   return bad;
 }
 

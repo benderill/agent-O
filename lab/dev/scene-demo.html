@@ -22,8 +22,13 @@
   import { buildScript } from '../../src/lab/dilution/script.js';
   import { DILUTION_LAB } from '../../src/lab/dilution/config.js';
   const svg = document.getElementById('scene');
-  const reduced = new URLSearchParams(location.search).has('reduced');
-  const scene = createScene(svg, { reducedMotion: reduced, capacity: DILUTION_LAB.capacity, pipetteMax: DILUTION_LAB.pipetteMax, testVials: DILUTION_LAB.testVials, targetWater: DILUTION_LAB.targetVial.water });
+  const q = new URLSearchParams(location.search);
+  const reduced = q.has('reduced');
+  const scene = createScene(svg, { reducedMotion: reduced, capacity: DILUTION_LAB.capacity, pipetteMax: DILUTION_LAB.pipetteMax, testVials: DILUTION_LAB.testVials, targetWater: DILUTION_LAB.targetVial.water, manualClock: q.has('manual'), speed: q.has('manual') ? 1 : undefined });
+  // Plays a script on the manual clock: window.__at(ms) moves to an absolute time since the start of the script.
+  let t = 0;
+  window.__startTest = (vial, water) => { t = 0; window.__done = scene.play(buildScript({ vialIndex: vial, waterMl: water })); };
+  window.__at = (ms) => { scene.advance(ms - t); t = ms; };
   window.__scene = scene;
   window.__buildScript = buildScript;
   setInterval(() => (document.getElementById('label').textContent = svg.getAttribute('aria-label')), 100);
