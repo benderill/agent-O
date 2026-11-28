@@ -5,6 +5,8 @@ import { createRunner, timedPlayer } from '../ui/runner.js';
 import { mountOptimizerControls } from '../ui/optimizer-controls.js';
 import { mountBenchControls } from '../ui/bench-controls.js';
 import { mountPlots } from './plot-view.js';
+import { mountTerminal } from '../ui/terminal.js';
+import { mountReadouts } from '../ui/readouts.js';
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -22,6 +24,9 @@ mountBenchControls(lab, { gauges: $('gauges'), buttons: $('benchButtons'), banne
 const plots = mountPlots(lab, { surPlot: $('surPlot'), acqPlot: $('acqPlot'), acqSection: $('acqSection'), showAnswer: $('showAnswer') });
 plots.draw();
 $('surrogate').addEventListener('change', plots.draw);
+
+mountTerminal(lab, $('term'));
+mountReadouts(lab, { status: $('statusLine'), live: $('liveNews'), dots: $('dots'), testOf: $('testOf'), mixSw: $('mixSw'), targetSw: $('targetSw'), dE: $('dE'), best: $('best') });
 
 // For the browser checks and for debugging from the console.
 window.__lab = lab;

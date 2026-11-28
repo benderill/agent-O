@@ -63,6 +63,7 @@
   background: var(--navy); color: var(--mist-blue); padding: 16px 20px; font-family: var(--mono); font-size: 13px; line-height: 22px;
   white-space: pre; overflow: auto; max-height: 360px; min-height: 120px; margin: 0;
 }
+.term .ln { display: block; }
 .term .t-bo { color: var(--term-bo); }
 .term .t-bench { color: var(--term-bench); }
 .term .t-camera { color: var(--term-camera); }
@@ -83,3 +84,8 @@
 .p-acq { fill: none; stroke: var(--pine); stroke-width: 2.5; stroke-linejoin: round; }
 .p-acq-fill { fill: var(--sage); }
 .p-marker { fill: var(--pine); stroke: var(--mist); stroke-width: 1.5; }
+@media (max-width: 599px) {
+  /* On a phone the log wraps with a hanging indent, so tags stay in a column and nothing scrolls sideways. */
+  .term { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 19px; padding: 12px; }
+  .term .ln { padding-left: 9ch; text-indent: -9ch; }
+}

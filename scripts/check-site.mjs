@@ -177,6 +177,32 @@ async function actLab(page, url) {
   if ((await tests()) !== t0 || (await state()) !== 'paused') bad.push('the run moved while paused');
   await page.click('[data-act="pause"]');
   await page.waitForFunction((t0) => window.__lab.optimizer.history.length > t0, t0, { timeout: 20000 });
+  // L11: a full run's terminal and readouts carry the engine's numbers.
+  await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
+  if ((await page.locator('#term').innerText()) !== 'The log starts when you start a run.') bad.push('terminal placeholder missing');
+  await page.evaluate(() => window.__lab.on('short', (d) => setTimeout(() => window.__lab.state === 'waiting' && d.short.forEach((k) => window.__lab.addSupply(k)), 0)));
+  await page.click('[data-act="start"]');
+  await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 30000 });
+  const log = await page.locator('#term').innerText();
+  const hist = await page.evaluate(() => window.__lab.optimizer.history.map((h) => [h.x[0], h.y]));
+  const lines = log.split('\n');
+  const tells = lines.filter((l) => l.startsWith('[bo]     tell('));
+  if (tells.length !== 10) bad.push(`expected 10 tell lines, got ${tells.length}`);
+  tells.forEach((l, i) => {
+    const want = `[bo]     tell(x=${hist[i][0].toFixed(3)}, y=${hist[i][1].toFixed(2)})`;
+    if (!l.startsWith(want)) bad.push(`log line ${i + 1} "${l}" does not match the engine (${want})`);
+  });
+  if (!lines[0].startsWith('[you]    start run:')) bad.push('the log should start with the start line');
+  if (!log.includes('[bench]  paused: add dye and water to continue')) bad.push('the supply stop should be logged');
+  const tagged = await page.locator('#term span.t-camera').count();
+  if (tagged !== 10) bad.push(`expected 10 [camera] tags, got ${tagged}`);
+  const best = Math.min(...hist.map((h) => h[1]));
+  if ((await page.locator('#best').innerText()) !== best.toFixed(1)) bad.push('Best so far does not match the history');
+  if ((await page.locator('#dE').innerText()) !== hist[9][1].toFixed(1)) bad.push('Color distance does not show the last test');
+  if ((await page.locator('#dots li[data-s="done"]').count()) !== 10) bad.push('all ten dots should be done');
+  if (!(await page.locator('#statusLine').innerText()).startsWith('Run finished. Best color distance')) bad.push(`status line: ${await page.locator('#statusLine').innerText()}`);
+  if (!(await page.locator('#targetSw').evaluate((e) => e.style.background)).startsWith('rgb(')) bad.push('target swatch has no color');
+  if ((await page.locator('#testOf').innerText()) !== 'Finished, 10 of 10') bad.push(`lab aside: ${await page.locator('#testOf').innerText()}`);
   return bad;
 }
 

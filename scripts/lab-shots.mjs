@@ -21,7 +21,7 @@ async function startAndPauseAfter(page, n) {
     if (n != null) l.on('tell', (d) => (after = d.test === n));
     for (const ev of ['start-point', 'acq', 'random']) l.on(ev, () => after && l.state === 'running' && (after = false, l.pause()));
     if (n != null) l.on('done', () => after = false);
-    l.on('short', (d) => setTimeout(() => d.short.forEach((k) => l.addSupply(k)), 0));
+    l.on('short', (d) => setTimeout(() => l.state === 'waiting' && d.short.forEach((k) => l.addSupply(k)), 0));
   }, n);
   await page.click('[data-act="start"]');
   if (n == null) await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 30000 });

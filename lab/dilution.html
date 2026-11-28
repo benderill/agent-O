@@ -86,12 +86,11 @@
       <div class="sec-head pine"><h2 id="hLab">Lab</h2><span class="aside" id="testOf">No run yet</span></div>
       <div class="scene-box" id="sceneBox">The robot animation is added in the next step of the build.</div>
       <div class="readouts">
-        <span class="status-line" id="statusLine" aria-live="polite">Ready. Choose settings and press Start run.</span>
-        <ol class="dots" id="dots" aria-label="Progress: 0 of 10 tests done">
-          <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
-        </ol>
-        <span>Mixed <span class="swatch" id="mixSw"></span></span>
-        <span>Target <span class="swatch" id="targetSw"></span></span>
+        <span class="status-line" id="statusLine">Ready. Choose settings and press Start run.</span>
+        <span class="skip" id="liveNews" aria-live="polite"></span>
+        <ol class="dots" id="dots" aria-label="Progress: 0 of 10 tests done"></ol>
+        <span>Mixed <span class="swatch" id="mixSw" role="img" aria-label="No mix yet"></span></span>
+        <span>Target <span class="swatch" id="targetSw" role="img" aria-label="Target color"></span></span>
         <span>Color distance <b id="dE">-</b></span>
         <span>Best so far <b id="best">-</b></span>
       </div>
