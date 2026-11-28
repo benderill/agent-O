@@ -12,6 +12,7 @@ import { mountPlots } from './plot-view.js';
 import { createScene, describeAction } from './scene.js';
 import { mountTerminal } from '../ui/terminal.js';
 import { mountReadouts } from '../ui/readouts.js';
+import { mountEquipment } from './equipment-controls.js';
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -74,6 +75,8 @@ mountOptimizerControls(lab, runner, {
   },
   compareHref: 'dilution-compare.html',
 });
+
+mountEquipment(lab, $('equipment'));
 
 mountBenchControls(lab, { gauges: $('gauges'), buttons: $('benchButtons'), banner: $('supplyBanner') }, {
   onStep: standIn ? null : () => scene.step(),

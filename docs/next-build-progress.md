@@ -14,16 +14,15 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 - Commit only after `npm test` and the browser check both exit 0 (do not pipe the check through `tail` before `&&`).
 
 ## Status
-- Last completed step: N2.0 (plan saved, baseline captured).
+- Last completed step: N2.1.
 - Step in progress: none.
-- Next action: N2.1 Equipment controls (vial size select 5/10/20/30, smallest pipette 0.1/0.5/1, the water range line
-  and hint, disabled with a reason unless idle with empty vials), in a numbered group "1 Define" on the Run tab.
+- Next action: N2.2 Engine and config: the lab builds its problem from the equipment (bounds [lo, hi] on the input), refuses start() when the target is unreachable, scales the fixed start [2, 25, 5, 18] into the range (lo + x/30*(hi-lo), 2 decimals), prints the scaled start in the terminal, and the Compare record stores the equipment. Tests: bounds, scaled start inside the range for every combination, [0, 30] reproduces tests/fixtures/baseline-runs.json, a 20 ml vial run completes.
 
 ## Steps
 | Step | Title | State |
 | --- | --- | --- |
 | N2.0 | Save the plan, capture a baseline | done |
-| N2.1 | Equipment controls | next |
+| N2.1 | Equipment controls | done |
 | N2.2 | Engine and config (bounds, target-reachable rule, scaled start) | |
 | N2.3 | Plots and terminal follow the range | |
 | N3.1 | Narrowing controls and the suggestion | |

@@ -4,6 +4,7 @@ import { getProblem, instantiate } from '../../problems/index.js';
 import { dilutionRGB, labOf, deltaE76 } from '../../problems/color-model.js';
 import { DILUTION_LAB } from './config.js';
 import { buildScript } from './script.js';
+import { DEFAULT_EQUIPMENT } from './equipment.js';
 
 /** What the camera reports for a vial made with `water` ml: its Lab color, the target's, and ΔE (CIE76). */
 export function readCamera(water, targetWater = DILUTION_LAB.targetVial.water) {
@@ -17,10 +18,12 @@ export const makeDilutionProblem = () => instantiate(getProblem(DILUTION_LAB.pro
 /** overrides: optional config changes, for example { capacity: { dye: 6, water: 60 } } in a test. */
 export function createDilutionLab(overrides = {}) {
   const config = { ...DILUTION_LAB, ...overrides };
-  return createLab({
+  const lab = createLab({
     makeProblem: makeDilutionProblem,
     config,
     buildScript: ({ vialIndex, x }) => buildScript({ vialIndex, waterMl: x[0], dyeMl: config.dyePerTest, pipetteMax: config.pipetteMax }),
     camera: (x) => readCamera(x[0]),
   });
+  lab.setSettings({ equipment: { ...DEFAULT_EQUIPMENT } });
+  return lab;
 }

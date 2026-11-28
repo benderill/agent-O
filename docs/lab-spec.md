@@ -113,6 +113,10 @@ The shared lab code under `src/lab/` is generic: nothing assumes one input or pa
 - The fit line shows `jitter`, the GP's diagonal term (`JITTER`, exported from `src/surrogates/gp.js`), not measurement noise. The tag is `[camera]`.
 - Until the concept pages exist, the nav lists only the pages that exist.
 
+## Settings groups and equipment (N2 to N5)
+Every setting sits in a numbered group on the Run tab, with a short label and a one-line hint: **1 Define** (Equipment; later Search range and Measurement noise), **2 Model** (surrogate; later Tell the model about the noise), **3 Strategy** (acquisition function; later Tests per round), **4 Initialize** (later Start from earlier tests).
+- **Equipment** (1 Define): Vial size 5, 10, 20 or 30 ml (default 30) and Smallest pipette volume 0.1, 0.5 or 1 ml (default 0.1); the pipette still holds at most 5 ml. The water range is [smallest pipette volume, vial size - 1 ml of dye], shown as "Water range: 0.1 to 29 ml", with the hint "The vial must hold the dye and the water; the pipette cannot measure less than its smallest volume." A combination whose range excludes the 11 ml target (5 and 10 ml vials) is refused with a message that names the vials that work. The controls can change only when the lab is idle and the vials are empty; otherwise they are disabled and the reason is shown.
+
 ## Run states
 `idle` -> `running` -> `done`; `running` <-> `paused`; `running` -> `waiting` (supplies) -> `running`; `waiting` <-> `paused` (resume returns to the wait); `running` or `paused` or `waiting` -> `cancelled` (then reset to `idle`). Only these transitions are legal and all are unit tested.
 

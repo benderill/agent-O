@@ -7,8 +7,7 @@
 .row2 > .bench { flex-basis: 480px; }
 
 /* Optimizer controls */
-.opt-fields { display: flex; flex-wrap: wrap; gap: 12px; }
-.opt-fields .field { flex: 1 1 230px; }
+.opt-fields { display: flex; flex-direction: column; gap: 0; }
 .opt-fields.locked .field { opacity: 0.6; }
 .param { margin-top: 12px; max-width: 360px; }
 .param label { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
@@ -172,3 +171,16 @@ table.summary tr.lead th, table.summary tr.lead td { font-weight: 600; color: va
 }
 .bench-buttons .speed { flex-direction: row; align-items: center; gap: 8px; font-size: 14px; }
 .bench-buttons .speed select { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); color: var(--slate); font: inherit; }
+
+/* Numbered groups of settings: 1 Define, 2 Model, 3 Strategy, 4 Initialize */
+.group { padding: 12px 0 14px; border-bottom: 1px solid var(--dove); display: flex; flex-direction: column; gap: 10px; }
+.group:last-child { border-bottom: 0; }
+.grp { margin: 0; font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--slate); }
+.sub { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.sub legend { padding: 0; margin-bottom: 6px; font-family: var(--serif); font-size: 17px; color: var(--navy); }
+.sub .row { display: flex; flex-wrap: wrap; gap: 12px; }
+.sub .row .field { flex: 1 1 140px; }
+.hint { margin: 2px 0 0; font-size: 12px; line-height: 1.45; color: var(--slate); }
+.range-line { font-size: 14px; color: var(--navy); }
+.locked-why { font-size: 13px; color: var(--warn); }
+.group .param { max-width: none; margin-top: 0; }

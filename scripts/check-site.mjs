@@ -140,6 +140,24 @@ async function actLab(page, url) {
   await page.click('[data-act="start"]');
   const err = await page.locator('#runLine [role="alert"]').innerText().catch(() => '');
   if (!err.includes('Empty vials')) bad.push(`starting with full vials should point to Empty vials, got "${err}"`);
+  // N2.1: equipment controls, the range they allow, the refusal message, and locking.
+  await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
+  if ((await page.locator('#rangeLine').innerText()) !== 'Water range: 0.1 to 29 ml') bad.push(`default range: ${await page.locator('#rangeLine').innerText()}`);
+  await page.selectOption('#vialSize', '5');
+  if ((await page.locator('#rangeLine').innerText()) !== 'Water range: 0.1 to 4 ml') bad.push(`vial 5 range: ${await page.locator('#rangeLine').innerText()}`);
+  if (!(await page.locator('#eqProblem').innerText()).startsWith('The target needs 11 ml of water, but a 5 ml vial holds at most 4 ml')) bad.push('vial 5 should explain why it cannot reach the target');
+  await page.selectOption('#vialSize', '20');
+  await page.selectOption('#pipetteMin', '1');
+  if ((await page.locator('#rangeLine').innerText()) !== 'Water range: 1 to 19 ml' || (await page.locator('#eqProblem').isVisible())) bad.push('vial 20 with a 1 ml pipette should allow 1 to 19 ml');
+  await page.selectOption('#vialSize', '30');
+  await page.selectOption('#pipetteMin', '0.1');
+  await page.click('[data-act="start"]');
+  await page.waitForFunction(() => window.__lab.state === 'done' || window.__lab.state === 'waiting', null, { timeout: 20000 });
+  await page.evaluate(() => window.__lab.state === 'waiting' && window.__lab.wait.short.forEach((k) => window.__lab.addSupply(k)));
+  await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 20000 });
+  if (!(await page.locator('#vialSize').isDisabled()) || !(await page.locator('#eqLocked').innerText()).includes('Empty vials')) bad.push('equipment should lock until the vials are emptied, with the reason');
+  await page.click('[data-act="empty"]');
+  if (await page.locator('#vialSize').isDisabled()) bad.push('equipment should unlock once idle with empty vials');
   // L9: bench. With the reservoirs drawn down to 6 ml of dye and 60 ml of water, an instant run runs short of both
   // liquids at test 7, and refills resume the same test. (Full reservoirs, 20 and 120 ml, last a typical run.)
   await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
