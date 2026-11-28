@@ -65,11 +65,12 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
   const emptyTestVials = () => vials.slice(1).forEach((v) => Object.keys(v).forEach((k) => delete v[k]));
   const point = (x) => ({ x: [...x], units });
 
-  function start() {
+  /** Starts a run. Seeds count up (1, 2, 3, ...) unless `seed` is given, as headless campaigns do. */
+  function start({ seed: fixedSeed } = {}) {
     must(state === 'idle', 'start a run');
     if (freeVials() < config.budget) throw new Error(`Press "Empty vials" first: a run needs ${config.budget} free vials and ${freeVials()} are free.`);
     runCount++;
-    seed = runCount;
+    seed = fixedSeed ?? runCount;
     const n0 = config.startPoints.length;
     startX = settings.sameStart
       ? config.startPoints.map((x) => [...x])

@@ -40,6 +40,11 @@ Pipette volume limit (2026-11-28):
 - **Animation time grows with the trips.** The pipette holds 5 ml, so a test takes 1 dye trip plus ceil(water / 5) water trips: up to 7 trips for 30 ml, against 2 before. The scene (checkpoint C) will play every trip, so a test with a lot of water takes noticeably longer to watch. Speed per action, or a shorter move between trips, may be needed.
 - **Supplies keep 1e-9 ml.** With several trips per test, rounding each draw to 1e-6 ml let the water used drift from the sum of the tests by up to about 1e-5 ml. Levels are now kept to 1e-9 ml (comparisons allow 1e-7), so the totals are unchanged.
 
+Compare tab (Part 4, 2026-11-28):
+- **Where runCampaign lives.** The step names src/lab/campaign.js. The generic part is there (`runHeadless(makeLab, settings, { seed })`, the real engine with an instant stand-in for the robot); the dilution `runCampaign(settings)` that returns the Compare record is src/lab/dilution/campaign.js, so the shared code has no dilution in it.
+- **Seeds.** `start({ seed })` takes an optional seed for headless runs (the random-search reference uses seeds 1 to 20). Without it, seeds count up as before. Run now uses the engine's first seed, 1, so the same settings always give the same run; the seed only matters for random search.
+- **A proposal that needs more than a full reservoir** can never run. The page cannot reach it with the dilution capacities, but a headless campaign now stops at once with "The run cannot go on: ... Even a full reservoir is not enough." instead of waiting forever. The engine itself still just waits (see the G6 note above).
+
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 
 ## Lesson page (`lessons/surrogate-acquisition.html`)
