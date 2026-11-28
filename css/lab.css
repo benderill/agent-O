@@ -162,3 +162,10 @@ table.summary tr.lead th, table.summary tr.lead td { font-weight: 600; color: va
 .linklike { background: none; border: 0; padding: 0; min-height: 44px; font: inherit; color: var(--steel); text-decoration: underline; cursor: pointer; }
 .linklike:hover { color: var(--navy); }
 #presetConfirm .confirm { margin: 0 0 20px; }
+@media (max-width: 599px) {
+  table.summary { font-size: 13px; }
+  table.summary th, table.summary td { padding-right: 10px; }
+  table.summary td { min-width: 0; }
+  table.summary tbody th { white-space: normal; width: 7.5em; }
+  table.summary thead th { font-size: 16px; }
+}

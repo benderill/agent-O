@@ -344,6 +344,26 @@ async function actCompare(page, url) {
   await page.click('[data-preset="exploration"]');
   if ((await page.locator('[data-slot][data-filled="yes"]').count()) !== 3 || (await page.locator('#presetConfirm .confirm').count())) bad.push('a preset on empty slots should run without asking');
   await page.evaluate(() => window.__store.clear());
+  // D9: keyboard only. Choose a surrogate in slot A with the arrow key, Tab to Run now, press Enter.
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.focus('#slotA-sur');
+  await page.keyboard.press('ArrowDown'); // Gaussian process (Matérn 5/2)
+  let tabs = 0;
+  while (tabs < 8 && !(await page.evaluate(() => document.activeElement?.matches('[data-slot="A"] [data-act="run"]')))) {
+    await page.keyboard.press('Tab');
+    tabs++;
+  }
+  if (tabs >= 8) bad.push('keyboard: could not Tab from the surrogate select to Run now');
+  await page.keyboard.press('Enter');
+  if ((await slot('A').locator('.set').innerText()) !== 'Gaussian process (Matérn 5/2) + Expected improvement (ξ = 0.01)') bad.push(`keyboard: slot A holds "${await slot('A').locator('.set').innerText().catch(() => 'nothing')}"`);
+  if (!(await page.evaluate(() => document.activeElement?.matches('[data-slot="A"] [data-act="run"]')))) bad.push('keyboard: focus should stay on Run now after running');
+  // Keyboard on a preset, with its confirmation.
+  await page.focus('[data-preset="acquisitions"]');
+  await page.keyboard.press('Enter');
+  if (!(await page.evaluate(() => document.activeElement?.matches('#presetConfirm [data-yes]')))) bad.push('keyboard: the preset confirmation should take focus');
+  await page.keyboard.press('Enter');
+  if ((await page.locator('[data-slot][data-filled="yes"]').count()) !== 3) bad.push('keyboard: the preset should fill three slots');
+  await page.evaluate(() => window.__store.clear());
   await page.evaluate(() => window.__store.clear());
   await page.reload({ waitUntil: 'networkidle' });
   if (!(await page.locator('#noResults').isVisible()) || (await page.locator('#results').isVisible())) bad.push('with no runs, the results should give way to a hint');
@@ -433,6 +453,19 @@ async function main() {
         }
         if (p.act) failures.push(...(await p.act(page, url)).map((m) => `${label}: ${m}`));
         await page.waitForTimeout(100);
+      } else if (v.tag === 'mobile' && p.act === actCompare) {
+        // Compare at phone width with three runs: slots stack, the page does not scroll sideways (the table may, inside
+        // its own container), and the layout rules still hold.
+        await page.click('[data-preset="surrogates"]');
+        await page.waitForFunction(() => document.querySelectorAll('[data-slot][data-filled="yes"]').length === 3);
+        const o = await page.evaluate(() => ({
+          page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          cols: getComputedStyle(document.getElementById('slots')).gridTemplateColumns.split(' ').length,
+        }));
+        if (o.page > 1) failures.push(`${label}: the page scrolls sideways by ${o.page}px with three runs`);
+        if (o.cols !== 1) failures.push(`${label}: slots should stack on a phone (${o.cols} columns)`);
+        failures.push(...(await checkLayout(page, `${label}/three-runs`)));
+        await page.evaluate(() => window.__store.clear());
       } else if (v.tag === 'mobile' && p.act === actLab) {
         // The lab at phone width after a full run: the terminal wraps, nothing scrolls sideways.
         await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });

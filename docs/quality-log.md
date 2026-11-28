@@ -22,3 +22,12 @@ at 1280 px light, 1280 px dark and 400 px mobile, and the page's controls exerci
 | --- | --- | --- | --- |
 | Lab Run (`lab/dilution.html`) | 4 | L7: selects truncated at 400 px (stack them). L10: the runner stopped for good when Pause landed between tests (fixed, with a test); `next()` overrode a pause made from its own events (fixed, with a test); y-axis title overlapped the top tick; clamping drew a flat line along the top (curves now clipped); the target label and clustered point numbers overlapped (label moved, collision-avoiding numbers with hover titles); the acquisition plot still showed a curve after the run (note instead). L11: the phone terminal cut long lines (wrapped per line with a hanging indent). | The scene is a placeholder until checkpoint C. Point numbers in a tight cluster are skipped (their hover titles remain). |
 | Lab Compare (`lab/dilution-compare.html`) | 1 | Stub only. | Built in checkpoint D. |
+
+## Lab: dilution, Part 4 (Compare tab, D1 to D9)
+
+| Page | Rounds | What changed between rounds | Remaining |
+| --- | --- | --- | --- |
+| Lab Compare (`lab/dilution-compare.html`) | 5 | D4: a section heading doubled the slots' top rules (heading kept for screen readers only). D5: a fixed-width chart shrank labels to about 6 px on a phone (now drawn at the container's real width); the "Below 2" label crossed lines (moved left, shortened on phones) and a caption now explains the line styles in words. D7: test strips scaled to 2.4x on desktop (width capped) and were tiny on a phone (label above the strip). D9: the summary table showed one run at a time on a phone (labels wrap, all three runs fit); the final plots of a preset all had the same title (they now name the full settings). | The exploration preset ties on "first below 2" (all at test 5) though the runs differ a lot afterwards; the takeaway sentence follows the agreed rule, the table's best row shows the difference. |
+| Lab Run (`lab/dilution.html`) | 1 | D2: Save to Compare next to Start a new run; the note under the buttons is back. | None found. |
+
+Checks: `npm test`; `npm run check` (Compare: empty slots, Run now, replace, clear, reload, moving a lab run in, chart lines and labels, takeaway and table, strips and final plots, the three presets with and without a confirmation, keyboard-only fill and Run now, keyboard preset, no sideways page scroll at 400 px with three runs); screenshots from `node scripts/compare-shots.mjs` (1, 2 and 3 runs and each preset, 1280 and 400 px).

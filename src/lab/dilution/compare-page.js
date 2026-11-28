@@ -82,7 +82,7 @@ function drawFinals(runs) {
     const fit = refitRun(r);
     const svg = surrogateSvg({ ...fit, targetU: waterToU(TARGET), objective: 'Color distance', clipId: `clip${r.slot}` });
     const what = fit.random ? 'only its tests (random search has no model)' : 'the model mean and a band of two standard deviations';
-    return `<figure class="final"><figcaption><h3>Run ${r.slot}: ${esc(getSurrogate(r.settings.surrogate).label)}</h3></figcaption><svg viewBox="0 0 320 172" role="img" aria-label="Final surrogate of Run ${r.slot}: ${what}, refit from its ${r.ys.length} tests, with the target at ${TARGET} ml.">${svg}</svg></figure>`;
+    return `<figure class="final"><figcaption><h3>Run ${r.slot}</h3><p class="note">${esc(describeSettings(r.settings))}</p></figcaption><svg viewBox="0 0 320 172" role="img" aria-label="Final surrogate of Run ${r.slot}: ${what}, refit from its ${r.ys.length} tests, with the target at ${TARGET} ml.">${svg}</svg></figure>`;
   }).join('');
 }
 
