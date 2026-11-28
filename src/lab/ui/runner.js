@@ -21,16 +21,24 @@ export function createRunner(lab, play) {
   let token = 0;
   let busy = false;
 
+  const sleep = (t) => new Promise((ok) => setTimeout(ok, t));
+
   async function loop(my) {
     if (busy) return;
     busy = true;
     try {
-      while (my === token && (lab.state === 'running' || lab.state === 'waiting')) {
+      while (my === token) {
+        const st = lab.state;
+        if (st === 'paused') {
+          await sleep(30); // a pause can come between tests too; wait, then carry on
+          continue;
+        }
+        if (st !== 'running' && st !== 'waiting') return;
         const r = lab.next();
         if (r.status === 'waiting') return; // resumes on 'added'
         await play(r.script, { perform: (a) => my === token && lab.perform(a), stopped: () => my !== token });
         if (my !== token) return;
-        while (lab.state === 'paused') await new Promise((ok) => setTimeout(ok, 30));
+        while (lab.state === 'paused' && my === token) await sleep(30);
         if (my !== token || lab.state !== 'running') return;
         lab.complete();
       }

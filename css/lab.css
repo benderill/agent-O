@@ -68,3 +68,18 @@
 .term .t-camera { color: var(--term-camera); }
 .term .t-you { color: var(--term-you); }
 .phone-note { margin-top: 20px; font-size: 13px; }
+
+/* Plots (SVG classes from src/lab/dilution/plots.js) */
+.plot svg text { font-family: var(--sans); }
+.p-axis, .p-tick { stroke: var(--line); stroke-width: 1; }
+.p-label { font-size: 10px; fill: var(--slate); }
+.p-strong { fill: var(--navy); font-weight: 600; }
+.p-num { font-size: 9px; fill: var(--navy); font-weight: 600; }
+.p-band { fill: var(--mist-blue); }
+.p-mean { fill: none; stroke: var(--steel); stroke-width: 2.5; stroke-linejoin: round; }
+.p-point { fill: var(--navy); stroke: var(--mist); stroke-width: 1; }
+.p-next { stroke: var(--navy); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.p-target { stroke: var(--pine); stroke-width: 1.5; stroke-dasharray: 1 3; stroke-linecap: round; }
+.p-acq { fill: none; stroke: var(--pine); stroke-width: 2.5; stroke-linejoin: round; }
+.p-acq-fill { fill: var(--sage); }
+.p-marker { fill: var(--pine); stroke: var(--mist); stroke-width: 1.5; }

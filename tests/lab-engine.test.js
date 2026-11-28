@@ -278,3 +278,17 @@ test('the engine is generic: a two-input experiment with three liquids runs to t
   assert.ok(s.best < 1, `best ${s.best}`);
   assert.deepEqual(scriptNeeds(buildScript({ vialIndex: 1, x: [1, 2] })), { blue: 1, yellow: 2, water: 5 });
 });
+
+test('a pause made by an event handler while next() runs is kept', () => {
+  const lab = createDilutionLab();
+  lab.on('start-point', (d) => d.i === 2 && lab.pause());
+  lab.start();
+  lab.next();
+  lab.complete();
+  const r = lab.next();
+  assert.equal(r.status, 'ready');
+  assert.equal(lab.state, 'paused');
+  lab.resume();
+  lab.complete();
+  assert.equal(lab.optimizer.history.length, 2);
+});

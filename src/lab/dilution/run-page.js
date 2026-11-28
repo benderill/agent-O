@@ -4,6 +4,7 @@ import { createDilutionLab } from './lab.js';
 import { createRunner, timedPlayer } from '../ui/runner.js';
 import { mountOptimizerControls } from '../ui/optimizer-controls.js';
 import { mountBenchControls } from '../ui/bench-controls.js';
+import { mountPlots } from './plot-view.js';
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -17,6 +18,10 @@ mountOptimizerControls(lab, runner, {
 });
 
 mountBenchControls(lab, { gauges: $('gauges'), buttons: $('benchButtons'), banner: $('supplyBanner') });
+
+const plots = mountPlots(lab, { surPlot: $('surPlot'), acqPlot: $('acqPlot'), acqSection: $('acqSection'), showAnswer: $('showAnswer') });
+plots.draw();
+$('surrogate').addEventListener('change', plots.draw);
 
 // For the browser checks and for debugging from the console.
 window.__lab = lab;

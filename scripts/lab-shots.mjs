@@ -11,15 +11,21 @@ const PORT = 8767;
 const PAGE = `http://localhost:${PORT}/agent-O/lab/dilution.html`;
 const out = fileURLToPath(new URL('../docs/screenshots/', import.meta.url));
 
-/** Starts a run that pauses itself right after test n (refilling whenever the bench runs short). */
+/** Starts a run that pauses itself right after test n (refilling whenever the bench runs short).
+ *  With n = null it runs to the end. */
 async function startAndPauseAfter(page, n) {
   await page.evaluate((n) => {
     const l = window.__lab;
-    l.on('tell', (d) => d.test === n && l.state === 'running' && l.pause());
+    // Pause once the proposal for test n + 1 is known, so the plots show the next-test line.
+    let after = false;
+    if (n != null) l.on('tell', (d) => (after = d.test === n));
+    for (const ev of ['start-point', 'acq', 'random']) l.on(ev, () => after && l.state === 'running' && (after = false, l.pause()));
+    if (n != null) l.on('done', () => after = false);
     l.on('short', (d) => setTimeout(() => d.short.forEach((k) => l.addSupply(k)), 0));
   }, n);
   await page.click('[data-act="start"]');
-  await page.waitForFunction((n) => window.__lab.optimizer && window.__lab.optimizer.history.length >= n, n, { timeout: 30000 });
+  if (n == null) await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 30000 });
+  else await page.waitForFunction((n) => window.__lab.optimizer && window.__lab.optimizer.history.length >= n, n, { timeout: 30000 });
 }
 
 const STATES = {
@@ -29,13 +35,18 @@ const STATES = {
     await page.click('[data-act="cancel"]');
   },
   midrun: async (page) => startAndPauseAfter(page, 5),
+  after4: async (page) => startAndPauseAfter(page, 4),
+  after7: async (page) => startAndPauseAfter(page, 7),
+  random: async (page) => {
+    await page.selectOption('#surrogate', 'random');
+    await startAndPauseAfter(page, 7);
+  },
   waiting: async (page) => {
     await page.click('[data-act="start"]');
     await page.waitForFunction(() => window.__lab.state === 'waiting', null, { timeout: 30000 });
   },
   finished: async (page) => {
-    await startAndPauseAfter(page, 99);
-    await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 30000 });
+    await startAndPauseAfter(page, null);
   },
 };
 

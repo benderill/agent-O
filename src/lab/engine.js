@@ -118,7 +118,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
       emit('short', { short: kinds, have: check.have, need: check.need, test, message });
       return { status: 'waiting', short: kinds, message };
     }
-    state = 'running';
+    if (state === 'waiting') state = 'running'; // a pause made from an event handler during next() is kept
     return { status: 'ready', script: pending.script, proposal: { test: pending.n + 1, vial: pending.vial, x: [...pending.x] } };
   }
 

@@ -25,6 +25,7 @@ Resolved at Checkpoint A (owner, 2026-11-28). All of these are now written into 
 
 Checkpoint B notes (decided, tell the owner):
 - **Colors beyond the design spec's eight.** The board itself uses red `#a32d2d` (Cancel), a field border `#c9d1d7` and three terminal tag colors, and the spec asks for an amber "low" gauge. These are defined once in `css/site.css` as extra roles: `--danger`, `--warn` (`#8a5300`, 6.2:1 on mist), `--line`, `--field`, `--term-*`. The gauges use steel blue, not the board's physical dye blue, because only the scene may use physical colors.
+- **Plots.** The y axis stops at a color distance of 40: the 0 ml test (about 88) would otherwise flatten everything near the target. Higher points sit on the top edge with their value, as "6 (89)", and the curve and band are clipped. Point numbers that would overlap are left out; every point keeps a hover title with its test number, water and color distance. Until test 5 the acquisition panel says the first 4 tests are the starting design; after the run it says the run is finished. "Show the answer" sits under the surrogate plot.
 - **"About surrogate models / acquisition functions" links** under the plots are left out until those pages exist (checkpoint E), like the nav.
 
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
