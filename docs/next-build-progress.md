@@ -14,9 +14,9 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 - Commit only after `npm test` and the browser check both exit 0 (do not pipe the check through `tail` before `&&`).
 
 ## Status
-- Last completed step: N5.1.
+- Last completed step: N5.2.
 - Step in progress: none.
-- Next action: N5.2 and N5.3 are written and tested (kept in the scratchpad n5hold folder during the N5.1 commit): copy back src/optimizer.js, src/surrogates/gp.js and tests/lab-believer.test.js for N5.2 (proposeBatch with the kriging believer, BATCH_SPACING 0.02, GP fixed lengthscale, step({ x })); then the engine, log, readouts, plot-view, record, campaign, tests/lab-batch.test.js and the full check-site.mjs for N5.3. If the scratchpad is gone, rebuild from the spec text in docs/lab-spec.md.
+- Next action: N5.3: copy back from the scratchpad n5hold folder src/lab/engine.js, src/lab/log.js, src/lab/ui/readouts.js, src/lab/dilution/plot-view.js, src/lab/dilution/record.js, src/lab/campaign.js, tests/lab-batch.test.js and scripts/check-site.mjs (the full N5 browser block), run the gate, commit 'lab: N5.3 Running a round'.
 
 ## Steps
 | Step | Title | State |
@@ -34,8 +34,8 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 | N4.4 | Plots under noise (band, true curve) | done |
 | N4.5 | Compare and presets for noise | done |
 | N5.1 | Tests per round control and plan | done |
-| N5.2 | Kriging-believer proposals | next |
-| N5.3 | Running a round (supplies, deferred refit, cancel) | |
+| N5.2 | Kriging-believer proposals | done |
+| N5.3 | Running a round (supplies, deferred refit, cancel) | next |
 | N5.4 | Compare and plots for batches | |
 | Report | docs/next-build-report.md | |
 
@@ -57,6 +57,7 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 9. **N4.4 band.** Wider with noise at the tested points (3.9 vs 0.9), but over the whole axis the noise-free band is wider (short length-scale). Why recorded: the plan's check is at a tested point.
 10. **N4.5 Compare under noise.** The told preset adds a no-noise reference slot; a noise-free run's answer is its best test's water; answers are scored by true distance; the chart still plots readings. Report: median |pick - 11| 0.40 ml told vs 0.78 ml not told (20 seeds, sd 1.5).
 11. **N5.1 rounds include the starting tests** (10 = 3+3+3+1 literally: round 2 is starting test 4 plus two model picks). Why: the plan's own numbers; see docs/open-issues.md. In this commit the setting is shown and stored; the engine runs rounds from N5.3.
+12. **N5.2 believer spacing.** A believed point rules out candidates within 0.02 of the unit axis, and the believer lowers EI's reference to the believed means. Why: with a confident model the picks were 0.1 ml apart.
 
 ## Open questions
 - None yet that block the work.

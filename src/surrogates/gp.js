@@ -39,9 +39,10 @@ export function createGP({ id, label, kernel, description }) {
     /**
      * @param {number[][]} X training inputs in the unit cube
      * @param {number[]} y observed values
-     * @param {{noiseSd?: number}} opts observation noise standard deviation, in units of y
+     * @param {{noiseSd?: number, lengthscale?: number}} opts observation noise standard deviation, in units of y;
+     *   lengthscale: use this length scale (as returned by an earlier fit) instead of choosing one
      */
-    fit(X, y, { noiseSd = 0 } = {}) {
+    fit(X, y, { noiseSd = 0, lengthscale } = {}) {
       const n = X.length;
       const d = X[0].length;
       const ym = mean(y);
@@ -52,8 +53,8 @@ export function createGP({ id, label, kernel, description }) {
       const r2 = X.map((a) => X.map((b) => sqDist(a, b)));
 
       let best = null;
-      for (const base of BASE_LENGTHSCALES) {
-        const l = base * Math.sqrt(d);
+      const scales = lengthscale ? [lengthscale] : BASE_LENGTHSCALES.map((base) => base * Math.sqrt(d));
+      for (const l of scales) {
         const K = r2.map((row, i) => row.map((v, j) => k(v, l) + (i === j ? noiseVar + JITTER : 0)));
         const L = cholesky(K);
         const alpha = choleskySolve(L, yn);
