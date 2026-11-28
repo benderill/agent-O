@@ -296,6 +296,19 @@ async function main() {
         }
         if (p.act) failures.push(...(await p.act(page, url)).map((m) => `${label}: ${m}`));
         await page.waitForTimeout(100);
+      } else if (v.tag === 'mobile' && p.act === actLab) {
+        // The lab at phone width after a full run: the terminal wraps, nothing scrolls sideways.
+        await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
+        await page.click('[data-act="start"]');
+        await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 30000 });
+        const over = await page.evaluate(() => {
+          const t = document.getElementById('term');
+          const lines = [...t.querySelectorAll('.ln')].filter((l) => l.getBoundingClientRect().right > t.getBoundingClientRect().right - 11);
+          return { term: t.scrollWidth - t.clientWidth, lines: lines.length, page: document.documentElement.scrollWidth - document.documentElement.clientWidth, n: t.querySelectorAll('.ln').length };
+        });
+        if (over.n < 50) failures.push(`${label}: expected a full log, got ${over.n} lines`);
+        if (over.term > 0 || over.lines) failures.push(`${label}: terminal overflows sideways (${over.term}px, ${over.lines} lines past the edge)`);
+        if (over.page > 1) failures.push(`${label}: the page scrolls sideways by ${over.page}px after a run`);
       } else if (v.tag === 'mobile' && p.act === actWorkspace) {
         // The workspace after a full run, at phone width.
         await page.click('#run');
