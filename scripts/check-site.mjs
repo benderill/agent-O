@@ -418,6 +418,46 @@ async function actScene(page) {
     return { want: rgbCss(dilutionRGB(9.97)), has: fills.includes(rgbCss(dilutionRGB(9.97))) };
   });
   if (!color.has) bad.push(`no vial drawn in ${color.want}`);
+  // N1.3: a test with 5 water trips (25 ml): equal trips of at most 5 ml, trip numbers in the status text, the dip
+  // following the dropping surface, and both reservoirs dropping by what was taken.
+  const trips = await page.evaluate(async () => {
+    const { describeAction } = await import('../../src/lab/dilution/scene.js');
+    const out = [];
+    const s = window.__scene;
+    const S = s.state;
+    s.setVials([{ dye: 1, water: 11 }, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}]);
+    s.setSupplies({ dye: 20, water: 40 });
+    const asp = [];
+    const statuses = [];
+    let current = null;
+    s.onAction((e) => {
+      current = e.phase === 'start' ? e.action : null;
+      if (e.phase === 'start') statuses.push(describeAction(e.action));
+      if (e.phase === 'start' && e.action.type === 'aspirate') asp.push(e.action);
+    });
+    let finished = false;
+    s.play(window.__buildScript({ vialIndex: 2, waterMl: 25 })).then(() => (finished = true));
+    for (let t = 0; t < 60000 && !finished; t += 25) {
+      s.advance(25);
+      await Promise.resolve();
+      if (current && current.type === 'aspirate') {
+        const ml = Math.max(0, S.shown[current.liquid] - S.drawing[current.liquid]);
+        const surface = 352 - Math.max(ml > 0 ? 2 : 0, (ml / (current.liquid === 'dye' ? 20 : 120)) * 60);
+        if (!(156 + S.hy > surface)) out.push(`trip aspirate above the surface at ${t} ms`);
+      }
+    }
+    const water = asp.filter((a) => a.liquid === 'water');
+    if (water.length !== 5 || asp.filter((a) => a.liquid === 'dye').length !== 1) out.push(`aspirates: ${asp.map((a) => `${a.liquid} ${a.ml}`).join(', ')}`);
+    if (!water.every((a) => Math.abs(a.ml - 5) < 1e-9)) out.push('water trips should be 5 x 5 ml');
+    for (let k = 1; k <= 5; k++) if (!statuses.some((x) => x.startsWith(`Water, trip ${k} of 5: taking 5.000 ml`))) out.push(`no status "Water, trip ${k} of 5"`);
+    if (Math.abs(S.shown.water - 15) > 1e-9 || Math.abs(S.shown.dye - 19) > 1e-9) out.push(`reservoirs end at dye ${S.shown.dye}, water ${S.shown.water}`);
+    if (Math.abs(S.vials[2].water - 25) > 1e-9) out.push(`vial 2 holds ${S.vials[2].water} ml of water`);
+    const labels = [...document.querySelectorAll('#scene text')].map((t) => t.textContent);
+    if (!labels.includes('19.0 ml') || !labels.includes('15.0 ml')) out.push(`reservoir labels: ${labels.filter((l) => l.endsWith('ml')).join(', ')}`);
+    if (!finished) out.push('the 5-trip test did not finish');
+    return out;
+  });
+  bad.push(...trips);
   return bad;
 }
 

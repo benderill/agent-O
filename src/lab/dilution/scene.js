@@ -225,6 +225,11 @@ export function createScene(svg, { reducedMotion = false, capacity = { dye: 20, 
       v.liq.setAttribute('opacity', on ? 1 : 0);
       v.surf.setAttribute('cy', top.toFixed(1));
       v.surf.setAttribute('fill', rgbCss(lite(rgb)));
+      // A slightly darker rim on the surface (a meniscus), so a very pale mix still reads as liquid, not an empty vial.
+      v.surf.setAttribute('stroke', rgbCss(rgb.map((c) => c * 0.72)));
+      v.surf.setAttribute('stroke-width', 0.9);
+      v.liq.setAttribute('stroke', rgbCss(rgb.map((c) => c * 0.85)));
+      v.liq.setAttribute('stroke-width', 0.6);
       v.surf.setAttribute('opacity', on ? 1 : 0);
     });
     nodes.cam.setAttribute('transform', `translate(${S.camx.toFixed(1)},0)`);

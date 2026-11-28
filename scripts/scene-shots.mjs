@@ -13,6 +13,19 @@ const out = fileURLToPath(new URL('../docs/screenshots/', import.meta.url));
 
 /** Each set: a list of [frame name, function run in the page before the screenshot]. */
 export const SETS = {
+  // A test with 25 ml of water: five equal 5 ml trips; the water reservoir drops by 25 ml.
+  trips5: [
+    ['0-start', () => {
+      const s = window.__scene;
+      s.setVials([{ dye: 1, water: 11 }, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}]);
+      s.setSupplies({ dye: 20, water: 60 });
+      window.__startTest(1, 25);
+      window.__at(0);
+    }],
+    ['1-trip-3-taking-water', () => window.__at(13040)],
+    ['2-trip-5-pouring', () => window.__at(23000)],
+    ['3-done', () => window.__at(26400)],
+  ],
   // One test at 1x on the manual clock: vial 5, 9.97 ml of water (one dye trip, two water trips), tests 1 to 4 done.
   test: [
     ['00-start', () => {
