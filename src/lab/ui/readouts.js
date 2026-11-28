@@ -50,6 +50,7 @@ export function mountReadouts(lab, el) {
   });
   lab.on('short', (d) => say(`Waiting for supplies. ${d.message}`, true));
   lab.on('added', (d) => say(`${cap(d.kind)} refilled to ${f1(d.level)} ml.`, true));
+  lab.on('supplied', (d) => say(`Supplies are enough. Test ${d.test} starts.`, true));
   lab.on('paused', () => say('Paused.', true));
   lab.on('resumed', () => say('Running.', true));
   lab.on('notice', (d) => say(d.message, true));

@@ -3,6 +3,8 @@
 // aspirate and refill lines. Points are arrays: one input prints as "2.000 ml", several as "(2.000, 0.500)".
 // formatEvent(name, data) returns [{ tag, text, line }]; `line` is the padded text the terminal shows.
 
+import { numberWord } from './engine.js';
+
 const f3 = (v) => v.toFixed(3);
 const ml1 = (v) => v.toFixed(1);
 const n2 = (v) => v.toFixed(2);
@@ -34,10 +36,14 @@ const FORMATS = {
     return [['camera', `Lab=${t(d.lab)} target=${t(d.target)} dE76=${n2(d.dE)}`]];
   },
   tell: (d) => [['bo', `tell(x=${bare(d.x)}, y=${n2(d.y)}) best=${n2(d.best)} remaining=${d.remaining}`]],
-  short: (d) => [
-    ...d.short.map((k) => ['bench', `${k} reservoir has ${ml1(d.have[k])} ml, needs ${f3(d.need[k])} ml`]),
-    ['bench', `paused: add ${list(d.short)} to continue`],
-  ],
+  short: (d) => {
+    // One test: "needs 1.000 ml". The starting tests as one proposal: "the four starting tests need 50.000 ml".
+    const who = d.proposal && d.proposal.kind === 'start' ? `the ${numberWord(d.proposal.count)} starting tests need` : 'needs';
+    return [
+      ...d.short.map((k) => ['bench', `${k} reservoir has ${ml1(d.have[k])} ml, ${who} ${f3(d.need[k])} ml`]),
+      ['bench', `paused: add ${list(d.short)} to continue`],
+    ];
+  },
   added: (d) => [['you', `added ${d.kind}, reservoir now ${ml1(d.level)} ml`]],
   cancelled: (d) => [['you', `run cancelled after ${d.tests} test${d.tests === 1 ? '' : 's'}`]],
   paused: () => [['you', 'paused']],

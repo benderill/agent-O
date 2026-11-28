@@ -63,7 +63,11 @@ test('a run that stops for supplies resumes with the same proposal and an untouc
   assert.equal(lab.supplies.level('dye'), 0);
   assert.ok(lab.supplies.level('water') < 0.1, 'about 0.03 ml of water left');
   const w = lab.next();
-  assert.deepEqual(w, { status: 'waiting', short: ['dye', 'water'], message: 'Out of dye and water. Refill both to continue.' });
+  assert.deepEqual(w, {
+    status: 'waiting',
+    short: ['dye', 'water'],
+    message: 'Out of dye and water. Refill both to continue. Dye: test 7 needs 1.0 ml, the reservoir has 0.0 ml. Water: test 7 needs 11.2 ml, the reservoir has 0.0 ml.',
+  });
   assert.equal(lab.state, 'waiting');
   const before = lab.pending.x;
   assert.equal(lab.optimizer.history.length, 6);

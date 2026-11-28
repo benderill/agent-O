@@ -28,6 +28,14 @@ Checkpoint B notes (decided, tell the owner):
 - **Plots.** The y axis stops at a color distance of 40: the 0 ml test (about 88) would otherwise flatten everything near the target. Higher points sit on the top edge with their value, as "6 (89)", and the curve and band are clipped. Point numbers that would overlap are left out; every point keeps a hover title with its test number, water and color distance. Until test 5 the acquisition panel says the first 4 tests are the starting design; after the run it says the run is finished. "Show the answer" sits under the surrogate plot.
 - **"About surrogate models / acquisition functions" links** under the plots are left out until those pages exist (checkpoint E), like the nav.
 
+Supply check on proposals (decided 2026-11-28, tell the owner):
+- **Pause during a wait.** The owner asked that Pause works during a wait; the state list had no such move. Added `waiting` <-> `paused`; resume returns to the wait, which checks the supplies again.
+- **Partial additions.** The Add buttons fill to capacity, as before. `addSupply(liquid, ml)` takes an optional amount (capped at capacity, counted as a refill) for tests and later use. So in the page a partial addition is refilling one liquid of two.
+- **Updates while waiting.** After an addition the engine checks again and sends a new `short` only when the numbers change, so the banner updates and the terminal does not repeat itself. Enough sends `supplied`.
+- **Starting tests checked once.** The four starting tests are checked together before test 1; tests 2 to 4 then get the per-test check only.
+- **The gauge word** names the proposal: "Too little for the starting tests" or "Too little for the next test".
+- **Open for G6 (batches).** A proposal that needs more than a reservoir holds can never run. Today it cannot happen (four starts of at most 30 ml need at most 120 ml, the water capacity), but a batch round could; G6 should cap the round or say so.
+
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 
 ## Lesson page (`lessons/surrogate-acquisition.html`)

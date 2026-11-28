@@ -47,8 +47,9 @@ export function createRunner(lab, play) {
     }
   }
 
-  lab.on('added', () => {
-    if (lab.state === 'waiting') loop(token);
+  // Continue when a wait for supplies is over, and when a paused run or wait is resumed.
+  for (const ev of ['added', 'supplied', 'resumed']) lab.on(ev, () => {
+    if (lab.state === 'waiting' || lab.state === 'running') loop(token);
   });
   lab.on('cancelled', () => {
     token++;

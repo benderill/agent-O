@@ -8,7 +8,6 @@ export function mountBenchControls(lab, el) {
   const { gauges, buttons, banner } = el;
   const kinds = lab.supplies.kinds;
   const testVials = lab.config.testVials;
-  let short = []; // liquids the run is waiting for
 
   gauges.innerHTML = [...kinds.map((k) => ({ id: k, label: cap(k) })), { id: 'vials', label: 'Free vials' }]
     .map((g) => `<div class="gauge" data-g="${g.id}" data-status="ok"><div class="top"><span>${g.label}</span><b></b></div><div class="bar" aria-hidden="true"><div class="fill"></div></div><div class="state"></div></div>`)
@@ -26,12 +25,15 @@ export function mountBenchControls(lab, el) {
 
   function render() {
     const pend = lab.pending;
+    const wait = lab.wait; // the engine's current wait for supplies, if any
+    const short = wait ? wait.short : [];
     for (const k of kinds) {
       const level = lab.supplies.level(k);
       const need = pend ? pend.needs[k] || 0 : 0;
       let status = lab.supplies.status(k, need);
       if (short.includes(k)) status = 'empty';
-      const word = status === 'empty' ? (short.includes(k) || need > 0 ? 'Too little for the next test' : 'Empty') : status === 'low' ? 'Low' : '';
+      const forWhat = wait && wait.proposal.kind === 'start' ? 'the starting tests' : 'the next test';
+      const word = status === 'empty' ? (short.includes(k) || need > 0 ? `Too little for ${forWhat}` : 'Empty') : status === 'low' ? 'Low' : '';
       setGauge(k, `${level.toFixed(1)} of ${lab.supplies.capacity[k]} ml`, lab.supplies.fraction(k), status, word);
     }
     const free = lab.freeVials();
@@ -46,28 +48,19 @@ export function mountBenchControls(lab, el) {
     const p = buttons.querySelector('[data-act="pause"]');
     p.textContent = st === 'paused' ? 'Resume' : 'Pause';
     p.setAttribute('aria-pressed', String(st === 'paused'));
-    p.disabled = !(st === 'running' || st === 'paused');
-    if (st !== 'waiting') short = [];
-    banner.hidden = !short.length;
+    p.disabled = !(st === 'running' || st === 'paused' || st === 'waiting');
+    banner.textContent = wait ? wait.message : '';
+    banner.hidden = !wait;
   }
 
-  lab.on('short', (d) => {
-    short = d.short;
-    banner.textContent = d.message;
-    render();
-  });
-  for (const ev of ['aspirate', 'dispense', 'added', 'emptied', 'tell', 'started', 'cancelled', 'done', 'paused', 'resumed']) lab.on(ev, render);
+  for (const ev of ['short', 'supplied', 'aspirate', 'dispense', 'added', 'emptied', 'tell', 'started', 'cancelled', 'done', 'paused', 'resumed']) lab.on(ev, render);
 
   buttons.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.add) {
-      lab.addSupply(b.dataset.add);
-      short = short.filter((k) => k !== b.dataset.add);
-      render();
-    } else if (b.dataset.act === 'empty') lab.emptyVials();
+    if (b.dataset.add) lab.addSupply(b.dataset.add); else if (b.dataset.act === 'empty') lab.emptyVials();
     else if (b.dataset.act === 'pause') {
-      if (lab.state === 'running') lab.pause();
+      if (lab.state === 'running' || lab.state === 'waiting') lab.pause();
       else if (lab.state === 'paused') lab.resume();
     }
   });

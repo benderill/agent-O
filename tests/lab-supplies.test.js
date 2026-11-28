@@ -4,6 +4,25 @@ import { createSupplies } from '../src/lab/supplies.js';
 
 const make = () => createSupplies({ dye: 20, water: 120 }); // the dilution lab's capacities
 
+test('canRun over a list of tests: needs are summed per liquid', () => {
+  const s = make();
+  s.draw('water', 90); // 30 ml left
+  const starts = [2, 25, 5, 18].map((w) => ({ dye: 1, water: w }));
+  assert.deepEqual(s.canRun(starts), { ok: false, short: ['water'], have: { water: 30 }, need: { water: 50 } });
+  assert.ok(s.canRun(starts.slice(0, 2)).ok, '27 ml for the first two');
+  assert.deepEqual(s.canRun([{ dye: 1, water: 2 }]), s.canRun({ dye: 1, water: 2 }), 'one test as a list or an object');
+  assert.ok(s.canRun([]).ok);
+});
+
+test('add: by an amount, capped at capacity, counted as a refill', () => {
+  const s = make();
+  s.draw('water', 100);
+  assert.equal(s.add('water', 10), 30);
+  assert.equal(s.add('water', 500), 120);
+  assert.equal(s.refills().water, 2);
+  assert.throws(() => s.add('water', 0), /Cannot add/);
+});
+
 test('reservoirs start full and report fractions', () => {
   const s = make();
   assert.deepEqual(s.kinds, ['dye', 'water']);

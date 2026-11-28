@@ -151,7 +151,7 @@ async function actLab(page, url) {
   await page.waitForFunction(() => window.__lab.state === 'waiting', null, { timeout: 20000 });
   if ((await tests()) !== 6) bad.push(`expected the stop before test 7, after ${await tests()} tests`);
   const banner = () => page.locator('#supplyBanner').innerText();
-  if ((await banner()) !== 'Out of dye and water. Refill both to continue.') bad.push(`banner: "${await banner()}"`);
+  if (!(await banner()).startsWith('Out of dye and water. Refill both to continue. Dye: test 7 needs 1.0 ml, the reservoir has 0.0 ml. Water: test 7 needs')) bad.push(`banner: "${await banner()}"`);
   if (!(await gText('dye')).endsWith('[empty] Too little for the next test')) bad.push(`dye gauge when short: ${await gText('dye')}`);
   if (!(await gText('water')).endsWith('[empty] Too little for the next test')) bad.push(`water gauge when short: ${await gText('water')}`);
   if (!(await page.locator('[data-add="dye"]').getAttribute('class')).includes('alert')) bad.push('Add dye should be outlined in red');
@@ -169,6 +169,20 @@ async function actLab(page, url) {
   if (!low.startsWith('16.0 of 20 ml')) bad.push(`dye after the run: ${low}`);
   await page.click('[data-act="empty"]');
   if ((await gText('vials')) !== '10 of 10 [ok]') bad.push(`Empty vials: ${await gText('vials')}`);
+  // Proposal check: with 30 ml of water the four starting tests (50 ml) cannot start; nothing runs until water is added.
+  await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
+  await page.evaluate(() => window.__lab.supplies.draw('water', 90));
+  await page.click('[data-act="start"]');
+  await page.waitForFunction(() => window.__lab.state === 'waiting', null, { timeout: 20000 });
+  if ((await tests()) !== 0) bad.push(`no test should run before the starting tests are covered, ${await tests()} ran`);
+  if ((await banner()) !== 'Out of water. The four starting tests need 50.0 ml and the reservoir has 30.0 ml.') bad.push(`starting-tests banner: "${await banner()}"`);
+  if (!(await gText('water')).endsWith('[empty] Too little for the starting tests')) bad.push(`water gauge before test 1: ${await gText('water')}`);
+  if (!(await page.locator('[data-add="water"]').getAttribute('class')).includes('alert')) bad.push('Add water should be outlined in red before test 1');
+  if (!(await page.locator('#term').innerText()).includes('[bench]  water reservoir has 30.0 ml, the four starting tests need 50.000 ml')) bad.push('the starting-tests stop should be logged');
+  if (await page.locator('[data-act="pause"]').isDisabled()) bad.push('Pause should work during a wait');
+  await page.click('[data-add="water"]');
+  await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 20000 });
+  if (await page.locator('#supplyBanner').isVisible()) bad.push('banner should hide once the water is added');
   // Pause holds the run, Resume continues it.
   await page.goto(url + '?speed=60', { waitUntil: 'networkidle' });
   await page.click('[data-act="start"]');

@@ -13,8 +13,10 @@
 //   for (const a of r.script) lab.perform(a);   // optional: the scene calls this as each action ends
 //   lab.complete();                 // records the measurement (performs any actions not yet performed)
 //
-// States: idle -> running -> done; running <-> paused; running -> waiting -> running;
+// States: idle -> running -> done; running <-> paused; running -> waiting -> running; waiting <-> paused;
 //         running | paused | waiting -> cancelled -> idle. finish() returns done -> idle for a new run.
+// Supplies are checked per proposal before its first test starts: all starting tests before test 1, then one test
+// at a time (a batch round later). If short, nothing starts and the run waits.
 import { Optimizer, latinHypercube } from '../optimizer.js';
 import { mulberry32 } from '../core/rng.js';
 import { fromUnit } from '../core/space.js';
@@ -26,6 +28,9 @@ import { GP_JITTER } from './config.js';
 const KERNEL = { 'gp-rbf': 'RBF', 'gp-matern': 'Matern52' };
 const r1 = (v) => v.toFixed(1);
 const total = (vial) => Object.values(vial).reduce((a, b) => a + b, 0);
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+/** 4 -> "four", for messages such as "the four starting tests". */
+export const numberWord = (n) => WORDS[n] ?? String(n);
 
 /** ml needed from each reservoir by a script: the sum of its aspirate actions per liquid. */
 export function scriptNeeds(script) {
@@ -49,6 +54,9 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
   let seed = null;
   let runStart = null; // supplies used and refills at the start of the run
   let startX = []; // the run's starting points
+  let startCleared = false; // the starting tests' supplies were checked as one proposal
+  let wait = null; // while waiting: { reason: 'short', short, have, need, message, proposal }
+  let pausedFrom = null; // 'running' or 'waiting'
 
   const must = (ok, what) => {
     if (!ok) throw new Error(`Cannot ${what} while ${state}`);
@@ -69,6 +77,8 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     opt = new Optimizer({ problem, initX: startX, budget: config.budget, seed, surrogate: settings.surrogate, acquisition: settings.acquisition, params: settings.params });
     runStart = { used: supplies.used(), refills: supplies.refills() };
     pending = null;
+    startCleared = false;
+    wait = null;
     state = 'running';
     emit('started', { settings: { ...settings }, seed, initX: startX.map((x) => [...x]), units });
   }
@@ -107,19 +117,50 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
       const script = buildScript({ vialIndex: vial, x: [...x] });
       pending = { n, vial, x, script, needs: scriptNeeds(script), done: 0 };
     }
-    const check = supplies.canRun(pending.needs);
-    if (!check.ok) {
-      state = 'waiting';
-      const test = pending.n + 1;
-      const kinds = check.short;
-      const message = kinds.length === 1
-        ? `Out of ${kinds[0]}. Test ${test} needs ${r1(check.need[kinds[0]])} ml and the reservoir has ${r1(check.have[kinds[0]])} ml.`
-        : `Out of ${kinds.join(' and ')}. Refill ${kinds.length === 2 ? 'both' : 'all of them'} to continue.`;
-      emit('short', { short: kinds, have: check.have, need: check.need, test, message });
-      return { status: 'waiting', short: kinds, message };
-    }
+    if (!checkSupplies()) return { status: 'waiting', short: [...wait.short], message: wait.message };
+    if (pending.n === 0) startCleared = true;
+    wait = null;
     if (state === 'waiting') state = 'running'; // a pause made from an event handler during next() is kept
     return { status: 'ready', script: pending.script, proposal: { test: pending.n + 1, vial: pending.vial, x: [...pending.x] } };
+  }
+
+  /**
+   * Checks that the supplies cover the whole proposal before its first test starts: all starting tests before test 1,
+   * then one test at a time. The single test is checked too, as a safety net. When short, the run waits (nothing
+   * starts) and a 'short' event is sent, again only when the numbers change. Returns true when the test can start.
+   */
+  function checkSupplies() {
+    const test = pending.n + 1;
+    let proposal = { kind: 'test', test, count: 1 };
+    let check = { ok: true };
+    if (pending.n === 0 && !startCleared) {
+      const all = startX.map((x, i) => scriptNeeds(buildScript({ vialIndex: i + 1, x: [...x] })));
+      proposal = { kind: 'start', test, count: all.length };
+      check = supplies.canRun(all);
+    }
+    if (check.ok) {
+      proposal = { kind: 'test', test, count: 1 };
+      check = supplies.canRun([pending.needs]);
+    }
+    if (check.ok) return true;
+    const message = shortMessage(check, proposal);
+    if (state === 'running') state = 'waiting';
+    const changed = !wait || wait.message !== message;
+    wait = { reason: 'short', short: check.short, have: check.have, need: check.need, message, proposal };
+    if (changed) emit('short', { ...wait });
+    return false;
+  }
+
+  function shortMessage(check, proposal) {
+    const kinds = check.short;
+    const many = proposal.kind === 'start';
+    const who = many ? `the ${numberWord(proposal.count)} starting tests need` : `test ${proposal.test} needs`;
+    if (kinds.length === 1) {
+      const k = kinds[0];
+      return `Out of ${k}. ${who[0].toUpperCase()}${who.slice(1)} ${r1(check.need[k])} ml and the reservoir has ${r1(check.have[k])} ml.`;
+    }
+    const each = kinds.map((k) => `${k[0].toUpperCase()}${k.slice(1)}: ${who} ${r1(check.need[k])} ml, the reservoir has ${r1(check.have[k])} ml.`);
+    return `Out of ${kinds.join(' and ')}. Refill ${kinds.length === 2 ? 'both' : 'all of them'} to continue. ${each.join(' ')}`;
   }
 
   /** Applies one action's effect on supplies and vials, in script order. The scene calls this as actions end. */
@@ -156,15 +197,18 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     return rec;
   }
 
+  /** Pause works while running and while waiting for supplies; resume returns to where it was. */
   function pause() {
-    must(state === 'running', 'pause');
+    must(state === 'running' || state === 'waiting', 'pause');
+    pausedFrom = state;
     state = 'paused';
     emit('paused', {});
   }
   function resume() {
     must(state === 'paused', 'resume');
-    state = 'running';
-    emit('resumed', {});
+    state = pausedFrom === 'waiting' ? 'waiting' : 'running';
+    pausedFrom = null;
+    emit('resumed', { state });
   }
   function cancel() {
     must(['running', 'paused', 'waiting'].includes(state), 'cancel');
@@ -173,12 +217,22 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     emptyTestVials();
     opt = null;
     pending = null;
+    wait = null;
+    pausedFrom = null;
     emit('cancelled', { tests });
     state = 'idle';
   }
-  function addSupply(kind) {
-    const level = supplies.refill(kind);
+  /** Refills a reservoir (to capacity, or by `ml` when given). Works at any time, also during a run and a wait.
+   *  While waiting it checks the proposal again: still short sends an updated 'short', enough clears the wait
+   *  (the runner then starts the same test). */
+  function addSupply(kind, ml) {
+    const level = ml == null ? supplies.refill(kind) : supplies.add(kind, ml);
     emit('added', { kind, level });
+    const waiting = state === 'waiting' || (state === 'paused' && pausedFrom === 'waiting');
+    if (waiting && pending && checkSupplies()) {
+      wait = null;
+      emit('supplied', { test: pending.n + 1 });
+    }
     return level;
   }
   function emptyVials() {
@@ -231,6 +285,8 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     get settings() { return { ...settings, params: { ...settings.params } }; },
     get optimizer() { return opt; },
     get pending() { return pending && { ...pending, x: [...pending.x] }; },
+    /** While the run waits for supplies: { reason: 'short', short, have, need, message, proposal }; otherwise null. */
+    get wait() { return wait && { ...wait, short: [...wait.short] }; },
     vials: () => vials.map((v) => ({ ...v })),
     freeVials,
     supplies,

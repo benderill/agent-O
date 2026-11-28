@@ -20,8 +20,14 @@ export function createSupplies(capacity, { lowFraction = LOW_FRACTION } = {}) {
   return {
     kinds,
     capacity: { ...cap },
-    /** needs: { liquid: ml }. Every liquid that is short is listed, in the order of `capacity`. */
-    canRun(needs) {
+    /**
+     * Whether the supplies cover a whole proposal. needsList: one { liquid: ml } per test (a single object is one
+     * test). `need` is the sum per liquid; every liquid that is short is listed, in the order of `capacity`.
+     */
+    canRun(needsList) {
+      const list = Array.isArray(needsList) ? needsList : [needsList];
+      const needs = {};
+      for (const n of list) for (const [k, v] of Object.entries(n)) needs[k] = round((needs[k] || 0) + v);
       const short = kinds.filter((k) => lvl[k] + EPS < (needs[k] || 0));
       if (!short.length) return { ok: true, short: [], have: {}, need: {} };
       return {
@@ -45,6 +51,14 @@ export function createSupplies(capacity, { lowFraction = LOW_FRACTION } = {}) {
       check(kind);
       if (lvl[kind] < cap[kind]) refills[kind]++;
       lvl[kind] = cap[kind];
+      return lvl[kind];
+    },
+    /** Adds ml of a liquid, up to capacity, and counts it as a refill. Returns the new level. */
+    add(kind, ml) {
+      check(kind);
+      if (!(ml > 0)) throw new Error(`Cannot add ${ml} ml of ${kind}`);
+      refills[kind]++;
+      lvl[kind] = Math.min(cap[kind], round(lvl[kind] + ml));
       return lvl[kind];
     },
     level: (kind) => (check(kind), lvl[kind]),
