@@ -3,13 +3,14 @@ import { createRunStore } from '../runs.js';
 import { mountSlots } from '../ui/slots.js';
 import { runCampaign } from './campaign.js';
 import { DILUTION_LAB } from './config.js';
-import { bestSoFar, firstBelow, sharedStart, medianCurve, takeaway, summaryRows } from '../compare.js';
+import { bestSoFar, firstBelow, sharedStart, medianCurve, takeaway, summaryRows, reusedCount } from '../compare.js';
 import { getSurrogate } from '../../surrogates/index.js';
 import { describeSettings } from '../ui/slots.js';
 import { progressSvg, HEIGHT } from '../compare-chart.js';
 import { stripSvg, surrogateSvg, waterToU } from './plots.js';
 import { refitRun, runInput } from './refit.js';
 import { PRESETS } from './presets.js';
+import { slotExtra, campaignSettings } from './slot-extra.js';
 import { SLOTS } from '../runs.js';
 
 const $ = (id) => document.getElementById(id);
@@ -17,10 +18,15 @@ const store = createRunStore(window.localStorage, DILUTION_LAB.storageKey);
 const N = DILUTION_LAB.budget;
 const N_START = DILUTION_LAB.startPoints.length;
 
+const fmt = (v) => String(Number(v.toFixed(2)));
+/** Runs share the starting design only when all used the fixed start on the same range and none reused tests. */
+const shareStart = (runs) => sharedStart(runs, N_START) && runs.every((r) => r.settings.design === 'fixed' && !reusedCount(r));
 const meta = (run) => {
   const best = Math.min(...run.ys);
   const f = firstBelow(run.ys);
-  return `${run.ys.length} of ${N} tests. Best color distance ${best.toFixed(2)}${f ? `, below 2 from test ${f}` : ', never below 2'}.`;
+  const r = reusedCount(run);
+  const range = run.settings.range ? ` Range ${fmt(run.settings.range[0])} to ${fmt(run.settings.range[1])} ml.` : '';
+  return `${run.ys.length} of ${N} tests${r ? `, plus ${r} reused` : ''}.${range} Best color distance ${best.toFixed(2)}${f ? `, below 2 from test ${f}` : ', never below 2'}.`;
 };
 
 /** The median best-so-far of 20 seeded random-search runs from the same fixed start. Computed once. */
@@ -36,7 +42,7 @@ function randomReference() {
 function drawProgress(runs) {
   const svg = $('progress');
   const width = Math.max(300, Math.round(svg.parentElement.clientWidth));
-  const shared = sharedStart(runs, N_START) && runs.every((r) => r.settings.design === 'fixed') ? N_START : 0;
+  const shared = shareStart(runs) ? N_START : 0;
   svg.setAttribute('viewBox', `0 0 ${width} ${HEIGHT}`);
   svg.setAttribute('width', width);
   svg.setAttribute('height', HEIGHT);
@@ -45,7 +51,8 @@ function drawProgress(runs) {
     const f = firstBelow(r.ys);
     return `Run ${r.slot} ${f ? `got below 2 at test ${f}` : 'never got below 2'}, best ${Math.min(...r.ys).toFixed(2)}`;
   });
-  svg.setAttribute('aria-label', `Best color distance so far over ${N} tests. ${parts.join('. ')}.${shared ? ` The first ${N_START} tests are shared.` : ''}`);
+  const reusing = runs.filter((r) => reusedCount(r)).map((r) => ` Run ${r.slot} also reused ${reusedCount(r)} earlier tests (best ${Math.min(...r.reused.ys).toFixed(2)}), shown in column R.`).join('');
+  svg.setAttribute('aria-label', `Best color distance so far over ${N} tests. ${parts.join('. ')}.${shared ? ` The first ${N_START} tests are shared.` : ''}${reusing}`);
 }
 
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
@@ -61,6 +68,7 @@ function drawSummary(runs, shared) {
     water: (r) => `${r.waterUsed.toFixed(1)} ml`,
     dye: (r) => `${r.dyeUsed.toFixed(1)} ml`,
     refills: (r) => Object.entries(r.refills).filter(([, v]) => v > 0).map(([k, v]) => `${v} ${k}`).join(', ') || 'none',
+    range: (r) => { const i = runInput(r); return `${fmt(i.min)} to ${fmt(i.max)} ml`; },
   });
   $('summary').innerHTML = `<thead><tr><th scope="col"><span class="visually-hidden">Measure</span></th>${runs.map((r) => `<th scope="col" class="run-${r.slot}">Run ${r.slot}</th>`).join('')}</tr></thead><tbody>${rows
     .map((row) => `<tr${row.lead ? ' class="lead"' : ''}><th scope="row">${esc(row.label)}</th>${row.cells.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`)
@@ -71,18 +79,20 @@ const TARGET = DILUTION_LAB.targetVial.water;
 
 function drawStrips(runs) {
   $('strips').innerHTML = runs.map((r) => {
-    const { svg, height } = stripSvg({ waters: r.waters, targetWater: TARGET, input: runInput(r) });
-    const order = r.waters.map((w, i) => `${i + 1}: ${w.toFixed(1)} ml`).join(', ');
+    const reused = r.reused ? r.reused.waters : [];
+    const { svg, height } = stripSvg({ waters: [...reused, ...r.waters], targetWater: TARGET, input: runInput(r), reused: reused.length });
+    const order = (reused.length ? `reused ${reused.map((w) => `${w.toFixed(1)} ml`).join(', ')}; then ` : '') + r.waters.map((w, i) => `${i + 1}: ${w.toFixed(1)} ml`).join(', ');
     return `<div class="strip strip-${r.slot}"><h3>Run ${r.slot}</h3><svg viewBox="0 0 320 ${height}" role="img" aria-label="Run ${r.slot} tested, in order: ${order}. The target is ${TARGET} ml.">${svg}</svg></div>`;
-  }).join('') + `<p class="note">The dotted line is the target, ${TARGET} ml of water.</p>`;
+  }).join('') + `<p class="note">The dotted line is the target, ${TARGET} ml of water.${runs.some((r) => reusedCount(r)) ? ' Hollow dots marked R are reused tests.' : ''}</p>`;
 }
 
 function drawFinals(runs) {
   $('finals').innerHTML = runs.map((r) => {
     const fit = refitRun(r);
-    const svg = surrogateSvg({ ...fit, targetU: waterToU(TARGET, fit.input), objective: 'Color distance', clipId: `clip${r.slot}` });
+    const inRange = TARGET >= fit.input.min && TARGET <= fit.input.max;
+    const svg = surrogateSvg({ ...fit, targetU: inRange ? waterToU(TARGET, fit.input) : null, objective: 'Color distance', clipId: `clip${r.slot}` });
     const what = fit.random ? 'only its tests (random search has no model)' : 'the model mean and a band of two standard deviations';
-    return `<figure class="final"><figcaption><h3>Run ${r.slot}</h3><p class="note">${esc(describeSettings(r.settings))}</p></figcaption><svg viewBox="0 0 320 172" role="img" aria-label="Final surrogate of Run ${r.slot}: ${what}, refit from its ${r.ys.length} tests, with the target at ${TARGET} ml.">${svg}</svg></figure>`;
+    return `<figure class="final"><figcaption><h3>Run ${r.slot}</h3><p class="note">${esc(describeSettings(r.settings))}</p></figcaption><svg viewBox="0 0 320 172" role="img" aria-label="Final surrogate of Run ${r.slot}: ${what}, refit from its ${r.ys.length} tests${reusedCount(r) ? ` and ${reusedCount(r)} reused tests` : ''}, with the target at ${TARGET} ml.">${svg}</svg></figure>`;
   }).join('');
 }
 
@@ -96,14 +106,15 @@ function refresh() {
   $('noResults').hidden = !!n;
   if (n) {
     drawProgress(runs);
-    drawSummary(runs, sharedStart(runs, N_START) && runs.every((r) => r.settings.design === 'fixed'));
+    drawSummary(runs, shareStart(runs));
     drawStrips(runs);
     drawFinals(runs);
   }
 }
 
-const runNow = (settings) => runCampaign({ ...settings, design: 'fixed' });
-const slots = mountSlots($('slots'), { store, runNow, meta, onChange: refresh });
+// Run now: the slot's settings, its search range, and optionally the tests of another slot's run.
+const runNow = (settings) => runCampaign(campaignSettings(settings, (slot) => store.get(slot)));
+const slots = mountSlots($('slots'), { store, runNow, meta, onChange: refresh, extra: slotExtra });
 
 // Presets: three settings run into slots A, B and C, after an inline confirmation if a slot holds a run.
 $('presets').innerHTML = '<span class="k">Quick comparisons:</span>' + PRESETS.map((p) => `<button type="button" class="linklike" data-preset="${p.id}">${p.label}</button>`).join('');

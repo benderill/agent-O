@@ -344,7 +344,7 @@ async function actCompare(page, url) {
   if (!(await filled('A'))) bad.push('Run now should fill slot A');
   if ((await slot('A').locator('.src').innerText()).toLowerCase() !== 'run now') bad.push('slot A source should be Run now');
   if ((await slot('A').locator('.set').innerText()) !== 'Gaussian process (RBF) + Expected improvement (ξ = 0.01)') bad.push(`slot A settings: ${await slot('A').locator('.set').innerText()}`);
-  if ((await slot('A').locator('.meta').innerText()) !== '10 of 10 tests. Best color distance 0.06, below 2 from test 5.') bad.push(`slot A result: ${await slot('A').locator('.meta').innerText()}`);
+  if ((await slot('A').locator('.meta').innerText()) !== '10 of 10 tests. Range 0.1 to 29 ml. Best color distance 0.06, below 2 from test 5.') bad.push(`slot A result: ${await slot('A').locator('.meta').innerText()}`);
   await slot('B').locator('select[data-k="surrogate"]').selectOption('gp-matern');
   await slot('B').locator('[data-act="run"]').click();
   if (!(await slot('B').locator('.meta').innerText()).includes('Best color distance 0.06, below 2 from test 5.')) bad.push(`slot B result: ${await slot('B').locator('.meta').innerText()}`);
@@ -379,7 +379,7 @@ async function actCompare(page, url) {
   const take = await page.locator('#takeaway').innerText();
   if (take !== 'Both got below 2 at test 8. Both started from the same four tests.') bad.push(`takeaway: "${take}"`);
   const heads = await page.locator('#summary tbody th').allInnerTexts();
-  if (heads.join('|') !== 'First test below 2|Best color distance|Test where the best was found|Surrogate|Acquisition|Water used|Dye used|Refills needed') bad.push(`summary rows: ${heads.join(' | ')}`);
+  if (heads.join('|') !== 'First test below 2|Best color distance|Test where the best was found|Surrogate|Acquisition|Search range|Reused tests|Water used|Dye used|Refills needed') bad.push(`summary rows: ${heads.join(' | ')}`);
   if ((await page.locator('#summary tr.lead td').allInnerTexts()).join('|') !== '8|8') bad.push('summary lead row should read 8 and 8');
   // D7: a strip and a final surrogate plot per run; random search shows points only.
   if ((await page.locator('#strips .strip').count()) !== 2) bad.push('expected a test strip per run');
@@ -430,6 +430,28 @@ async function actCompare(page, url) {
   if (!(await page.evaluate(() => document.activeElement?.matches('#presetConfirm [data-yes]')))) bad.push('keyboard: the preset confirmation should take focus');
   await page.keyboard.press('Enter');
   if ((await page.locator('[data-slot][data-filled="yes"]').count()) !== 3) bad.push('keyboard: the preset should fill three slots');
+  // N3.3: Run now with a narrowed range and the tests of Run A reused; the table, chart and strip show it.
+  await page.evaluate(() => window.__store.clear());
+  await page.reload({ waitUntil: 'networkidle' });
+  await slot('A').locator('[data-act="run"]').click();
+  await slot('B').locator('input[data-k="x-lo"]').fill('7');
+  await slot('B').locator('input[data-k="x-hi"]').fill('16');
+  await slot('B').locator('input[data-k="x-hi"]').press('Tab');
+  await slot('B').locator('select[data-k="x-reuseFrom"]').selectOption('A');
+  await slot('B').locator('[data-act="run"]').click();
+  const metaB = await slot('B').locator('.meta').innerText();
+  if (!metaB.startsWith('10 of 10 tests, plus 5 reused. Range 7 to 16 ml.')) bad.push(`N3.3 slot B result: "${metaB}"`);
+  const cells = async (label) => page.locator('#summary tbody tr', { has: page.locator('th', { hasText: label }) }).locator('td').allInnerTexts();
+  if ((await cells('Search range')).join('|') !== '0.1 to 29 ml|7 to 16 ml') bad.push(`N3.3 range row: ${(await cells('Search range')).join('|')}`);
+  if ((await cells('Reused tests')).join('|') !== 'none|5, not counted') bad.push(`N3.3 reused row: ${(await cells('Reused tests')).join('|')}`);
+  if (!(await page.locator('#takeaway').innerText()).includes('Run B started from 5 reused tests')) bad.push('N3.3 takeaway should mention the reused tests');
+  if ((await page.locator('#progress .c-reused').count()) !== 1) bad.push('N3.3 progress chart should mark the reused tests in column R');
+  if ((await page.locator('#strips .strip-B .p-strip-dot.p-reused').count()) !== 5) bad.push('N3.3 strip B should show 5 hollow reused dots');
+  await slot('C').locator('input[data-k="x-lo"]').fill('10');
+  await slot('C').locator('input[data-k="x-hi"]').fill('11');
+  await slot('C').locator('input[data-k="x-hi"]').press('Tab');
+  await slot('C').locator('[data-act="run"]').click();
+  if (!(await slot('C').locator('[role="alert"]').innerText().catch(() => '')).includes('at least 2 ml apart')) bad.push('N3.3 an invalid range in Run now should be refused with a message');
   await page.evaluate(() => window.__store.clear());
   await page.evaluate(() => window.__store.clear());
   await page.reload({ waitUntil: 'networkidle' });

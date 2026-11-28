@@ -136,6 +136,10 @@
 .c-mark.c-A { fill: var(--steel); }
 .c-mark.c-B { fill: var(--pine); }
 .c-mark.c-C { fill: var(--navy); }
+.c-mark.c-reused { fill: var(--white); stroke-width: 2; }
+.c-mark.c-reused.c-A { stroke: var(--steel); }
+.c-mark.c-reused.c-B { stroke: var(--pine); }
+.c-mark.c-reused.c-C { stroke: var(--navy); }
 
 .takeaway { margin-top: 36px; padding: 12px 0 12px 16px; border-left: 3px solid var(--pine); max-width: 860px; font-size: 16px; line-height: 1.6; color: var(--navy); }
 .table-wrap { overflow-x: auto; }
@@ -155,6 +159,8 @@ table.summary tr.lead th, table.summary tr.lead td { font-weight: 600; color: va
 .strip-B .p-strip-dot { fill: var(--pine); }
 .strip-C .p-strip-dot { fill: var(--navy); }
 .p-strip-num { font-size: 9px; font-weight: 600; fill: var(--white); }
+.strip .p-strip-dot.p-reused { fill: var(--white); stroke: var(--navy); stroke-width: 1.5; }
+.strip .p-strip-num.p-reused { fill: var(--navy); }
 .finals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
 @media (max-width: 879px) { .finals { grid-template-columns: minmax(0, 1fr); } }
 .final { margin: 0; }

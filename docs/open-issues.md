@@ -70,6 +70,8 @@ Next build, N2 to N5 (decided while working; also in docs/next-build-progress.md
 - **N3.2: one reused test.** A GP needs two points, so with one reused test the first new test is a random pick (the terminal says "random"). Not refused, because it still works.
 - **N3.2: the [reuse] line carries the seed** ("... no starting design (seed 2)"), since the start-point line that used to carry it is skipped.
 - **N3.2 acceptance numbers.** Default run (full range): best at test 5 is 1.62. Narrowed to [7, 16], reusing the first 4 of its 5 tests inside that range (9.89, 11.05, 12.11, 11.67 ml): the first model pick is test 1 (10.79 ml, 0.29), best at test 5 is 0.29.
+- **N3.3: Run now reuses another slot's run.** "Reuse earlier tests" in a slot means the tests of a run in another slot (its own tests, not the ones it reused), filtered to the slot's range. Run now uses the default equipment (30 ml vial, 0.1 ml pipette); equipment is not a slot control.
+- **N3.3: the progress chart's R column** shows the best reused value per run as a hollow marker; the line itself starts at test 1, so the x axis counts only new tests.
 
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 

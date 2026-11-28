@@ -14,9 +14,9 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 - Commit only after `npm test` and the browser check both exit 0 (do not pipe the check through `tail` before `&&`).
 
 ## Status
-- Last completed step: N3.2.
+- Last completed step: N3.3.
 - Step in progress: none.
-- Next action: N3.3 Compare: toRecord stores reused (count and points) besides range; runHeadless passes settings.reuse; the Compare summary table shows Range and Reused columns; the progress chart counts only new tests on x and marks reused ones (for example a note or hollow marker at x=0); the strip draws reused tests hollow (stripSvg already takes reused). Check src/lab/compare.js, compare-chart.js and compare-page.js. Then the Run now form: a range (lo, hi) and 'reuse tests from slot X inside the range' option, if it fits; otherwise accept them in runCampaign only and record the decision.
+- Next action: N4.1 Noise control: group 1 Define gets 'Measurement noise' (range slider 0 to 3 step 0.25, output 'noise sd 0.75', hint). The engine's camera reading adds seeded Gaussian noise to the color distance, clipped at 0, from its own stream (mulberry32 of the seed, separate from the optimizer's rng), so noise 0 reproduces today's runs exactly. Note: src/optimizer.js already has a 'noise' option that adds noise inside _observe and uses it as noiseSd for the GP; N4 should use noiseSd through that GP option but must keep 'told / not told' separate from the noise level (add a modelNoise option, or keep noise in the lab and pass noiseSd only). The terminal setup line shows the noise; [camera] shows the measured dE; tell(y) is the measured value.
 
 ## Steps
 | Step | Title | State |
@@ -27,8 +27,8 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 | N2.3 | Plots and terminal follow the range | done |
 | N3.1 | Narrowing controls and the suggestion | done |
 | N3.2 | Reuse earlier tests (initData) | done |
-| N3.3 | Compare: range and reused tests | next |
-| N4.1 | Noise control (seeded, never below 0) | |
+| N3.3 | Compare: range and reused tests | done |
+| N4.1 | Noise control (seeded, never below 0) | next |
 | N4.2 | Tell the model about the noise (noiseSd) | |
 | N4.3 | Best seen and the model's pick | |
 | N4.4 | Plots under noise (band, true curve) | |
@@ -52,6 +52,7 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 4. **Older tests pinned to today's range.** Tests of engine mechanics that hard-code [2, 25, 5, 18] or 50 ml now build the lab through tests/helpers/today.js (bounds [0, 30]); new behavior has its own tests (tests/lab-bounds.test.js). Why: they test mechanics, not the range, and this keeps them comparing the same numbers.
 5. **N3.1 suggestion and range rules.** Suggestion padding is 20% of the good tests' span per side, at least 1 ml, rounded outward to 0.1 ml, always at least 2 ml wide; a narrowed range may exclude 11 ml (allowed); changing the equipment resets the search range; after a run the plots keep the last run's range until the next starts. Why: the most reasonable readings, recorded in docs/open-issues.md.
 6. **N3.2 reuse.** One checkbox reuses every last-run test inside the range; reused tests are Optimizer prior data outside history (budget, vials, test numbers count new tests; best = best new test; EI incumbent = all data); one reused test gives a random first pick; the [reuse] line carries the seed. Acceptance: best at test 5 is 1.62 (full) vs 0.29 (narrowed [7, 16] + 4 reused). Why: see docs/open-issues.md.
+7. **N3.3 Compare.** Run now reuses the tests of another slot's run inside the slot's range on the default equipment; the progress chart adds a column R (best reused value, hollow) and counts only new tests. Why: see docs/open-issues.md.
 
 ## Open questions
 - None yet that block the work.

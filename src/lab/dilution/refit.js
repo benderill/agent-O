@@ -8,13 +8,15 @@ export const GRID = Array.from({ length: 121 }, (_, i) => i / 120);
 /** The water input of a saved run (its range, or today's 0 to 30 ml for older records). */
 export const runInput = (run) => (run.settings.range ? { min: run.settings.range[0], max: run.settings.range[1], scale: 'log1p' } : WATER_INPUT);
 
-/** run: { settings: { surrogate, range? }, waters, ys }. Returns the data surrogateSvg draws. */
+/** run: { settings: { surrogate, range? }, waters, ys, reused? }. Returns the data surrogateSvg draws. Reused tests
+ *  are part of the model's data, drawn hollow and labelled R. */
 export function refitRun(run) {
   const sur = getSurrogate(run.settings.surrogate);
   const input = runInput(run);
-  const points = run.waters.map((w, i) => ({ u: waterToU(w, input), y: run.ys[i], n: i + 1, water: w }));
+  const reused = run.reused ? run.reused.waters.map((w, i) => ({ u: waterToU(w, input), y: run.reused.ys[i], n: 'R', water: w, reused: true })) : [];
+  const points = [...reused, ...run.waters.map((w, i) => ({ u: waterToU(w, input), y: run.ys[i], n: i + 1, water: w }))];
   if (sur.random) return { us: GRID, random: true, points, input };
-  const model = sur.fit(points.map((p) => [p.u]), run.ys);
+  const model = sur.fit(points.map((p) => [p.u]), points.map((p) => p.y));
   const { mean, std } = model.predict(GRID.map((u) => [u]));
   return { us: GRID, mean, std, points, random: false, input };
 }

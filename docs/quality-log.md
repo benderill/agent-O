@@ -48,3 +48,10 @@ Measured with `node scripts/measure-speed.mjs` (default run, GP RBF + EI, fixed 
 | Instant | 0 s | 0 s | 0.2 s |
 
 Checks: `npm test`; `npm run check` now plays the scene. Scene demo, manual clock: the rail stays attached, moves happen at travel height, the tip is below the reservoir surface on every aspirate (also at low levels) and inside the vial on every dispense, the camera lights at T then the test vial, final vial colour equals dilutionRGB, and a 5-trip test. Run tab: wait before test 1 with the robot home and the light amber, Pause freezes scene and engine, Step finishes exactly one action, Cancel mid-action, reduced motion (completes; Step shows each action), Speed remembered and set by ?speed=, Instant updates the terminal, dots and plots, at most 30 announcements per run (11 measured), vial numbers 13 px tall at 400 px, no sideways scroll, a full run ends with the same vials and supplies as a headless engine run.
+
+## Next build, N2 and N3 (2026-11-28)
+
+| Page | Rounds | What changed between rounds | Remaining |
+| --- | --- | --- | --- |
+| Lab Run, settings groups | 2 | N2.3: the plots' x axis follows the range (ticks at the ends plus 1, 3, 10 where they fit). N3.1: the plots drew a finished run on the next run's axis after the range changed (now the drawn run's own range). | None seen at 1280 and 400 px. |
+| Compare, Run now with range and reuse | 2 | N3.3: typing in Lowest water then tabbing to Highest water re-rendered the slot and sent focus back (the extra fields no longer re-render); reused dots in the strips were filled with the run's colour (now hollow, marked R). | The slot cards are taller with the range and reuse fields. |

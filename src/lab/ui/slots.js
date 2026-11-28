@@ -23,13 +23,20 @@ const defaults = () => ({ surrogate: 'gp-rbf', acquisition: 'ei', params: defaul
 
 /**
  * root: the element that holds the slots. store: src/lab/runs.js store.
- * runNow(settings) -> record. meta(run) -> one line about the result. onChange() is called after any change.
+ * runNow(settings, slot) -> record; it may throw an Error whose message the slot shows. meta(run) -> one line about
+ * the result. onChange() is called after any change.
+ * extra: optional experiment-specific fields, { defaults(), fromRun(run), html(draft, id, { slot, runs }), read(draft, key, value) }.
+ * Their inputs carry data-k="x-<key>"; read() stores the value in the draft.
  */
-export function mountSlots(root, { store, runNow, meta, onChange = () => {} }) {
+export function mountSlots(root, { store, runNow, meta, onChange = () => {}, extra = null }) {
   const drafts = {}; // the settings shown in each slot's controls
+  const errors = {}; // a refused Run now, per slot
 
   function draftFor(slot, run) {
-    if (!drafts[slot]) drafts[slot] = run ? { surrogate: run.settings.surrogate, acquisition: run.settings.acquisition, params: { ...run.settings.params } } : defaults();
+    if (!drafts[slot]) {
+      drafts[slot] = run ? { surrogate: run.settings.surrogate, acquisition: run.settings.acquisition, params: { ...run.settings.params } } : defaults();
+      if (extra) Object.assign(drafts[slot], run ? extra.fromRun(run) : extra.defaults());
+    }
     return drafts[slot];
   }
 
@@ -49,10 +56,12 @@ export function mountSlots(root, { store, runNow, meta, onChange = () => {} }) {
         <div class="field"${random ? ' hidden' : ''}><label for="${id('acq')}">Acquisition function</label><select id="${id('acq')}" data-k="acquisition">${ACQUISITIONS.map((a) => `<option value="${a.id}"${a.id === d.acquisition ? ' selected' : ''}>${esc(a.label)}</option>`).join('')}</select></div>
         ${p ? `<div class="field param"${random ? ' hidden' : ''}><label for="${id('p')}"><span>${esc(p.label)}</span><output for="${id('p')}">${fmtParam(p, d.params[p.id])}</output></label><input id="${id('p')}" type="range" data-k="param" min="${p.min}" max="${p.max}" step="${p.step}" value="${d.params[p.id]}"></div>` : ''}
       </div>
+      ${extra ? `<div class="slot-fields slot-extra">${extra.html(d, id, { slot, runs })}</div>` : ''}
       <div class="slot-buttons">
         <button type="button" class="btn primary" data-act="run">Run now</button>
         ${run ? '<button type="button" class="btn" data-act="clear">Clear</button>' : ''}
       </div>
+      ${errors[slot] ? `<p class="banner" role="alert">${esc(errors[slot])}</p>` : ''}
       <div class="field"><label for="${id('lab')}">Use a saved lab run</label><select id="${id('lab')}" data-k="lab"${labRuns.length ? '' : ' disabled'}>
         <option value="">${labRuns.length ? 'Choose a run saved from the lab' : 'No other runs saved from the lab'}</option>
         ${labRuns.map((r) => `<option value="${esc(r.id)}">Run ${r.slot}: ${esc(describeSettings(r.settings))}</option>`).join('')}
@@ -78,6 +87,10 @@ export function mountSlots(root, { store, runNow, meta, onChange = () => {} }) {
     else if (el.dataset.k === 'acquisition') {
       d.acquisition = el.value;
       d.params = defaultParams(getAcquisition(el.value));
+    } else if (extra && el.dataset.k && el.dataset.k.startsWith('x-')) {
+      // No re-render: nothing else in the slot depends on these fields, and focus must move on normally (Tab).
+      extra.read(d, el.dataset.k.slice(2), el.type === 'checkbox' ? el.checked : el.value);
+      return;
     } else if (el.dataset.k === 'lab' && el.value) {
       store.move(el.value, slot);
       for (const s of SLOTS) delete drafts[s];
@@ -101,12 +114,18 @@ export function mountSlots(root, { store, runNow, meta, onChange = () => {} }) {
     const slot = b.closest('[data-slot]').dataset.slot;
     if (b.dataset.act === 'run') {
       const d = drafts[slot];
-      store.put(runNow({ ...d, params: { ...d.params } }), slot);
+      try {
+        store.put(runNow({ ...d, params: { ...d.params } }, slot), slot);
+        delete errors[slot];
+      } catch (err) {
+        errors[slot] = err.message;
+      }
       render(`[data-slot="${slot}"] [data-act="run"]`);
     } else if (b.dataset.act === 'clear') {
       const run = store.get(slot);
       if (run) store.remove(run.id);
       delete drafts[slot];
+      delete errors[slot];
       render(`[data-slot="${slot}"] [data-act="run"]`);
     }
     onChange();

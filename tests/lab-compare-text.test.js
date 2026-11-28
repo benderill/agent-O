@@ -49,10 +49,21 @@ test('summary rows in the required order, with "never"', () => {
     dye: () => '10.0 ml',
     refills: () => 'none',
   });
-  assert.deepEqual(rows.map((r) => r.label), ['First test below 2', 'Best color distance', 'Test where the best was found', 'Surrogate', 'Acquisition', 'Water used', 'Dye used', 'Refills needed']);
+  assert.deepEqual(rows.map((r) => r.label), ['First test below 2', 'Best color distance', 'Test where the best was found', 'Surrogate', 'Acquisition', 'Reused tests', 'Water used', 'Dye used', 'Refills needed']);
   assert.equal(rows[0].lead, true);
   assert.deepEqual(rows[0].cells, ['5', 'never']);
   assert.deepEqual(rows[1].cells, ['0.21', '9.00']);
   assert.deepEqual(rows[2].cells, ['10', '1']);
-  assert.deepEqual(rows[5].cells, ['104.6 ml', '99.0 ml']);
+  assert.deepEqual(rows[5].cells, ['none', 'none']);
+  assert.deepEqual(rows[6].cells, ['104.6 ml', '99.0 ml']);
+});
+
+test('N3.3: the search range and reused tests in the table and the takeaway', () => {
+  const a = run('A', 5, 0.21);
+  const b = { ...run('B', 3, 0.1), reused: { waters: [9, 11, 12, 11.7], ys: [1.6, 0.06, 1.4, 0.85] } };
+  const rows = summaryRows([a, b], { surrogate: () => '', acquisition: () => '', water: () => '', dye: () => '', refills: () => '', range: (r) => (r.reused ? '7 to 16 ml' : '0.1 to 29 ml') });
+  assert.deepEqual(rows.map((r) => r.label).slice(4, 7), ['Acquisition', 'Search range', 'Reused tests']);
+  assert.deepEqual(rows[5].cells, ['0.1 to 29 ml', '7 to 16 ml']);
+  assert.deepEqual(rows[6].cells, ['none', '4, not counted']);
+  assert.equal(takeaway([a, b], { shared: false }), 'Run B got below 2 at test 3, and Run A at test 5. Run B started from 4 reused tests, not counted as tests, so it began with more data.');
 });

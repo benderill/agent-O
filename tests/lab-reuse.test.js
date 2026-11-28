@@ -91,3 +91,24 @@ test('reusable() keeps the tests inside the range', () => {
   const s = { xs: [[2], [9], [16], [16.5]], ys: [30, 2, 4, 5] };
   assert.deepEqual(reusable(s, [7, 16]), [{ x: [9], y: 2 }, { x: [16], y: 4 }]);
 });
+
+test('N3.3: Run now with a range and reuse; the record keeps the reused tests apart from its own', async () => {
+  const { runCampaign } = await import('../src/lab/dilution/campaign.js');
+  const { campaignSettings } = await import('../src/lab/dilution/slot-extra.js');
+  const { refitRun } = await import('../src/lab/dilution/refit.js');
+  const a = runCampaign({ surrogate: 'gp-rbf', acquisition: 'ei' });
+  assert.equal(a.reused, undefined, 'a plain run has no reused field');
+  const settings = campaignSettings({ surrogate: 'gp-rbf', acquisition: 'ei', params: { xi: 0.01 }, lo: 7, hi: 16, reuseFrom: 'A' }, (slot) => (slot === 'A' ? a : null));
+  assert.deepEqual(settings.searchRange, [7, 16]);
+  assert.equal(settings.reuse.points.length, 5);
+  const b = runCampaign(settings);
+  assert.deepEqual(b.settings.range, [7, 16]);
+  assert.equal(b.waters.length, 10);
+  assert.equal(b.reused.waters.length, 5);
+  assert.deepEqual(b.reused.ys, settings.reuse.points.map((p) => p.y));
+  const fit = refitRun(b);
+  assert.equal(fit.points.filter((p) => p.reused).length, 5, 'the final model is refit with the reused tests');
+  assert.deepEqual(campaignSettings({ surrogate: 'random', acquisition: 'ei', lo: 0.1, hi: 29, reuseFrom: '' }, () => null), { surrogate: 'random', acquisition: 'ei', design: 'fixed' }, 'the full range adds nothing');
+  assert.throws(() => campaignSettings({ lo: 20, hi: 29, reuseFrom: 'A' }, () => ({ waters: [2, 5], ys: [30, 15] })), /None of the tests of Run A lie inside 20 to 29 ml/);
+  assert.throws(() => runCampaign(campaignSettings({ surrogate: 'gp-rbf', acquisition: 'ei', lo: 10, hi: 11 }, () => null)), /at least 2 ml apart/);
+});
