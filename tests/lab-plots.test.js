@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { waterToX, waterToU, uToWater, surrogateSvg, acquisitionSvg, X_TICKS, Y_CAP } from '../src/lab/dilution/plots.js';
 import { toUnit } from '../src/core/space.js';
-import { createDilutionLab } from '../src/lab/dilution/lab.js';
+import { makeDilutionProblem } from '../src/lab/dilution/lab.js';
 
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} vs ${b}`);
 
@@ -11,11 +11,11 @@ test('water to x: log1p scale, the same as the optimizer, from the left edge (0 
   close(waterToX(30), 312);
   close(waterToU(3), Math.log(4) / Math.log(31));
   close(waterToX(3), 34 + (Math.log(4) / Math.log(31)) * 278);
-  const p = createDilutionLab().problem;
+  const p = makeDilutionProblem({ bounds: [[0, 30]] }); // today's axis
   for (const w of [0, 0.5, 2, 11, 25, 30]) close(waterToU(w), toUnit(p, [w])[0]);
   for (const w of [0, 1, 7.3, 30]) close(uToWater(waterToU(w)), w);
   assert.deepEqual(X_TICKS, [0, 1, 3, 10, 30]);
-  const xs = X_TICKS.map(waterToX);
+  const xs = X_TICKS.map((w) => waterToX(w));
   assert.ok(xs.every((x, i) => i === 0 || x > xs[i - 1]), 'ticks increase');
   // 10 ml sits about two thirds of the way across, as a log1p axis should.
   assert.ok(waterToU(10) > 0.69 && waterToU(10) < 0.71);
@@ -68,4 +68,20 @@ test('point labels never overlap: a crowded cluster keeps every point and its ti
     const b = labels[j];
     assert.ok(Math.abs(a.x - b.x) > (a.w + b.w) / 2 || Math.abs(a.y - b.y) > 10, 'labels overlap');
   }
+});
+
+test('N2.3: the axis follows the run range, with both ends labelled and ticks never crowded', async () => {
+  const { ticksFor, waterToX: wx, surrogateSvg: sv } = await import('../src/lab/dilution/plots.js');
+  assert.deepEqual(ticksFor({ min: 0, max: 30, scale: 'log1p' }), [0, 1, 3, 10, 30], "today's ticks are unchanged");
+  for (const [min, max] of [[0.1, 29], [1, 19], [0.5, 19], [7, 16]]) {
+    const input = { min, max, scale: 'log1p' };
+    const t = ticksFor(input);
+    assert.equal(t[0], min);
+    assert.equal(t.at(-1), max);
+    for (let i = 1; i < t.length; i++) assert.ok(wx(t[i], input) - wx(t[i - 1], input) >= 24, `${min}-${max}: ticks ${t[i - 1]} and ${t[i]} crowd`);
+    assert.ok(Math.abs(wx(min, input) - 34) < 1e-9 && Math.abs(wx(max, input) - 312) < 1e-9, 'the range fills the axis');
+  }
+  const svg = sv({ us: [0, 0.5, 1], points: [], objective: 'x', truth: [3, 1, 2], input: { min: 1, max: 19, scale: 'log1p' } });
+  assert.match(svg, /class="p-truth"/);
+  assert.match(svg, />19<\/text>/);
 });

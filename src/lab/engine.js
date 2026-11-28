@@ -98,7 +98,8 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     startCleared = false;
     wait = null;
     state = 'running';
-    emit('started', { settings: { ...settings }, seed, initX: startX.map((x) => [...x]), units, bounds: problem.inputs.map((inp) => [inp.min, inp.max]) });
+    const bounds = problem.inputs.map((inp) => [inp.min, inp.max]);
+    emit('started', { settings: { ...settings }, seed, initX: startX.map((x) => [...x]), units, bounds, setup: config.describeSetup ? config.describeSetup(settings, bounds) : '' });
   }
 
   /** Proposal at a bound of any input: [{ index, name, side, value, unit }]. */
@@ -277,6 +278,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     const acq = getAcquisition(nextS.acquisition);
     if (s.acquisition && s.acquisition !== settings.acquisition && !s.params) nextS.params = defaultParams(acq);
     settings = nextS;
+    if (state === 'idle') problem = makeProblem(settings); // the plots show the next run's range
   }
   /** The current or last run: settings, seed, points, values, best, and supplies used and refilled per liquid. */
   function summary() {

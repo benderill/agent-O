@@ -30,6 +30,12 @@ export function createDilutionLab(overrides = {}) {
     ...DILUTION_LAB,
     // Refuse equipment that cannot reach the target (explicit bounds are trusted: they reproduce older runs).
     validate: (s) => (!s.bounds && s.equipment ? checkEquipment(s.equipment, { targetWater: DILUTION_LAB.targetVial.water }).message : ''),
+    // The terminal's setup line: the range and the equipment.
+    describeSetup: (s, bounds) => {
+      const [lo, hi] = bounds[0];
+      const eq = s.bounds ? 'fixed range' : s.equipment ? `${s.equipment.vialSize} ml vial, smallest pipette volume ${s.equipment.pipetteMin} ml` : '';
+      return `water range ${Number(lo.toFixed(2))} to ${Number(hi.toFixed(2))} ml${eq ? ` (${eq})` : ''}`;
+    },
     ...overrides,
   };
   const lab = createLab({

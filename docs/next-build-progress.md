@@ -14,9 +14,9 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 - Commit only after `npm test` and the browser check both exit 0 (do not pipe the check through `tail` before `&&`).
 
 ## Status
-- Last completed step: N2.2.
+- Last completed step: N2.3.
 - Step in progress: none.
-- Next action: N2.3 Plots and terminal follow the range: plots.js takes the run's input (min, max, log1p) instead of the fixed 0 to 30; the x ticks are chosen inside the range; the grid, the true curve (computed from problem.evaluate) and the target use the bounds; the terminal's start line prints the range and the equipment. Then run the page check.
+- Next action: N3.1 Narrowing controls: in group 1 Define add a "Search range" sub-block (Lowest water, Highest water number fields, default the hardware range; validation lowest < highest, at least 2 ml apart, inside the hardware range, message otherwise); a pure validateRange and suggestRange (tests with color distance below 10, min/max water padded by 20% of their span, clamped) in src/lab/dilution/range.js; the setting bounds = [[lo, hi]] goes to lab.setSettings and to the record. Tests in tests/lab-range.test.js.
 
 ## Steps
 | Step | Title | State |
@@ -24,8 +24,8 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 | N2.0 | Save the plan, capture a baseline | done |
 | N2.1 | Equipment controls | done |
 | N2.2 | Engine and config (bounds, target-reachable rule, scaled start) | done |
-| N2.3 | Plots and terminal follow the range | next |
-| N3.1 | Narrowing controls and the suggestion | |
+| N2.3 | Plots and terminal follow the range | done |
+| N3.1 | Narrowing controls and the suggestion | next |
 | N3.2 | Reuse earlier tests (initData) | |
 | N3.3 | Compare: range and reused tests | |
 | N4.1 | Noise control (seeded, never below 0) | |

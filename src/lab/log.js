@@ -56,7 +56,9 @@ const FORMATS = {
     const s = d.settings;
     const acq = s.surrogate === 'random' ? '' : `, acq=${s.acquisition.toUpperCase()}(${Object.entries(s.params).map(([k, v]) => `${k}=${v}`).join(', ')})`;
     const starts = d.initX.length && d.initX[0].length === 1 ? `${d.initX.map((x) => f3(x[0])).join(' ')}${d.units[0] ? ` ${d.units[0]}` : ''}` : d.initX.map((x) => bare(x)).join(' ');
-    return [['you', `start run: surrogate=${s.surrogate}${acq}, starts=${starts}`]];
+    const lines = [['you', `start run: surrogate=${s.surrogate}${acq}, starts=${starts}`]];
+    if (d.setup) lines.push(['you', `setup: ${d.setup}`]);
+    return lines;
   },
   done: (d) => {
     const used = Object.entries(d.used).map(([k, v]) => `${k} ${ml1(v)} ml`).join(', ');
