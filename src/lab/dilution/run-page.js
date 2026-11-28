@@ -8,6 +8,7 @@ import { toRecord } from './record.js';
 import { DILUTION_LAB } from './config.js';
 import { mountBenchControls } from '../ui/bench-controls.js';
 import { mountPlots } from './plot-view.js';
+import { createScene } from './scene.js';
 import { mountTerminal } from '../ui/terminal.js';
 import { mountReadouts } from '../ui/readouts.js';
 
@@ -44,5 +45,24 @@ $('surrogate').addEventListener('change', plots.draw);
 mountTerminal(lab, $('term'));
 mountReadouts(lab, { status: $('statusLine'), live: $('liveNews'), dots: $('dots'), testOf: $('testOf'), mixSw: $('mixSw'), targetSw: $('targetSw'), dE: $('dE'), best: $('best') });
 
+// The robot scene, drawn from the engine's state.
+const scene = createScene($('scene'), {
+  reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  capacity: DILUTION_LAB.capacity, pipetteMax: DILUTION_LAB.pipetteMax, testVials: DILUTION_LAB.testVials, targetWater: DILUTION_LAB.targetVial.water,
+});
+const benchLabel = () => {
+  const s = lab.supplies.snapshot();
+  const used = DILUTION_LAB.testVials - lab.freeVials();
+  return `The lab bench: ${used} of ${DILUTION_LAB.testVials} test vials filled, ${s.dye.toFixed(1)} ml of dye and ${s.water.toFixed(1)} ml of water in the reservoirs.`;
+};
+const syncScene = () => {
+  scene.setSupplies(lab.supplies.snapshot());
+  scene.setVials(lab.vials());
+  scene.setLabel(benchLabel());
+};
+for (const ev of ['aspirate', 'dispense', 'added', 'emptied', 'cancelled', 'started', 'done']) lab.on(ev, syncScene);
+syncScene();
+
 // For the browser checks and for debugging from the console.
 window.__lab = lab;
+window.__scene = scene;

@@ -43,7 +43,8 @@
   .stage > .plots { order: 1; }
   .stage > .lab { order: 2; }
 }
-.scene-box { width: 100%; aspect-ratio: 600 / 370; background: var(--dove); display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; font-size: 14px; }
+.scene-box { width: 100%; background: transparent; }
+.scene { display: block; width: 100%; height: auto; aspect-ratio: 600 / 392; }
 .readouts { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; font-size: 14px; }
 .readouts b { color: var(--navy); font-weight: 600; }
 .status-line { flex: 1 1 100%; color: var(--navy); }

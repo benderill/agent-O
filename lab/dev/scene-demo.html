@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scene demo (development) · Optimization Live</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../../css/site.css">
+<style>
+  body { padding: 16px; }
+  svg { width: 100%; max-width: 760px; height: auto; display: block; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 8px; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1 style="font-size:24px">Scene demo</h1>
+<p>A development page for the dilution scene. The browser checks drive it through <code>window.__scene</code>.</p>
+<svg id="scene"></svg>
+<div class="row"><span id="label" aria-live="off"></span></div>
+<script type="module">
+  import { createScene } from '../../src/lab/dilution/scene.js';
+  import { buildScript } from '../../src/lab/dilution/script.js';
+  import { DILUTION_LAB } from '../../src/lab/dilution/config.js';
+  const svg = document.getElementById('scene');
+  const reduced = new URLSearchParams(location.search).has('reduced');
+  const scene = createScene(svg, { reducedMotion: reduced, capacity: DILUTION_LAB.capacity, pipetteMax: DILUTION_LAB.pipetteMax, testVials: DILUTION_LAB.testVials, targetWater: DILUTION_LAB.targetVial.water });
+  window.__scene = scene;
+  window.__buildScript = buildScript;
+  setInterval(() => (document.getElementById('label').textContent = svg.getAttribute('aria-label')), 100);
+</script>
+</body>
+</html>
