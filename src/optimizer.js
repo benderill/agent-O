@@ -8,7 +8,7 @@
 // All problems are minimized. Inputs are handled in the unit cube internally.
 
 import { mulberry32, randn } from './core/rng.js';
-import { fromUnit } from './core/space.js';
+import { fromUnit, toUnit } from './core/space.js';
 import { std } from './core/stats.js';
 import { getSurrogate } from './surrogates/index.js';
 import { getAcquisition, defaultParams } from './acquisition/index.js';
@@ -52,7 +52,11 @@ export function candidateSet(d, rng, bestU) {
 }
 
 export class Optimizer {
-  constructor({ problem, surrogate = 'gp-rbf', acquisition = 'ei', params, budget = 20, seed = 1, noise = 0, nInit }) {
+  /**
+   * initX: optional starting points in real units, such as [[2], [25], [5], [18]]. When given, they replace the
+   * Latin hypercube design, are evaluated first and in this order, and nInit becomes their number.
+   */
+  constructor({ problem, surrogate = 'gp-rbf', acquisition = 'ei', params, budget = 20, seed = 1, noise = 0, nInit, initX }) {
     this.problem = problem;
     this.d = problem.inputs.length;
     this.seed = seed;
@@ -60,8 +64,17 @@ export class Optimizer {
     this.budget = budget;
     this.history = [];
     this._rng = mulberry32(seed);
-    this.nInit = nInit ?? Math.min(Math.max(2, this.d + 1), 10);
-    this._initU = latinHypercube(this.nInit, this.d, this._rng);
+    if (initX) {
+      if (!Array.isArray(initX) || !initX.length || initX.some((x) => !Array.isArray(x) || x.length !== this.d)) {
+        throw new Error(`initX must be a non-empty list of points with ${this.d} value(s) each`);
+      }
+      this.nInit = initX.length;
+      this._initU = initX.map((x) => toUnit(problem, x));
+      this._initX = initX.map((x) => [...x]); // evaluated exactly as given, without a round trip through the unit cube
+    } else {
+      this.nInit = nInit ?? Math.min(Math.max(2, this.d + 1), 10);
+      this._initU = latinHypercube(this.nInit, this.d, this._rng);
+    }
     this.setStrategy({ surrogate, acquisition, params });
   }
 
@@ -99,8 +112,8 @@ export class Optimizer {
     return out;
   }
 
-  _observe(u, source) {
-    const x = fromUnit(this.problem, u);
+  _observe(u, source, exactX) {
+    const x = exactX ? [...exactX] : fromUnit(this.problem, u);
     const y = this.problem.evaluate(x) + (this.noise > 0 ? this.noise * randn(this._rng) : 0);
     const rec = { x, u, y, source, iter: this.history.length + 1 };
     this.history.push(rec);
@@ -111,7 +124,7 @@ export class Optimizer {
   step() {
     if (this.done) return null;
     const n = this.history.length;
-    if (n < this.nInit) return this._observe(this._initU[n], 'init');
+    if (n < this.nInit) return this._observe(this._initU[n], 'init', this._initX && this._initX[n]);
     const { u } = this.propose();
     return this._observe(u, this.surrogate.random ? 'random' : 'model');
   }
