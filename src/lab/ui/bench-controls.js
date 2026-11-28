@@ -4,8 +4,11 @@
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const ACTIVE = ['running', 'paused', 'waiting'];
 
-/** options.onStep: when given, a Step button appears next to Resume while paused and calls it (one robot action). */
-export function mountBenchControls(lab, el, { onStep } = {}) {
+/**
+ * options.onStep: when given, a Step button appears next to Resume while paused and calls it (one robot action).
+ * options.speed: { options: [{ value, label }], value, onChange(value) } adds a Speed select.
+ */
+export function mountBenchControls(lab, el, { onStep, speed } = {}) {
   const { gauges, buttons, banner } = el;
   const kinds = lab.supplies.kinds;
   const testVials = lab.config.testVials;
@@ -15,7 +18,9 @@ export function mountBenchControls(lab, el, { onStep } = {}) {
     .join('');
   buttons.innerHTML = kinds.map((k) => `<button type="button" class="btn" data-add="${k}">Add ${k}</button>`).join('') +
     '<button type="button" class="btn" data-act="empty">Empty vials</button><button type="button" class="btn" data-act="pause" aria-pressed="false">Pause</button>' +
-    (onStep ? '<button type="button" class="btn" data-act="step" hidden>Step</button>' : '');
+    (onStep ? '<button type="button" class="btn" data-act="step" hidden>Step</button>' : '') +
+    (speed ? `<span class="field speed"><label for="speedSel">Speed</label><select id="speedSel">${speed.options.map((o) => `<option value="${o.value}"${o.value === speed.value ? ' selected' : ''}>${o.label}</option>`).join('')}</select></span>` : '');
+  if (speed) buttons.querySelector('#speedSel').addEventListener('change', (e) => speed.onChange(e.target.value));
 
   function setGauge(id, text, fraction, status, word) {
     const g = gauges.querySelector(`[data-g="${id}"]`);

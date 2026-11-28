@@ -170,3 +170,5 @@ table.summary tr.lead th, table.summary tr.lead td { font-weight: 600; color: va
   table.summary tbody th { white-space: normal; width: 7.5em; }
   table.summary thead th { font-size: 16px; }
 }
+.bench-buttons .speed { flex-direction: row; align-items: center; gap: 8px; font-size: 14px; }
+.bench-buttons .speed select { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); color: var(--slate); font: inherit; }

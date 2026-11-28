@@ -558,6 +558,26 @@ async function actLabScene(page, url) {
   await page.click('[data-act="pause"]'); // Resume
   await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 30000 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  // N1.5: Speed select, remembered, overridden by ?speed=; Instant updates everything as at 1x.
+  await page.evaluate(() => localStorage.removeItem('optlive.lab.speed'));
+  await page.goto(url, { waitUntil: 'networkidle' });
+  if ((await page.locator('#speedSel').inputValue()) !== '1x') bad.push('Speed should default to 1x');
+  await page.selectOption('#speedSel', '4x');
+  if ((await page.evaluate(() => window.__scene.speed)) !== 4) bad.push('choosing 4x should speed up the scene');
+  await page.reload({ waitUntil: 'networkidle' });
+  if ((await page.locator('#speedSel').inputValue()) !== '4x') bad.push('the speed should be remembered');
+  await page.goto(url + '?speed=instant', { waitUntil: 'networkidle' });
+  if ((await page.locator('#speedSel').inputValue()) !== 'instant') bad.push('?speed=instant should set the select');
+  await page.click('[data-act="start"]');
+  await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 30000 });
+  const inst = await page.evaluate(() => ({
+    tells: [...document.querySelectorAll('#term .ln')].filter((l) => l.textContent.includes('tell(')).length,
+    dots: document.querySelectorAll('#dots li[data-s="done"]').length,
+    points: document.querySelectorAll('#surPlot .p-point').length,
+    best: document.getElementById('best').textContent,
+  }));
+  if (inst.tells !== 10 || inst.dots !== 10 || inst.points !== 10 || inst.best === '-') bad.push(`Instant run: ${JSON.stringify(inst)}`);
+  await page.evaluate(() => localStorage.removeItem('optlive.lab.speed'));
   return bad;
 }
 

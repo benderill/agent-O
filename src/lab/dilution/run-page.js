@@ -18,12 +18,25 @@ const q = new URLSearchParams(location.search);
 const standIn = q.has('speed') && /^\d+(\.\d+)?$/.test(q.get('speed'));
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Animation speed: 1x, 4x or Instant. Remembered; ?speed=1x|4x|instant sets it (for the checks).
+const SPEED_KEY = 'optlive.lab.speed';
+const SPEEDS = { '1x': 1, '4x': 4, instant: Infinity };
+const storedSpeed = (() => {
+  try {
+    return window.localStorage.getItem(SPEED_KEY);
+  } catch {
+    return null;
+  }
+})();
+let speedName = [q.get('speed'), storedSpeed].find((v) => v && v in SPEEDS) || (reducedMotion ? 'instant' : '1x');
+
 const lab = createDilutionLab();
 
 // The robot scene, drawn from the engine's state.
 const scene = createScene($('scene'), {
   reducedMotion,
   capacity: DILUTION_LAB.capacity, pipetteMax: DILUTION_LAB.pipetteMax, testVials: DILUTION_LAB.testVials, targetWater: DILUTION_LAB.targetVial.water,
+  speed: SPEEDS[speedName],
 });
 const benchLabel = () => {
   const s = lab.supplies.snapshot();
@@ -64,6 +77,19 @@ mountOptimizerControls(lab, runner, {
 
 mountBenchControls(lab, { gauges: $('gauges'), buttons: $('benchButtons'), banner: $('supplyBanner') }, {
   onStep: standIn ? null : () => scene.step(),
+  speed: standIn ? null : {
+    options: [{ value: '1x', label: '1x' }, { value: '4x', label: '4x' }, { value: 'instant', label: 'Instant' }],
+    value: speedName,
+    onChange(v) {
+      speedName = v;
+      scene.setSpeed(SPEEDS[v]);
+      try {
+        window.localStorage.setItem(SPEED_KEY, v);
+      } catch {
+        /* not remembered, still applied */
+      }
+    },
+  },
 });
 
 const plots = mountPlots(lab, { surPlot: $('surPlot'), acqPlot: $('acqPlot'), acqSection: $('acqSection'), showAnswer: $('showAnswer') });
