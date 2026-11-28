@@ -38,6 +38,7 @@ const PAGES = [
   { name: 'lab-run', path: 'lab/dilution.html', act: actLab },
   { name: 'lab-compare', path: 'lab/dilution-compare.html', act: actCompare },
   { name: 'scene-demo', path: 'lab/dev/scene-demo.html?manual', act: actScene },
+  { name: 'lab-scene', path: 'lab/dilution.html', act: actLabScene },
 ];
 
 async function actWorkspace(page) {
@@ -458,6 +459,105 @@ async function actScene(page) {
     return out;
   });
   bad.push(...trips);
+  return bad;
+}
+
+/** The Run tab with the robot scene playing each test (N1.4). */
+async function actLabScene(page, url) {
+  const bad = [];
+  const st = () => page.evaluate(() => window.__lab.state);
+  const tests = () => page.evaluate(() => (window.__lab.optimizer ? window.__lab.optimizer.history.length : 0));
+  const S = () => page.evaluate(() => {
+    const s = window.__scene.state;
+    return { hx: s.hx, hy: s.hy, tip: s.tipMl, waiting: s.waiting, busy: s.busy, camx: s.camx };
+  });
+  await page.evaluate(() => {
+    window.__ends = 0;
+    window.__scene.onAction((e) => e.phase === 'end' && window.__ends++);
+    window.__scene.setSpeed(8);
+    window.__lab.supplies.draw('dye', 17); // 3 ml: too little for the four starting tests (4 ml)
+  });
+  // A wait for supplies before test 1: the robot stays home with the light amber, nothing moves.
+  await page.click('[data-act="start"]');
+  await page.waitForFunction(() => window.__lab.state === 'waiting', null, { timeout: 10000 });
+  const w0 = await S();
+  await page.waitForTimeout(300);
+  const w1 = await S();
+  if (w0.hx !== 190 || !w0.waiting) bad.push(`waiting: robot at x=${w0.hx}, light amber ${w0.waiting}`);
+  if (JSON.stringify(w0) !== JSON.stringify(w1)) bad.push('the robot moved while waiting for supplies');
+  if ((await page.evaluate(() => window.__ends)) !== 0) bad.push('no action should run while waiting');
+  await page.click('[data-add="dye"]');
+  // Pause in the middle of test 2, then Step one action.
+  await page.waitForFunction(() => window.__lab.optimizer.history.length >= 1 && window.__scene.state.tipMl > 0.2, null, { timeout: 30000 });
+  await page.click('[data-act="pause"]');
+  const p0 = await S();
+  const e0 = await page.evaluate(() => window.__ends);
+  const t0 = await tests();
+  await page.waitForTimeout(400);
+  if (JSON.stringify(await S()) !== JSON.stringify(p0)) bad.push('the scene moved while paused');
+  if ((await tests()) !== t0 || (await st()) !== 'paused') bad.push('the engine moved while paused');
+  if (!(await page.locator('[data-act="step"]').isVisible())) bad.push('Step should appear while paused');
+  await page.click('[data-act="step"]');
+  await page.waitForTimeout(50);
+  const e1 = await page.evaluate(() => window.__ends);
+  if (e1 !== e0 + 1) bad.push(`Step should finish exactly one action (${e1 - e0} finished)`);
+  await page.click('[data-act="step"]');
+  if ((await page.evaluate(() => window.__ends)) !== e0 + 2) bad.push('a second Step should finish one more action');
+  await page.click('[data-act="pause"]'); // Resume
+  if (await page.locator('[data-act="step"]').isVisible()) bad.push('Step should hide when running');
+  // Cancel in the middle of an action: the scene stops and redraws from the engine.
+  await page.waitForFunction(() => window.__lab.optimizer.history.length >= 3 && window.__scene.state.hy > 100, null, { timeout: 30000 });
+  await page.click('[data-act="cancel"]');
+  await page.click('[data-act="yes"]');
+  await page.waitForTimeout(100);
+  const c = await page.evaluate(() => ({ state: window.__lab.state, playing: window.__scene.playing, hx: window.__scene.state.hx, filled: window.__scene.state.vials.slice(1).filter((v) => (v.dye || 0) + (v.water || 0) > 0).length }));
+  if (c.state !== 'idle' || c.playing || c.hx !== 190 || c.filled) bad.push(`after cancel: ${JSON.stringify(c)}`);
+  // A full run at Instant ends with the scene showing exactly what a headless engine run gives.
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.evaluate(() => window.__scene.setSpeed(Infinity));
+  await page.click('[data-act="start"]');
+  await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 30000 });
+  const cmp = await page.evaluate(async () => {
+    const { createDilutionLab } = await import('../src/lab/dilution/lab.js');
+    const ref = createDilutionLab();
+    ref.start();
+    while (ref.state !== 'done') {
+      const r = ref.next();
+      if (r.status === 'waiting') r.short.forEach((k) => ref.addSupply(k));
+      else ref.complete();
+    }
+    const s = window.__scene.state;
+    const close = (a, b) => Math.abs((a || 0) - (b || 0)) < 1e-9;
+    const vialsOk = ref.vials().every((v, i) => close(v.dye, s.vials[i].dye) && close(v.water, s.vials[i].water));
+    const pageOk = window.__lab.vials().every((v, i) => close(v.water, s.vials[i].water));
+    const sup = ref.supplies.snapshot();
+    return { vialsOk, pageOk, supOk: close(sup.dye, s.shown.dye) && close(sup.water, s.shown.water), ys: JSON.stringify(ref.optimizer.history.map((h) => h.y)) === JSON.stringify(window.__lab.optimizer.history.map((h) => h.y)) };
+  });
+  if (!cmp.vialsOk || !cmp.pageOk) bad.push('the scene\'s vials at the end differ from the engine');
+  if (!cmp.supOk) bad.push('the scene\'s reservoirs at the end differ from a headless engine run');
+  if (!cmp.ys) bad.push('the run with the scene measured different values than a headless engine run');
+  // Reduced motion: the run still completes, and when paused Step shows each action in turn.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.evaluate(() => {
+    window.__ends = 0;
+    window.__scene.onAction((e) => e.phase === 'end' && window.__ends++);
+    window.__lab.on('start-point', (d) => d.i === 2 && window.__lab.state === 'running' && window.__lab.pause());
+  });
+  await page.click('[data-act="start"]');
+  await page.waitForFunction(() => window.__lab.state === 'paused', null, { timeout: 10000 });
+  const labels = [];
+  for (let i = 0; i < 6; i++) {
+    const before = await page.evaluate(() => window.__ends);
+    await page.click('[data-act="step"]');
+    const after = await page.evaluate(() => window.__ends);
+    if (after !== before + 1) bad.push(`reduced motion: Step ${i + 1} finished ${after - before} actions`);
+    labels.push(await page.locator('#statusLine').innerText());
+  }
+  if (new Set(labels).size < 4) bad.push(`reduced motion: Step should show each action, saw ${labels.join(' / ')}`);
+  await page.click('[data-act="pause"]'); // Resume
+  await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 30000 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   return bad;
 }
 

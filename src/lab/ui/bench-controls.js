@@ -4,7 +4,8 @@
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const ACTIVE = ['running', 'paused', 'waiting'];
 
-export function mountBenchControls(lab, el) {
+/** options.onStep: when given, a Step button appears next to Resume while paused and calls it (one robot action). */
+export function mountBenchControls(lab, el, { onStep } = {}) {
   const { gauges, buttons, banner } = el;
   const kinds = lab.supplies.kinds;
   const testVials = lab.config.testVials;
@@ -13,7 +14,8 @@ export function mountBenchControls(lab, el) {
     .map((g) => `<div class="gauge" data-g="${g.id}" data-status="ok"><div class="top"><span>${g.label}</span><b></b></div><div class="bar" aria-hidden="true"><div class="fill"></div></div><div class="state"></div></div>`)
     .join('');
   buttons.innerHTML = kinds.map((k) => `<button type="button" class="btn" data-add="${k}">Add ${k}</button>`).join('') +
-    '<button type="button" class="btn" data-act="empty">Empty vials</button><button type="button" class="btn" data-act="pause" aria-pressed="false">Pause</button>';
+    '<button type="button" class="btn" data-act="empty">Empty vials</button><button type="button" class="btn" data-act="pause" aria-pressed="false">Pause</button>' +
+    (onStep ? '<button type="button" class="btn" data-act="step" hidden>Step</button>' : '');
 
   function setGauge(id, text, fraction, status, word) {
     const g = gauges.querySelector(`[data-g="${id}"]`);
@@ -49,6 +51,8 @@ export function mountBenchControls(lab, el) {
     p.textContent = st === 'paused' ? 'Resume' : 'Pause';
     p.setAttribute('aria-pressed', String(st === 'paused'));
     p.disabled = !(st === 'running' || st === 'paused' || st === 'waiting');
+    const stepBtn = buttons.querySelector('[data-act="step"]');
+    if (stepBtn) stepBtn.hidden = st !== 'paused';
     banner.textContent = wait ? wait.message : '';
     banner.hidden = !wait;
   }
@@ -62,7 +66,7 @@ export function mountBenchControls(lab, el) {
     else if (b.dataset.act === 'pause') {
       if (lab.state === 'running' || lab.state === 'waiting') lab.pause();
       else if (lab.state === 'paused') lab.resume();
-    }
+    } else if (b.dataset.act === 'step' && onStep) onStep();
   });
 
   render();

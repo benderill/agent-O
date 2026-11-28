@@ -96,7 +96,8 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
   /** Prepares the next test: asks the optimizer, checks supplies. From 'waiting' it checks again after a refill
    *  and returns the same proposal; the optimizer is not touched while waiting. */
   function next() {
-    must(state === 'running' || state === 'waiting', 'prepare a test');
+    // Allowed while paused too: Pause stops only the animation clock, so the scene can Step into the next test.
+    must(state === 'running' || state === 'waiting' || state === 'paused', 'prepare a test');
     if (!pending) {
       const n = opt.history.length;
       let x;
@@ -146,6 +147,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     if (check.ok) return true;
     const message = shortMessage(check, proposal);
     if (state === 'running') state = 'waiting';
+    else if (state === 'paused') pausedFrom = 'waiting';
     const changed = !wait || wait.message !== message;
     wait = { reason: 'short', short: check.short, have: check.have, need: check.need, message, proposal };
     if (changed) emit('short', { ...wait });
@@ -183,7 +185,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
 
   /** Records the measurement of the prepared test. */
   function complete() {
-    must(state === 'running', 'complete a test');
+    must(state === 'running' || state === 'paused', 'complete a test');
     if (!pending) throw new Error('No test is prepared: call next() first');
     while (pending.done < pending.script.length) perform(pending.script[pending.done]);
     const rec = opt.step();

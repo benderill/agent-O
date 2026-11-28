@@ -17,6 +17,25 @@ export function timedPlayer(lab, ms = 60) {
   };
 }
 
+/**
+ * The scene as a player: it plays the script and reports each action's end to the engine. The scene handles Pause
+ * itself (it freezes its clock), so the runner does not wait while paused.
+ */
+export function scenePlayer(scene) {
+  const play = async (script, ctx) => {
+    const off = scene.onAction((e) => {
+      if (e.phase === 'end' && !ctx.stopped()) ctx.perform(e.action);
+    });
+    try {
+      await scene.play(script);
+    } finally {
+      off();
+    }
+  };
+  play.handlesPause = true;
+  return play;
+}
+
 export function createRunner(lab, play) {
   let token = 0;
   let busy = false;
@@ -29,17 +48,17 @@ export function createRunner(lab, play) {
     try {
       while (my === token) {
         const st = lab.state;
-        if (st === 'paused') {
+        if (st === 'paused' && !play.handlesPause) {
           await sleep(30); // a pause can come between tests too; wait, then carry on
           continue;
         }
-        if (st !== 'running' && st !== 'waiting') return;
+        if (st !== 'running' && st !== 'waiting' && st !== 'paused') return;
         const r = lab.next();
         if (r.status === 'waiting') return; // resumes on 'added'
         await play(r.script, { perform: (a) => my === token && lab.perform(a), stopped: () => my !== token });
         if (my !== token) return;
-        while (lab.state === 'paused' && my === token) await sleep(30);
-        if (my !== token || lab.state !== 'running') return;
+        while (lab.state === 'paused' && my === token && !play.handlesPause) await sleep(30);
+        if (my !== token || !(lab.state === 'running' || lab.state === 'paused')) return;
         lab.complete();
       }
     } finally {

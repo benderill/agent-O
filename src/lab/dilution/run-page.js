@@ -1,23 +1,49 @@
-// Entry point of lab/dilution.html: the dilution experiment wired to the shared lab UI.
-// ?speed=<ms per robot action> sets the stand-in player's pace (0 runs instantly; used by the browser checks).
+// Entry point of lab/dilution.html: the dilution experiment wired to the shared lab UI and the robot scene.
+// The scene plays each test. ?speed=<ms per robot action> (a number) uses the old stand-in player instead, with no
+// motion (0 runs instantly); the browser checks use it.
 import { createDilutionLab } from './lab.js';
-import { createRunner, timedPlayer } from '../ui/runner.js';
+import { createRunner, timedPlayer, scenePlayer } from '../ui/runner.js';
 import { mountOptimizerControls } from '../ui/optimizer-controls.js';
 import { createRunStore } from '../runs.js';
 import { toRecord } from './record.js';
 import { DILUTION_LAB } from './config.js';
 import { mountBenchControls } from '../ui/bench-controls.js';
 import { mountPlots } from './plot-view.js';
-import { createScene } from './scene.js';
+import { createScene, describeAction } from './scene.js';
 import { mountTerminal } from '../ui/terminal.js';
 import { mountReadouts } from '../ui/readouts.js';
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
-const speed = q.has('speed') ? Math.max(0, Number(q.get('speed')) || 0) : 60;
+const standIn = q.has('speed') && /^\d+(\.\d+)?$/.test(q.get('speed'));
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const lab = createDilutionLab();
-const runner = createRunner(lab, timedPlayer(lab, speed));
+
+// The robot scene, drawn from the engine's state.
+const scene = createScene($('scene'), {
+  reducedMotion,
+  capacity: DILUTION_LAB.capacity, pipetteMax: DILUTION_LAB.pipetteMax, testVials: DILUTION_LAB.testVials, targetWater: DILUTION_LAB.targetVial.water,
+});
+const benchLabel = () => {
+  const s = lab.supplies.snapshot();
+  const used = DILUTION_LAB.testVials - lab.freeVials();
+  return `The lab bench: ${used} of ${DILUTION_LAB.testVials} test vials filled, ${s.dye.toFixed(1)} ml of dye and ${s.water.toFixed(1)} ml of water in the reservoirs.`;
+};
+const syncScene = () => {
+  scene.setSupplies(lab.supplies.snapshot());
+  scene.setVials(lab.vials());
+  if (!scene.playing) scene.setLabel(benchLabel());
+};
+lab.on('cancelled', () => scene.reset()); // stop the robot first; syncScene below redraws from the engine
+for (const ev of ['aspirate', 'dispense', 'added', 'emptied', 'cancelled', 'started', 'done']) lab.on(ev, syncScene);
+lab.on('paused', () => scene.pause());
+lab.on('resumed', () => scene.resume());
+lab.on('short', () => scene.setWaiting(true));
+for (const ev of ['supplied', 'started', 'cancelled', 'done']) lab.on(ev, () => scene.setWaiting(false));
+syncScene();
+
+const runner = createRunner(lab, standIn ? timedPlayer(lab, Math.max(0, Number(q.get('speed')))) : scenePlayer(scene));
 const store = createRunStore(window.localStorage, DILUTION_LAB.storageKey);
 const tabLabel = () => {
   const n = store.list().length;
@@ -36,32 +62,20 @@ mountOptimizerControls(lab, runner, {
   compareHref: 'dilution-compare.html',
 });
 
-mountBenchControls(lab, { gauges: $('gauges'), buttons: $('benchButtons'), banner: $('supplyBanner') });
+mountBenchControls(lab, { gauges: $('gauges'), buttons: $('benchButtons'), banner: $('supplyBanner') }, {
+  onStep: standIn ? null : () => scene.step(),
+});
 
 const plots = mountPlots(lab, { surPlot: $('surPlot'), acqPlot: $('acqPlot'), acqSection: $('acqSection'), showAnswer: $('showAnswer') });
 plots.draw();
 $('surrogate').addEventListener('change', plots.draw);
 
 mountTerminal(lab, $('term'));
-mountReadouts(lab, { status: $('statusLine'), live: $('liveNews'), dots: $('dots'), testOf: $('testOf'), mixSw: $('mixSw'), targetSw: $('targetSw'), dE: $('dE'), best: $('best') });
-
-// The robot scene, drawn from the engine's state.
-const scene = createScene($('scene'), {
-  reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  capacity: DILUTION_LAB.capacity, pipetteMax: DILUTION_LAB.pipetteMax, testVials: DILUTION_LAB.testVials, targetWater: DILUTION_LAB.targetVial.water,
+mountReadouts(lab, { status: $('statusLine'), live: $('liveNews'), dots: $('dots'), testOf: $('testOf'), mixSw: $('mixSw'), targetSw: $('targetSw'), dE: $('dE'), best: $('best') }, {
+  actionStatus: standIn, // with the scene, the scene says what the robot is doing
 });
-const benchLabel = () => {
-  const s = lab.supplies.snapshot();
-  const used = DILUTION_LAB.testVials - lab.freeVials();
-  return `The lab bench: ${used} of ${DILUTION_LAB.testVials} test vials filled, ${s.dye.toFixed(1)} ml of dye and ${s.water.toFixed(1)} ml of water in the reservoirs.`;
-};
-const syncScene = () => {
-  scene.setSupplies(lab.supplies.snapshot());
-  scene.setVials(lab.vials());
-  scene.setLabel(benchLabel());
-};
-for (const ev of ['aspirate', 'dispense', 'added', 'emptied', 'cancelled', 'started', 'done']) lab.on(ev, syncScene);
-syncScene();
+// The visible status line follows the robot action by action (not announced; test-level news is, in liveNews).
+if (!standIn) scene.onAction((e) => e.phase === 'start' && ($('statusLine').textContent = describeAction(e.action)));
 
 // For the browser checks and for debugging from the console.
 window.__lab = lab;

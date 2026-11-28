@@ -4,7 +4,8 @@
 const f1 = (v) => v.toFixed(1);
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
-export function mountReadouts(lab, el) {
+/** options.actionStatus: say each aspirate, dispense and camera reading (when no scene describes the actions). */
+export function mountReadouts(lab, el, { actionStatus = true } = {}) {
   const { status, live, dots, testOf, mixSw, targetSw, dE, best } = el;
   const budget = lab.config.budget;
   const visual = lab.problem.visual;
@@ -41,9 +42,11 @@ export function mountReadouts(lab, el) {
   lab.on('start-point', choose);
   lab.on('acq', choose);
   lab.on('random', (d) => choose({ x: d.x, random: true }));
-  lab.on('aspirate', (d) => say(`Taking ${f1(d.ml)} ml of ${d.liquid}`));
-  lab.on('dispense', (d) => say(`Adding ${f1(d.ml)} ml of ${d.liquid} to vial ${d.vial}`));
-  lab.on('camera', (d) => say(`Camera comparing the target vial with vial ${d.vial}`));
+  if (actionStatus) {
+    lab.on('aspirate', (d) => say(`Taking ${f1(d.ml)} ml of ${d.liquid}`));
+    lab.on('dispense', (d) => say(`Adding ${f1(d.ml)} ml of ${d.liquid} to vial ${d.vial}`));
+    lab.on('camera', (d) => say(`Camera comparing the target vial with vial ${d.vial}`));
+  }
   lab.on('tell', (d) => {
     say(`Test ${d.test} done: color distance ${f1(d.y)}, best so far ${f1(d.best)}`, true);
     render();

@@ -148,8 +148,9 @@ test('illegal transitions are rejected', () => {
   assert.throws(() => lab.perform(r.script[2]), /script order/);
   lab.pause();
   assert.throws(() => lab.pause(), /while paused/);
-  assert.throws(() => lab.next(), /while paused/);
-  assert.throws(() => lab.complete(), /while paused/);
+  // Pause stops only the animation clock: the engine can still prepare and finish a test while paused.
+  assert.equal(lab.next().status, 'ready');
+  assert.equal(lab.state, 'paused');
   lab.resume();
   runAll(lab);
   assert.equal(lab.state, 'done');

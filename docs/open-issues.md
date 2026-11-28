@@ -49,6 +49,12 @@ Compare tab (Part 4, 2026-11-28):
 - **The exploration preset ties.** With xi 0.01, 0.1 and 0.5 all three first get below 2 at test 5 (the first model pick is near 10 ml for all), so the sentence reads "All three got below 2 at test 5." The runs differ a lot afterwards (best 0.21, 1.52 and 0.62; xi = 0.5 spends four tests at almost 0 ml). The summary table shows it; the sentence rule could add the best value when runs tie.
 - **A proposal that needs more than a full reservoir** can never run. The page cannot reach it with the dilution capacities, but a headless campaign now stops at once with "The run cannot go on: ... Even a full reservoir is not enough." instead of waiting forever. The engine itself still just waits (see the G6 note above).
 
+Robot animation (Checkpoint C, 2026-11-28):
+- **Engine: next() and complete() are allowed while paused.** Pause only stops the animation clock, so with the scene the engine may prepare and finish a test while paused, and Step can cross from one test into the next. Two lines of the illegal-transitions test changed accordingly. The state moves themselves are unchanged. The old stand-in player (?speed=<number>) still waits while paused.
+- **Vial numbers on the base strip.** In the prototype the numbers sit above the vials, in the pipette's path, so the pipette covered a number whenever it dipped. They now sit on the base strip under the rack, where nothing moves.
+- **Pale mixes get a meniscus line.** A vial with 25 ml of water is almost white (dilutionRGB) and looked empty; a slightly darker surface rim keeps it visible without changing its color.
+- **Target label.** The prototype's separate "Target" label sat where the tip travels; the target is the vial marked T, explained in the caption under the rack.
+
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 
 ## Lesson page (`lessons/surrogate-acquisition.html`)
