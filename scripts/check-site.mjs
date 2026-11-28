@@ -458,6 +458,14 @@ async function actCompare(page, url) {
   await page.click('[data-preset="noise"]');
   await page.click('#presetConfirm [data-yes]');
   console.log(`  preset noise: ${await page.locator('#takeaway').innerText()}`);
+  // N5.4: the tests-per-round preset; the chart marks where rounds begin and the takeaway counts rounds.
+  await page.click('[data-preset="batch"]');
+  await page.click('#presetConfirm [data-yes]');
+  if ((await page.locator('[data-slot][data-filled="yes"]').count()) !== 3) bad.push('preset batch: all three slots should be filled');
+  const batchTake = await page.locator('#takeaway').innerText();
+  console.log(`  preset batch: ${batchTake}`);
+  if (!batchTake.includes('Run C took 4 rounds (3, 3, 3, 1)')) bad.push(`preset batch takeaway: "${batchTake}"`);
+  if ((await page.locator('#progress .c-round').count()) !== 7) bad.push(`progress chart: expected 7 round lines, got ${await page.locator('#progress .c-round').count()}`);
   // From empty slots a preset runs at once.
   await page.evaluate(() => window.__store.clear());
   await page.reload({ waitUntil: 'networkidle' });

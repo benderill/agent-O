@@ -1,5 +1,10 @@
 // Comparison statistics for saved runs (generic: a run has slot, settings, ys and, for one input, waters).
 import { numberWord } from './engine.js';
+import { planRounds } from './rounds.js';
+
+/** A run's tests per round (1 for records before N5) and its rounds. */
+export const batchOf = (r) => (r.settings && r.settings.batch > 1 ? r.settings.batch : 1);
+export const roundsOf = (r) => planRounds(r.ys.length, batchOf(r));
 
 export const THRESHOLD = 2; // color distance below which two colors are hard to tell apart
 
@@ -40,7 +45,18 @@ const names = (rs) => {
  * A run with reused tests (reused.ys) counts only its new tests; the second sentence then says which runs reused
  * how many, instead of comparing the starting tests.
  */
-export function takeaway(runs, { shared, nStart = 4, threshold = THRESHOLD, answer = null } = {}) {
+export function takeaway(runs, opts = {}) {
+  const text = baseTakeaway(runs, opts);
+  // N5: when any run worked in rounds, say how many rounds each needed.
+  if (!text || !runs.some((r) => batchOf(r) > 1)) return text;
+  const each = runs.map((r) => {
+    const rs = roundsOf(r);
+    return batchOf(r) > 1 ? `Run ${r.slot} took ${rs.length} rounds (${rs.join(', ')})` : `Run ${r.slot} worked one test at a time (${rs.length} rounds)`;
+  });
+  return `${text} ${each.slice(0, -1).join(', ')} and ${each[each.length - 1]}.`;
+}
+
+function baseTakeaway(runs, { shared, nStart = 4, threshold = THRESHOLD, answer = null } = {}) {
   if (runs.length < 2) return '';
   // N4.5: when any run had measurement noise, raw readings are not a fair score (a lucky low reading wins), so the
   // runs are compared by their answers: answer(r) -> { text, value } (lower value is better), for example the model's
@@ -99,6 +115,7 @@ export const reusedCount = (r) => (r.reused && r.reused.ys ? r.reused.ys.length 
  * Returns [{ label, lead?, cells: [string per run] }].
  */
 export function summaryRows(runs, { surrogate, acquisition, water, dye, refills, range, noise, answer, threshold = THRESHOLD }) {
+  const batched = runs.some((r) => batchOf(r) > 1);
   const noisy = runs.some((r) => r.settings && r.settings.noise > 0);
   const best = (r) => Math.min(...r.ys);
   return [
@@ -110,6 +127,7 @@ export function summaryRows(runs, { surrogate, acquisition, water, dye, refills,
     ...(range ? [{ label: 'Search range', cells: runs.map(range) }] : []),
     ...(noisy && noise ? [{ label: 'Measurement noise', cells: runs.map(noise) }] : []),
     ...(noisy && answer ? [{ label: "Answer (model's pick under noise)", lead: true, cells: runs.map(answer) }] : []),
+    ...(batched ? [{ label: 'Tests per round', cells: runs.map((r) => `${batchOf(r)} (rounds: ${roundsOf(r).join(', ')})`) }] : []),
     { label: 'Reused tests', cells: runs.map((r) => (reusedCount(r) ? `${reusedCount(r)}, not counted` : 'none')) },
     { label: 'Water used', cells: runs.map(water) },
     { label: 'Dye used', cells: runs.map(dye) },

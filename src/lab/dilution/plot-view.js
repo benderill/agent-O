@@ -50,12 +50,12 @@ export function mountPlots(lab, { surPlot, acqPlot, acqSection, showAnswer }) {
       nextU,
       nextWater: next,
       input,
-      note: midRound ? `Waiting for the round to finish (test ${r.done + 1} of ${r.size}). The model learns when all ${r.size} are measured.` : !opt ? 'Start a run to see where the optimizer wants to test.' : done ? 'The run is finished.' : nInit === 0 ? 'The model needs two data points before it can pick; this test is random.' : `Tests 1 to ${nInit} are the starting design. This takes over at test ${nInit + 1}.`,
+      note: midRound ? `Waiting for the round to finish (test ${r.done + 1} of ${r.size}).` : !opt ? 'Start a run to see where the optimizer wants to test.' : done ? 'The run is finished.' : nInit === 0 ? 'Too little data for a model: a random test.' : `Tests 1 to ${nInit} are the starting design. This takes over at test ${nInit + 1}.`,
     });
     const best = opt && opt.best;
     surPlot.setAttribute('aria-label', !h.length ? 'Surrogate model: no tests yet'
       : `Surrogate model after ${h.length} test${h.length === 1 ? '' : 's'}${a ? `, lowest predicted color distance near ${f1(uToWater(GRID[a.mean.indexOf(Math.min(...a.mean))], input))} ml` : ''}. Best measured: ${f1(best.y)} at ${f1(best.x[0])} ml.${nextU != null ? ` Next test at ${f1(next)} ml.` : ''}${pick ? ` Model's pick ${f1(pick.x[0])} ml, predicted ${f1(pick.mean)}.` : ''}${showTarget ? ` Target at ${target} ml.` : ''}`);
-    acqPlot.setAttribute('aria-label', midRound ? `Acquisition function: waiting for the round to finish (test ${r.done + 1} of ${r.size}).` : picking && next != null ? `Acquisition function: highest score at ${f1(next)} ml, the next test.` : 'Acquisition function: not in use yet.');
+    acqPlot.setAttribute('aria-label', midRound ? `Acquisition function: waiting for the round to finish (test ${r.done + 1} of ${r.size}). The model learns when all ${r.size} are measured.` : picking && next != null ? `Acquisition function: highest score at ${f1(next)} ml, the next test.` : 'Acquisition function: not in use yet.');
   }
 
   const setNext = (d) => {

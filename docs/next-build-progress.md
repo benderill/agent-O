@@ -14,9 +14,9 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 - Commit only after `npm test` and the browser check both exit 0 (do not pipe the check through `tail` before `&&`).
 
 ## Status
-- Last completed step: N5.3.
+- Last completed step: N5.4.
 - Step in progress: none.
-- Next action: N5.4 Compare for batches: slot extra field 'Tests per round' (1/2/3) through campaignSettings; preset 'Compare tests per round: 1, 2, 3'; progress chart draws light vertical lines at round boundaries (roundStarts(planRounds(10, batch)) for runs with batch > 1); the takeaway mentions the round count; the summary table row 'Tests per round'. Then lab-shots state 'round' (paused mid-round) and the final report docs/next-build-report.md.
+- Next action: Write docs/next-build-report.md: per feature (N2 to N5) what was built, the acceptance numbers (already in docs/open-issues.md: N2 default start 2.03/24.18/4.92/17.44, baseline reproduced; N3 best at test 5 1.62 vs 0.29; N4 0.40 vs 0.78 ml; N5 first below 2 at 5, 5, 7), screenshots (docs/screenshots lab-state-idle/midtest/finished/noise/reuse/round, compare-reuse/told/batch, 1280 and 400), decisions with reasons, and the one thing least sure about. Regenerate lab-state idle, midtest and finished screenshots first (node scripts/lab-shots.mjs idle midtest finished).
 
 ## Steps
 | Step | Title | State |
@@ -36,8 +36,8 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 | N5.1 | Tests per round control and plan | done |
 | N5.2 | Kriging-believer proposals | done |
 | N5.3 | Running a round (supplies, deferred refit, cancel) | done |
-| N5.4 | Compare and plots for batches | next |
-| Report | docs/next-build-report.md | |
+| N5.4 | Compare and plots for batches | done |
+| Report | docs/next-build-report.md | next |
 
 ## Decisions (and why)
 1. **Baseline fixture.** Before any change, `scripts/export-baseline.mjs` wrote `tests/fixtures/baseline-runs.json`

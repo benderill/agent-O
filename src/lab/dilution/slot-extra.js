@@ -13,10 +13,11 @@ const NOISES = Array.from({ length: 13 }, (_, i) => i * 0.25); // 0 to 3 in step
  * tests inside the range). getRun(slot) returns the saved run in a slot.
  */
 export function campaignSettings(draft, getRun) {
-  const { lo = HW[0], hi = HW[1], reuseFrom = '', noise = 0, noiseTold = true, seed = 1, ...rest } = draft;
+  const { lo = HW[0], hi = HW[1], reuseFrom = '', noise = 0, noiseTold = true, seed = 1, batch = 1, ...rest } = draft;
   const range = [Number(lo), Number(hi)];
   const s = { ...rest, design: 'fixed' };
   if (noise > 0) Object.assign(s, { noise, noiseTold, seed });
+  if (batch > 1) s.batch = batch;
   if (Math.abs(range[0] - HW[0]) > 1e-9 || Math.abs(range[1] - HW[1]) > 1e-9) s.searchRange = range;
   if (reuseFrom) {
     const src = getRun(reuseFrom);
@@ -30,7 +31,7 @@ export function campaignSettings(draft, getRun) {
 
 /** The extra fields hook for mountSlots. */
 export const slotExtra = {
-  defaults: () => ({ lo: HW[0], hi: HW[1], reuseFrom: '', noise: 0, noiseTold: true, seed: 1 }),
+  defaults: () => ({ lo: HW[0], hi: HW[1], reuseFrom: '', noise: 0, noiseTold: true, seed: 1, batch: 1 }),
   fromRun: (run) => ({
     lo: run.settings.range ? run.settings.range[0] : HW[0],
     hi: run.settings.range ? run.settings.range[1] : HW[1],
@@ -38,6 +39,7 @@ export const slotExtra = {
     noise: run.settings.noise || 0,
     noiseTold: run.settings.noiseTold !== false,
     seed: run.settings.seed || 1,
+    batch: run.settings.batch || 1,
   }),
   html(d, id, { slot, runs }) {
     const others = runs.filter((r) => r.slot !== slot);
@@ -53,7 +55,8 @@ export const slotExtra = {
         <div class="field"><label for="${id('noise')}">Measurement noise</label><select id="${id('noise')}" data-k="x-noise">${NOISES.map((v) => `<option value="${v}"${v === d.noise ? ' selected' : ''}>${v ? `sd ${v.toFixed(2)}` : 'none'}</option>`).join('')}</select></div>
         <div class="field"><label for="${id('seed')}">Seed</label><input id="${id('seed')}" type="number" inputmode="numeric" min="1" step="1" data-k="x-seed" value="${esc(d.seed)}"></div>
       </div>
-      <label class="check"><input type="checkbox" id="${id('told')}" data-k="x-noiseTold"${d.noiseTold ? ' checked' : ''}> Tell the model about the noise</label>`;
+      <div class="field"><label for="${id('batch')}">Tests per round</label><select id="${id('batch')}" data-k="x-batch">${[1, 2, 3].map((k) => `<option value="${k}"${k === d.batch ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
+      <label class="check"><input type="checkbox" id="${id('told')}" data-k="x-noiseTold"${d.noiseTold ? ' checked' : ''}> Tell the model about the noise (when there is noise)</label>`;
   },
   read(d, key, value) {
     if (key === 'noiseTold') d.noiseTold = Boolean(value);

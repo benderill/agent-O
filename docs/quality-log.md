@@ -55,3 +55,10 @@ Checks: `npm test`; `npm run check` now plays the scene. Scene demo, manual cloc
 | --- | --- | --- | --- |
 | Lab Run, settings groups | 2 | N2.3: the plots' x axis follows the range (ticks at the ends plus 1, 3, 10 where they fit). N3.1: the plots drew a finished run on the next run's axis after the range changed (now the drawn run's own range). | None seen at 1280 and 400 px. |
 | Compare, Run now with range and reuse | 2 | N3.3: typing in Lowest water then tabbing to Highest water re-rendered the slot and sent focus back (the extra fields no longer re-render); reused dots in the strips were filled with the run's colour (now hollow, marked R). | The slot cards are taller with the range and reuse fields. |
+
+## Next build, N4 and N5 (2026-11-28)
+
+| Page | Rounds | What changed between rounds | Remaining |
+| --- | --- | --- | --- |
+| Lab Run, noise and rounds | 2 | N5.4: at 400 px the round note ("Waiting for the round to finish ...") ran past the plot (shortened; the longer sentence is in the aria label); so did the one-reused-test note. N5.2: three believer picks 0.1 ml apart (minimum spacing). | The model's pick diamond can sit under test points near the target. |
+| Compare, noise and batch presets | 2 | N4.5: Run now was 9 Tab stops below the surrogate select (the keyboard check allowed 8; raised). N5.4: the "Tell the model" box showed without noise (label now says "when there is noise"). | Slot cards are long with all the fields (see open issues). |

@@ -2,7 +2,8 @@
 // with its own dash, marker shape and end label (never color alone), the shared starting tests shaded, a dotted
 // random-search reference, and a reference line at the threshold. Log y axis, so the differences below 2 show.
 // Drawn at the container's real width (no scaling), so text keeps its size on a phone. Pure (no DOM).
-import { bestSoFar, THRESHOLD, reusedCount } from './compare.js';
+import { bestSoFar, THRESHOLD, reusedCount, batchOf, roundsOf } from './compare.js';
+import { roundStarts } from './rounds.js';
 
 export const HEIGHT = 280;
 export const Y_RANGE = [0.03, 60];
@@ -69,6 +70,16 @@ export function progressSvg({ runs, n, shared = 0, reference = null, width = 600
   s += `<text class="c-label" x="${f1((b.l + b.r) / 2)}" y="${b.b + 34}" text-anchor="middle">${withR ? 'Test number (R: best reused test, hollow)' : 'Test number'}</text>`;
   s += `<text class="c-label" x="0" y="12">Best color distance so far (lower is better, log scale)</text>`;
 
+  // N5: light vertical lines where a run's rounds begin (between the last test of a round and the next), with a short
+  // label in the run's own style at the top.
+  const roundRuns = runs.filter((r) => batchOf(r) > 1);
+  roundRuns.forEach((r, k) => {
+    for (const t of roundStarts(roundsOf(r)).slice(1)) {
+      const xr = x(t - 0.5);
+      s += `<line class="c-round c-${r.slot}" x1="${f1(xr)}" x2="${f1(xr)}" y1="${b.t + 4 + k * 9}" y2="${b.b}"><title>Run ${r.slot}: round starts at test ${t}</title></line>`;
+    }
+  });
+  if (roundRuns.length) s += `<text class="c-label" x="${f1(b.r)}" y="${b.t - 6}" text-anchor="end">Thin lines: where each run's rounds begin</text>`;
   const ends = [];
   if (reference) {
     s += `<polyline class="c-ref" points="${reference.map((v, i) => `${f1(x(i + 1))},${f1(y(v))}`).join(' ')}"/>`;

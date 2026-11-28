@@ -155,3 +155,23 @@ test('the record keeps the batch size; report: first test below 2 for batch 1, 2
   });
   assert.deepEqual(first, [5, 5, 7]);
 });
+
+test('N5.4: Compare for batches: preset, table row, takeaway with round counts, chart lines at round starts', async () => {
+  const { PRESETS } = await import('../src/lab/dilution/presets.js');
+  const { campaignSettings } = await import('../src/lab/dilution/slot-extra.js');
+  const { takeaway, summaryRows } = await import('../src/lab/compare.js');
+  const { progressSvg } = await import('../src/lab/compare-chart.js');
+  const preset = PRESETS.find((p) => p.id === 'batch');
+  const runs = preset.runs.map((s, i) => ({ slot: 'ABC'[i], ...runCampaign(campaignSettings(s, () => null)) }));
+  assert.deepEqual(runs.map((r) => r.settings.batch), [undefined, 2, 3]);
+  assert.deepEqual(runs.map((r) => firstBelow(r.ys)), [5, 5, 7]);
+  const text = takeaway(runs, { shared: true });
+  assert.ok(text.endsWith('Run A worked one test at a time (10 rounds), Run B took 5 rounds (2, 2, 2, 2, 2) and Run C took 4 rounds (3, 3, 3, 1).'), text);
+  const rows = summaryRows(runs, { surrogate: () => '', acquisition: () => '', water: () => '', dye: () => '', refills: () => '' });
+  assert.deepEqual(rows.find((r) => r.label === 'Tests per round').cells, ['1 (rounds: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)', '2 (rounds: 2, 2, 2, 2, 2)', '3 (rounds: 3, 3, 3, 1)']);
+  const svg = progressSvg({ runs, n: 10 });
+  assert.equal((svg.match(/class="c-round c-B"/g) || []).length, 4, 'run B: rounds start at tests 3, 5, 7, 9');
+  assert.equal((svg.match(/class="c-round c-C"/g) || []).length, 3, 'run C: at tests 4, 7, 10');
+  assert.equal((svg.match(/class="c-round c-A"/g) || []).length, 0);
+  assert.equal(campaignSettings({ surrogate: 'gp-rbf', acquisition: 'ei', batch: 3 }, () => null).batch, 3);
+});
