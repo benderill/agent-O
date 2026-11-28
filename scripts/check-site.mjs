@@ -211,6 +211,11 @@ async function actLab(page, url) {
   if (!(await page.locator('#statusLine').innerText()).startsWith('Run finished. Best color distance')) bad.push(`status line: ${await page.locator('#statusLine').innerText()}`);
   if (!(await page.locator('#targetSw').evaluate((e) => e.style.background)).startsWith('rgb(')) bad.push('target swatch has no color');
   if ((await page.locator('#testOf').innerText()) !== 'Finished, 10 of 10') bad.push(`lab aside: ${await page.locator('#testOf').innerText()}`);
+  // The log follows the newest line with the top line whole, not cut in half.
+  const scroll = await page.locator('#term').evaluate((t) => ({ top: t.scrollTop, line: parseFloat(getComputedStyle(t).lineHeight), firstTop: t.querySelector('.ln').getBoundingClientRect().top - t.getBoundingClientRect().top - parseFloat(getComputedStyle(t).borderTopWidth) + t.scrollTop }));
+  if (!(scroll.top > 0)) bad.push('the full log should be scrolled to the newest line');
+  const offset = (scroll.top - scroll.firstTop) % scroll.line;
+  if (Math.min(offset, scroll.line - offset) > 0.5) bad.push(`the top line of the log is cut: scroll offset ${offset.toFixed(1)}px into a ${scroll.line}px line`);
   return bad;
 }
 
