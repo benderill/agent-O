@@ -1,27 +1,42 @@
 // Turns lab engine events into terminal lines in the formats of docs/lab-spec.md.
-// Volumes moved and x values have 3 decimals; reservoir levels 1 decimal (see docs/open-issues.md, Lab, question 4).
+// Volumes moved and x values have 3 decimals; reservoir levels 1 decimal. Reservoir levels appear only on
+// aspirate and refill lines. Points are arrays: one input prints as "2.000 ml", several as "(2.000, 0.500)".
 // formatEvent(name, data) returns [{ tag, text, line }]; `line` is the padded text the terminal shows.
 
-const ml3 = (v) => v.toFixed(3);
+const f3 = (v) => v.toFixed(3);
 const ml1 = (v) => v.toFixed(1);
 const n2 = (v) => v.toFixed(2);
 const sci = (v) => v.toExponential(0).replace('e+', 'e'); // 1e-4
+const num = (v) => String(Number(v.toPrecision(6)));
+
+/** A point with its unit when there is one input: "9.310 ml"; several inputs: "(1.000, 2.000)". */
+const pt = (x, units = []) => (x.length === 1 ? `${f3(x[0])}${units[0] ? ` ${units[0]}` : ''}` : `(${x.map(f3).join(', ')})`);
+/** A point without units, as in tell(x=...). */
+const bare = (x) => (x.length === 1 ? f3(x[0]) : `(${x.map(f3).join(', ')})`);
+const list = (kinds) => kinds.join(' and ');
 
 const FORMATS = {
-  'start-point': (d) => [['bo', `start point ${d.i} of ${d.of}: x=${ml3(d.x)} ml`]],
-  random: (d) => [['bo', `random x=${ml3(d.x)} ml`]],
+  'start-point': (d) => {
+    const note = d.i === 1 && d.seed != null ? ` (${d.sameStart ? 'fixed start' : 'seeded start'}, seed ${d.seed})` : '';
+    return [['bo', `start point ${d.i} of ${d.of}: x=${pt(d.x, d.units)}${note}`]];
+  },
+  random: (d) => [['bo', `random x=${pt(d.x, d.units)}`]],
   fit: (d) => [['bo', `fit GP(kernel=${d.kernel}, lengthscale=${n2(d.lengthscale)}, jitter=${sci(d.jitter)}) on n=${d.n}`]],
-  acq: (d) => [['bo', `acq=${d.label} best_f=${n2(d.best)} argmax x=${ml3(d.x)} ml value=${d.value.toFixed(3)}`]],
-  aspirate: (d) => [['bench', `aspirate(${d.liquid}, ${ml3(d.ml)} ml) -> vial ${d.vial} | ${d.liquid} ${ml1(d.level)} ml`]],
-  dispense: (d) => [['bench', `dispense(${d.liquid}, ${ml3(d.ml)} ml) -> vial ${d.vial} | ${d.liquid} ${ml1(d.level)} ml`]],
+  acq: (d) => [['bo', `acq=${d.label} best_f=${n2(d.best)} argmax x=${pt(d.x, d.units)} value=${d.value.toFixed(3)}`]],
+  bound: (d) => {
+    const where = d.dims > 1 ? `${d.side} bound of ${d.name}` : `${d.side} bound`;
+    return [['bo', `proposal at ${where} (${num(d.value)}${d.unit ? ` ${d.unit}` : ''}): ${d.acquisitionLabel.toLowerCase()} is highest in the unexplored region`]];
+  },
+  aspirate: (d) => [['bench', `aspirate(${d.liquid}, ${f3(d.ml)} ml) -> vial ${d.vial} | ${d.liquid} ${ml1(d.level)} ml`]],
+  dispense: (d) => [['bench', `dispense(${d.liquid}, ${f3(d.ml)} ml) -> vial ${d.vial}`]],
   camera: (d) => {
     const t = (v) => `(${v.map((c) => c.toFixed(1)).join(', ')})`;
     return [['camera', `Lab=${t(d.lab)} target=${t(d.target)} dE76=${n2(d.dE)}`]];
   },
-  tell: (d) => [['bo', `tell(x=${ml3(d.x)}, y=${n2(d.y)}) best=${n2(d.best)} remaining=${d.remaining}`]],
+  tell: (d) => [['bo', `tell(x=${bare(d.x)}, y=${n2(d.y)}) best=${n2(d.best)} remaining=${d.remaining}`]],
   short: (d) => [
-    ['bench', `${d.short} reservoir has ${ml1(d.have)} ml, needs ${ml3(d.need)} ml`],
-    ['bench', `paused: add ${d.short} to continue`],
+    ...d.short.map((k) => ['bench', `${k} reservoir has ${ml1(d.have[k])} ml, needs ${f3(d.need[k])} ml`]),
+    ['bench', `paused: add ${list(d.short)} to continue`],
   ],
   added: (d) => [['you', `added ${d.kind}, reservoir now ${ml1(d.level)} ml`]],
   cancelled: (d) => [['you', `run cancelled after ${d.tests} test${d.tests === 1 ? '' : 's'}`]],
@@ -32,9 +47,13 @@ const FORMATS = {
   started: (d) => {
     const s = d.settings;
     const acq = s.surrogate === 'random' ? '' : `, acq=${s.acquisition.toUpperCase()}(${Object.entries(s.params).map(([k, v]) => `${k}=${v}`).join(', ')})`;
-    return [['you', `start run: surrogate=${s.surrogate}${acq}, starts=${d.initX.map(ml3).join(' ')} ml`]];
+    const starts = d.initX.length && d.initX[0].length === 1 ? `${d.initX.map((x) => f3(x[0])).join(' ')}${d.units[0] ? ` ${d.units[0]}` : ''}` : d.initX.map((x) => bare(x)).join(' ');
+    return [['you', `start run: surrogate=${s.surrogate}${acq}, starts=${starts}`]];
   },
-  done: (d) => [['bo', `done: best=${n2(d.best)} after ${d.ys.length} tests, dye ${ml1(d.dyeUsed)} ml, water ${ml1(d.waterUsed)} ml`]],
+  done: (d) => {
+    const used = Object.entries(d.used).map(([k, v]) => `${k} ${ml1(v)} ml`).join(', ');
+    return [['bo', `done: best=${n2(d.best)} after ${d.ys.length} tests${used ? `, used ${used}` : ''}`]];
+  },
 };
 
 export const LOG_EVENTS = Object.keys(FORMATS);

@@ -89,6 +89,25 @@ What the picture must show (each of these was corrected during design; keep them
 7. A back wall and a deck with a top surface and front edge, glass highlights on reservoirs and vials. Flat colors only. The scene uses its own physical colors, which do not change with the page theme.
 8. The scene is an SVG with `role="img"` and an `aria-label` that is updated with the current state, for example "Pipette over vial 5, adding 9.3 millilitres of water".
 
+## Engine contract (as built in Checkpoint A, approved 2026-11-28)
+The shared lab code under `src/lab/` is generic: nothing assumes one input or particular liquids. Dilution is one experiment.
+- `createLab({ makeProblem, config, buildScript, camera })` (`src/lab/engine.js`):
+  - `makeProblem()` returns a problem instance (inputs with bounds and units, `evaluate`, `optimum`).
+  - `config` has `capacity` ({liquid: ml}), `lowFraction`, `testVials`, `budget`, `startPoints` (one array per point) and `targetVial` ({liquid: ml}).
+  - `buildScript({ vialIndex, x })` returns the robot actions for one test at point `x` (an array, one value per input). What a test needs from each reservoir is the sum of its `aspirate` actions.
+  - `camera(x)` returns what the camera reports; it is passed on in the `camera` event.
+  - The dilution wiring is `src/lab/dilution/lab.js`.
+- Supplies (`src/lab/supplies.js`) work for any liquids: `createSupplies(capacity)`, `canRun(needs)` returning `{ok, short: [liquids], have, need}`, `draw(liquid, ml)`, `refill`, `level`, `fraction`, `status`.
+- Events, besides those listed in the build steps: `started` (settings, seed, starting points), `resumed`, `notice` (for example "Cancel the run first."), `emptied`, and `bound` (a proposal on a bound of an input).
+- Supplies: one stop lists every short liquid. If one is short: "Out of dye. Test 5 needs 1.0 ml and the reservoir has 0.6 ml." If several are: "Out of dye and water. Refill both to continue." The test resumes only when all of them are refilled.
+- `finish()` takes a finished run (`done`) back to `idle` so "Start a new run" works. The finished results stay on screen until the new run starts.
+- A new run refuses to start until there are enough free vials, with a message that points to "Empty vials".
+- With "same starting points" off, each run takes the next seed (1, 2, 3, ...). The first `[bo]` line of a run names the start and the seed: `start point 1 of 4: x=2.000 ml (fixed start, seed 1)`.
+- Terminal number formats: moved volumes and x with 3 decimals, reservoir levels with 1 decimal, shown only on aspirate and refill lines (dispense lines have no level). On-screen counters use 1 decimal. Points with several inputs print as `(1.000, 2.500)`.
+- When a proposal lands on a bound, the terminal adds one `[bo]` line, for example `proposal at lower bound (0 ml): expected improvement is highest in the unexplored region`. The optimizer is not changed.
+- The fit line shows `jitter`, the GP's diagonal term (`JITTER`, exported from `src/surrogates/gp.js`), not measurement noise. The tag is `[camera]`.
+- Until the concept pages exist, the nav lists only the pages that exist.
+
 ## Run states
 `idle` -> `running` -> `done`; `running` <-> `paused`; `running` -> `waiting` (supplies) -> `running`; `running` or `paused` or `waiting` -> `cancelled` (then reset to `idle`). Only these transitions are legal and all are unit tested.
 

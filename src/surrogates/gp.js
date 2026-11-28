@@ -8,7 +8,7 @@ import { cholesky, choleskySolve, solveLower, logDet } from '../core/linalg.js';
 import { mean, std } from '../core/stats.js';
 
 const BASE_LENGTHSCALES = [0.04, 0.07, 0.1, 0.15, 0.22, 0.35, 0.6, 1.0];
-const JITTER = 1e-4;
+export const JITTER = 1e-4;
 
 const KERNELS = {
   // Very smooth functions.

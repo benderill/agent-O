@@ -1,4 +1,4 @@
-// Reservoirs of the lab bench: how much dye and water is left, whether the next test can run, and refills.
+// Reservoirs of the lab bench, for any set of liquids: how much is left, whether the next test can run, refills.
 // Pure state, no DOM. Levels are kept to 1e-6 ml so that sums of draws do not drift (1.000 ml left is enough
 // for a 1.000 ml draw).
 import { LOW_FRACTION } from './config.js';
@@ -6,35 +6,40 @@ import { LOW_FRACTION } from './config.js';
 const EPS = 1e-9;
 const round = (v) => Math.round(v * 1e6) / 1e6;
 
-/** capacity: { dye, water } in ml. Reservoirs start full. */
-export function createSupplies(capacity, { lowFraction = LOW_FRACTION, dyePerTest = 1 } = {}) {
-  const cap = { dye: capacity.dye, water: capacity.water };
-  const lvl = { dye: cap.dye, water: cap.water };
-  const used = { dye: 0, water: 0 };
-  const refills = { dye: 0, water: 0 };
+/** capacity: { liquid: ml }, for example { dye: 6, water: 60 }. Reservoirs start full. */
+export function createSupplies(capacity, { lowFraction = LOW_FRACTION } = {}) {
+  const kinds = Object.keys(capacity);
+  const cap = { ...capacity };
+  const lvl = { ...capacity };
+  const used = Object.fromEntries(kinds.map((k) => [k, 0]));
+  const refills = Object.fromEntries(kinds.map((k) => [k, 0]));
   const check = (kind) => {
     if (!(kind in cap)) throw new Error(`Unknown supply: ${kind}`);
   };
 
-  function draw(kind, ml) {
-    check(kind);
-    if (!(ml >= 0)) throw new Error(`Cannot draw ${ml} ml of ${kind}`);
-    if (lvl[kind] + EPS < ml) throw new Error(`Not enough ${kind}: ${lvl[kind]} ml left, ${ml} ml needed`);
-    lvl[kind] = Math.max(0, round(lvl[kind] - ml));
-    used[kind] = round(used[kind] + ml);
-    return lvl[kind];
-  }
-
   return {
+    kinds,
     capacity: { ...cap },
-    /** Whether a test with this much water (and dyePerTest of dye) can run. Dye is checked first. */
-    canRun({ waterMl, dyeMl = dyePerTest }) {
-      if (lvl.dye + EPS < dyeMl) return { ok: false, short: 'dye', have: lvl.dye, need: dyeMl };
-      if (lvl.water + EPS < waterMl) return { ok: false, short: 'water', have: lvl.water, need: waterMl };
-      return { ok: true, short: null, have: null, need: null };
+    /** needs: { liquid: ml }. Every liquid that is short is listed, in the order of `capacity`. */
+    canRun(needs) {
+      const short = kinds.filter((k) => lvl[k] + EPS < (needs[k] || 0));
+      if (!short.length) return { ok: true, short: [], have: {}, need: {} };
+      return {
+        ok: false,
+        short,
+        have: Object.fromEntries(short.map((k) => [k, lvl[k]])),
+        need: Object.fromEntries(short.map((k) => [k, needs[k]])),
+      };
     },
-    drawDye: (ml) => draw('dye', ml),
-    drawWater: (ml) => draw('water', ml),
+    /** Takes ml of a liquid. Throws, and changes nothing, if there is not enough. Returns the new level. */
+    draw(kind, ml) {
+      check(kind);
+      if (!(ml >= 0)) throw new Error(`Cannot draw ${ml} ml of ${kind}`);
+      if (lvl[kind] + EPS < ml) throw new Error(`Not enough ${kind}: ${lvl[kind]} ml left, ${ml} ml needed`);
+      lvl[kind] = Math.max(0, round(lvl[kind] - ml));
+      used[kind] = round(used[kind] + ml);
+      return lvl[kind];
+    },
     /** Fills a reservoir back to capacity. Returns the new level. */
     refill(kind) {
       check(kind);
@@ -53,6 +58,6 @@ export function createSupplies(capacity, { lowFraction = LOW_FRACTION, dyePerTes
     },
     used: () => ({ ...used }),
     refills: () => ({ ...refills }),
-    snapshot: () => ({ dye: lvl.dye, water: lvl.water }),
+    snapshot: () => ({ ...lvl }),
   };
 }
