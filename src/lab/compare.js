@@ -1,4 +1,6 @@
 // Comparison statistics for saved runs (generic: a run has slot, settings, ys and, for one input, waters).
+import { numberWord } from './engine.js';
+
 export const THRESHOLD = 2; // color distance below which two colors are hard to tell apart
 
 /** Best value so far after each test. */
@@ -24,4 +26,64 @@ export function medianCurve(curves) {
     const m = v.length >> 1;
     return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
   });
+}
+
+const names = (rs) => {
+  const n = rs.map((r) => `Run ${r.slot}`);
+  return n.length < 3 ? n.join(' and ') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`;
+};
+
+/**
+ * One or two sentences from the data, for example: "Run A got below 2 at test 5, Run B at test 7, and Run C never.
+ * All three started from the same four tests." Empty for fewer than two runs.
+ * runs: [{ slot, ys }] in slot order. shared: whether they share the starting tests; nStart: how many.
+ */
+export function takeaway(runs, { shared, nStart = 4, threshold = THRESHOLD } = {}) {
+  if (runs.length < 2) return '';
+  const groups = [];
+  for (const r of runs) {
+    const t = firstBelow(r.ys, threshold);
+    const g = groups.find((x) => x.t === t);
+    if (g) g.runs.push(r);
+    else groups.push({ t, runs: [r] });
+  }
+  groups.sort((a, b) => (a.t ?? Infinity) - (b.t ?? Infinity));
+  const all = runs.length === 2 ? 'Both' : `All ${numberWord(runs.length)}`;
+  let first;
+  if (groups.length === 1) {
+    const t = groups[0].t;
+    first = t == null
+      ? `${runs.length === 2 ? 'Neither run' : `None of the ${numberWord(runs.length)} runs`} got below ${threshold}.`
+      : `${all} got below ${threshold} at test ${t}.`;
+  } else {
+    const together = (g) => (g.runs.length === 2 ? ' both' : g.runs.length > 2 ? ' all' : '');
+    const parts = groups.map((g, i) => {
+      if (g.t == null) return `${names(g.runs)} never`;
+      return i === 0 ? `${names(g.runs)}${together(g)} got below ${threshold} at test ${g.t}` : `${names(g.runs)}${together(g)} at test ${g.t}`;
+    });
+    first = `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}.`;
+  }
+  const word = numberWord(nStart);
+  const second = shared
+    ? `${all} started from the same ${word} tests.`
+    : 'They started from different tests, so part of the difference is luck.';
+  return `${first} ${second}`;
+}
+
+/**
+ * The summary table: one column per run, rows in this order. label(run) hooks describe settings and supplies.
+ * Returns [{ label, lead?, cells: [string per run] }].
+ */
+export function summaryRows(runs, { surrogate, acquisition, water, dye, refills, threshold = THRESHOLD }) {
+  const best = (r) => Math.min(...r.ys);
+  return [
+    { label: `First test below ${threshold}`, lead: true, cells: runs.map((r) => String(firstBelow(r.ys, threshold) ?? 'never')) },
+    { label: 'Best color distance', cells: runs.map((r) => best(r).toFixed(2)) },
+    { label: 'Test where the best was found', cells: runs.map((r) => String(r.ys.indexOf(best(r)) + 1)) },
+    { label: 'Surrogate', cells: runs.map(surrogate) },
+    { label: 'Acquisition', cells: runs.map(acquisition) },
+    { label: 'Water used', cells: runs.map(water) },
+    { label: 'Dye used', cells: runs.map(dye) },
+    { label: 'Refills needed', cells: runs.map(refills) },
+  ];
 }

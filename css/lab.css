@@ -132,3 +132,12 @@
 .c-mark.c-A { fill: var(--steel); }
 .c-mark.c-B { fill: var(--pine); }
 .c-mark.c-C { fill: var(--navy); }
+
+.takeaway { margin-top: 36px; padding: 12px 0 12px 16px; border-left: 3px solid var(--pine); max-width: 860px; font-size: 16px; line-height: 1.6; color: var(--navy); }
+.table-wrap { overflow-x: auto; }
+table.summary { border-collapse: collapse; min-width: 100%; font-size: 14px; }
+table.summary th, table.summary td { text-align: left; padding: 10px 16px 10px 0; border-top: 1px solid var(--dove); vertical-align: top; }
+table.summary thead th { border-top: 0; font-family: var(--serif); font-weight: 400; font-size: 18px; color: var(--navy); }
+table.summary tbody th { font-weight: 400; color: var(--slate); white-space: nowrap; }
+table.summary td { color: var(--navy); min-width: 9em; }
+table.summary tr.lead th, table.summary tr.lead td { font-weight: 600; color: var(--navy); }

@@ -3,7 +3,9 @@ import { createRunStore } from '../runs.js';
 import { mountSlots } from '../ui/slots.js';
 import { runCampaign } from './campaign.js';
 import { DILUTION_LAB } from './config.js';
-import { bestSoFar, firstBelow, sharedStart, medianCurve } from '../compare.js';
+import { bestSoFar, firstBelow, sharedStart, medianCurve, takeaway, summaryRows } from '../compare.js';
+import { getSurrogate } from '../../surrogates/index.js';
+import { describeSettings } from '../ui/slots.js';
 import { progressSvg, HEIGHT } from '../compare-chart.js';
 
 const $ = (id) => document.getElementById(id);
@@ -42,6 +44,25 @@ function drawProgress(runs) {
   svg.setAttribute('aria-label', `Best color distance so far over ${N} tests. ${parts.join('. ')}.${shared ? ` The first ${N_START} tests are shared.` : ''}`);
 }
 
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+
+function drawSummary(runs, shared) {
+  const text = takeaway(runs, { shared, nStart: N_START });
+  $('takeaway').textContent = text;
+  $('takeaway').hidden = !text;
+  $('summaryAside').textContent = runs.map((r) => `Run ${r.slot}`).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  const rows = summaryRows(runs, {
+    surrogate: (r) => getSurrogate(r.settings.surrogate).label,
+    acquisition: (r) => (getSurrogate(r.settings.surrogate).random ? 'None (random search)' : describeSettings(r.settings).split(' + ')[1]),
+    water: (r) => `${r.waterUsed.toFixed(1)} ml`,
+    dye: (r) => `${r.dyeUsed.toFixed(1)} ml`,
+    refills: (r) => Object.entries(r.refills).filter(([, v]) => v > 0).map(([k, v]) => `${v} ${k}`).join(', ') || 'none',
+  });
+  $('summary').innerHTML = `<thead><tr><th scope="col"><span class="visually-hidden">Measure</span></th>${runs.map((r) => `<th scope="col" class="run-${r.slot}">Run ${r.slot}</th>`).join('')}</tr></thead><tbody>${rows
+    .map((row) => `<tr${row.lead ? ' class="lead"' : ''}><th scope="row">${esc(row.label)}</th>${row.cells.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`)
+    .join('')}</tbody>`;
+}
+
 function refresh() {
   const runs = store.list();
   const n = runs.length;
@@ -50,7 +71,10 @@ function refresh() {
   $('storeProblem').textContent = store.problem || '';
   $('results').hidden = !n;
   $('noResults').hidden = !!n;
-  if (n) drawProgress(runs);
+  if (n) {
+    drawProgress(runs);
+    drawSummary(runs, sharedStart(runs, N_START) && runs.every((r) => r.settings.design === 'fixed'));
+  }
 }
 
 mountSlots($('slots'), { store, runNow: (settings) => runCampaign({ ...settings, design: 'fixed' }), meta, onChange: refresh });

@@ -308,6 +308,12 @@ async function actCompare(page, url) {
   const chartText = await page.locator('#progress').textContent();
   for (const t of ['Run A', 'Run B', 'Random search, for reference', 'Below 2: hard to tell apart']) if (!chartText.includes(t)) bad.push(`progress chart is missing "${t}"`);
   if (!(await page.locator('#progress .c-ref').count())) bad.push('progress chart: random-search reference missing');
+  // D6: takeaway and summary table. Slots A and B now hold the same random-search run (seed 1), so they tie.
+  const take = await page.locator('#takeaway').innerText();
+  if (take !== 'Both got below 2 at test 8. Both started from the same four tests.') bad.push(`takeaway: "${take}"`);
+  const heads = await page.locator('#summary tbody th').allInnerTexts();
+  if (heads.join('|') !== 'First test below 2|Best color distance|Test where the best was found|Surrogate|Acquisition|Water used|Dye used|Refills needed') bad.push(`summary rows: ${heads.join(' | ')}`);
+  if ((await page.locator('#summary tr.lead td').allInnerTexts()).join('|') !== '8|8') bad.push('summary lead row should read 8 and 8');
   await page.evaluate(() => window.__store.clear());
   await page.reload({ waitUntil: 'networkidle' });
   if (!(await page.locator('#noResults').isVisible()) || (await page.locator('#results').isVisible())) bad.push('with no runs, the results should give way to a hint');
