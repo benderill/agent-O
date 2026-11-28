@@ -9,6 +9,8 @@ import { describeSettings } from '../ui/slots.js';
 import { progressSvg, HEIGHT } from '../compare-chart.js';
 import { stripSvg, surrogateSvg, waterToU } from './plots.js';
 import { refitRun } from './refit.js';
+import { PRESETS } from './presets.js';
+import { SLOTS } from '../runs.js';
 
 const $ = (id) => document.getElementById(id);
 const store = createRunStore(window.localStorage, DILUTION_LAB.storageKey);
@@ -100,7 +102,35 @@ function refresh() {
   }
 }
 
-mountSlots($('slots'), { store, runNow: (settings) => runCampaign({ ...settings, design: 'fixed' }), meta, onChange: refresh });
+const runNow = (settings) => runCampaign({ ...settings, design: 'fixed' });
+const slots = mountSlots($('slots'), { store, runNow, meta, onChange: refresh });
+
+// Presets: three settings run into slots A, B and C, after an inline confirmation if a slot holds a run.
+$('presets').innerHTML = '<span class="k">Quick comparisons:</span>' + PRESETS.map((p) => `<button type="button" class="linklike" data-preset="${p.id}">${p.label}</button>`).join('');
+function runPreset(p) {
+  p.runs.forEach((settings, i) => slots.fill(SLOTS[i], runNow(settings)));
+  $('presetConfirm').innerHTML = '';
+  slots.render();
+  refresh();
+  $('takeaway').focus();
+}
+$('presets').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-preset]');
+  if (!b) return;
+  const p = PRESETS.find((x) => x.id === b.dataset.preset);
+  const held = store.list().length;
+  if (!held) return runPreset(p);
+  $('presetConfirm').innerHTML = `<div class="confirm" role="group" aria-label="Confirm preset">${p.label} replaces the ${held === 1 ? 'run' : `${held} runs`} in the slots.
+    <div class="buttons"><button type="button" class="btn danger" data-yes="${p.id}">Replace with the preset</button><button type="button" class="btn" data-no>Keep my runs</button></div></div>`;
+  $('presetConfirm').querySelector('[data-yes]').focus();
+});
+$('presetConfirm').addEventListener('click', (e) => {
+  if (e.target.closest('[data-yes]')) runPreset(PRESETS.find((x) => x.id === e.target.closest('[data-yes]').dataset.yes));
+  else if (e.target.closest('[data-no]')) {
+    $('presetConfirm').innerHTML = '';
+    $('presets').querySelector('button').focus();
+  }
+});
 refresh();
 let resizeFrame = 0;
 window.addEventListener('resize', () => {
@@ -110,3 +140,4 @@ window.addEventListener('resize', () => {
 
 // For the browser checks.
 window.__store = store;
+window.__presets = PRESETS;

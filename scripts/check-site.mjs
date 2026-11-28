@@ -319,6 +319,31 @@ async function actCompare(page, url) {
   if ((await page.locator('#strips .strip').first().locator('.p-strip-dot').count()) !== 10) bad.push('a strip should have 10 numbered dots');
   if ((await page.locator('#finals figure').count()) !== 2) bad.push('expected a final surrogate plot per run');
   if (await page.locator('#finals .p-mean').count()) bad.push('random-search runs should show points only in the final plots');
+  // D8: presets. With runs in the slots, a preset asks first; "Keep my runs" changes nothing.
+  const sets = async () => (await page.locator('[data-slot] .set').allInnerTexts()).join(' | ');
+  const before = await sets();
+  await page.click('[data-preset="surrogates"]');
+  if (!(await page.locator('#presetConfirm .confirm').isVisible())) bad.push('a preset over saved runs should ask first');
+  await page.click('#presetConfirm [data-no]');
+  if ((await sets()) !== before || (await page.locator('#presetConfirm .confirm').count())) bad.push('Keep my runs should change nothing');
+  const want = {
+    surrogates: 'Gaussian process (RBF) + Expected improvement (ξ = 0.01) | Gaussian process (Matérn 5/2) + Expected improvement (ξ = 0.01) | No model (random search)',
+    acquisitions: 'Gaussian process (RBF) + Expected improvement (ξ = 0.01) | Gaussian process (RBF) + Probability of improvement (ξ = 0.01) | Gaussian process (RBF) + Upper confidence bound (κ = 2.0)',
+    exploration: 'Gaussian process (RBF) + Expected improvement (ξ = 0.01) | Gaussian process (RBF) + Expected improvement (ξ = 0.10) | Gaussian process (RBF) + Expected improvement (ξ = 0.50)',
+  };
+  for (const [id, text] of Object.entries(want)) {
+    await page.click(`[data-preset="${id}"]`);
+    await page.click('#presetConfirm [data-yes]');
+    if ((await page.locator('[data-slot][data-filled="yes"]').count()) !== 3) bad.push(`preset ${id}: all three slots should be filled`);
+    if ((await sets()) !== text) bad.push(`preset ${id}: slots hold ${await sets()}`);
+    console.log(`  preset ${id}: ${await page.locator('#takeaway').innerText()}`);
+  }
+  // From empty slots a preset runs at once.
+  await page.evaluate(() => window.__store.clear());
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.click('[data-preset="exploration"]');
+  if ((await page.locator('[data-slot][data-filled="yes"]').count()) !== 3 || (await page.locator('#presetConfirm .confirm').count())) bad.push('a preset on empty slots should run without asking');
+  await page.evaluate(() => window.__store.clear());
   await page.evaluate(() => window.__store.clear());
   await page.reload({ waitUntil: 'networkidle' });
   if (!(await page.locator('#noResults').isVisible()) || (await page.locator('#results').isVisible())) bad.push('with no runs, the results should give way to a hint');
@@ -349,7 +374,7 @@ async function checkLayout(page, label) {
     const out = [];
     const de = document.documentElement;
     if (de.scrollWidth > de.clientWidth + 1) out.push(`${label}: horizontal scroll (${de.scrollWidth} > ${de.clientWidth})`);
-    const sel = 'button, select, input[type=number], .sitelinks a, .catalog a, .btn, .btn-light, .check, .links a, .nav a, .tabs a, .site-foot a';
+    const sel = 'button, select, input[type=number], .sitelinks a, .catalog a, .btn, .btn-light, .check, .links a, .nav a, .tabs a, .site-foot a, .linklike';
     for (const el of document.querySelectorAll(sel)) {
       const r = el.getBoundingClientRect();
       if (!r.width || getComputedStyle(el).visibility === 'hidden') continue;

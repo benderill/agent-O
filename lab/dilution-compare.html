@@ -41,6 +41,8 @@
 
 <main id="main" class="inner lab-main">
   <section aria-labelledby="hSlots">
+    <div class="presets" id="presets" role="group" aria-label="Preset comparisons"></div>
+    <div id="presetConfirm"></div>
     <h2 id="hSlots" class="visually-hidden">Runs to compare, up to three</h2>
     <p class="banner" id="storeProblem" role="status" hidden></p>
     <div class="slots" id="slots"></div>
@@ -48,7 +50,7 @@
 
   <p class="note no-results" id="noResults">Run at least one setting to see the comparison here.</p>
   <div id="results" hidden>
-    <p class="takeaway" id="takeaway" aria-live="polite"></p>
+    <p class="takeaway" id="takeaway" aria-live="polite" tabindex="-1"></p>
     <section class="progress" aria-labelledby="hProgress">
       <div class="sec-head"><h2 id="hProgress">Progress</h2><span class="aside">Best color distance so far, test by test</span></div>
       <div class="chart"><svg id="progress" role="img" aria-label="Progress chart"></svg></div>
