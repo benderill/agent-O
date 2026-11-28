@@ -568,6 +568,11 @@ async function actLabScene(page, url) {
   if ((await page.locator('#speedSel').inputValue()) !== '4x') bad.push('the speed should be remembered');
   await page.goto(url + '?speed=instant', { waitUntil: 'networkidle' });
   if ((await page.locator('#speedSel').inputValue()) !== 'instant') bad.push('?speed=instant should set the select');
+  // N1.6: count what is announced (the live region) during a whole run: test-level news only.
+  await page.evaluate(() => {
+    window.__announced = 0;
+    new MutationObserver(() => window.__announced++).observe(document.getElementById('liveNews'), { childList: true, characterData: true, subtree: true });
+  });
   await page.click('[data-act="start"]');
   await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 30000 });
   const inst = await page.evaluate(() => ({
@@ -577,6 +582,9 @@ async function actLabScene(page, url) {
     best: document.getElementById('best').textContent,
   }));
   if (inst.tells !== 10 || inst.dots !== 10 || inst.points !== 10 || inst.best === '-') bad.push(`Instant run: ${JSON.stringify(inst)}`);
+  const announced = await page.evaluate(() => window.__announced);
+  if (announced > 30) bad.push(`${announced} announcements during one run: only test-level news should be announced`);
+  console.log(`  announcements during one run: ${announced}`);
   await page.evaluate(() => localStorage.removeItem('optlive.lab.speed'));
   return bad;
 }
@@ -664,6 +672,28 @@ async function main() {
         }
         if (p.act) failures.push(...(await p.act(page, url)).map((m) => `${label}: ${m}`));
         await page.waitForTimeout(100);
+      } else if (v.tag === 'mobile' && p.act === actLabScene) {
+        // The scene at phone width, paused mid-run: vial numbers readable, no sideways scroll, Step and Speed reachable.
+        await page.goto(url + '?speed=instant', { waitUntil: 'networkidle' });
+        await page.evaluate(() => window.__lab.on('start-point', (d) => d.i === 3 && window.__lab.state === 'running' && window.__lab.pause()));
+        await page.click('[data-act="start"]');
+        await page.waitForFunction(() => window.__lab.state === 'paused', null, { timeout: 20000 });
+        const m = await page.evaluate(() => {
+          const nums = [...document.querySelectorAll('#scene text')].filter((t) => /^(T|10|[1-9])$/.test(t.textContent));
+          const heights = nums.map((t) => t.getBoundingClientRect().height);
+          const boxes = nums.map((t) => t.getBoundingClientRect());
+          let overlap = 0;
+          for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) if (boxes[i].right > boxes[j].left && boxes[j].right > boxes[i].left && boxes[i].bottom > boxes[j].top && boxes[j].bottom > boxes[i].top) overlap++;
+          const svg = document.getElementById('scene').getBoundingClientRect();
+          return { n: nums.length, minH: Math.min(...heights), overlap, page: document.documentElement.scrollWidth - document.documentElement.clientWidth, ratio: svg.width / svg.height };
+        });
+        if (m.n !== 11) failures.push(`${label}: expected 11 vial numbers, found ${m.n}`);
+        if (m.minH < 9) failures.push(`${label}: vial numbers are ${m.minH.toFixed(1)} px tall at 400 px, under 9 px`);
+        if (m.overlap) failures.push(`${label}: ${m.overlap} vial numbers overlap`);
+        if (m.page > 1) failures.push(`${label}: the page scrolls sideways by ${m.page}px`);
+        if (Math.abs(m.ratio - 600 / 392) > 0.02) failures.push(`${label}: the scene lost its aspect ratio (${m.ratio.toFixed(3)})`);
+        failures.push(...(await checkLayout(page, `${label}/paused`)));
+        console.log(`  vial numbers at 400 px: ${m.minH.toFixed(1)} px tall`);
       } else if (v.tag === 'mobile' && p.act === actCompare) {
         // Compare at phone width with three runs: slots stack, the page does not scroll sideways (the table may, inside
         // its own container), and the layout rules still hold.

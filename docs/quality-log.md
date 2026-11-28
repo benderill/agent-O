@@ -31,3 +31,20 @@ at 1280 px light, 1280 px dark and 400 px mobile, and the page's controls exerci
 | Lab Run (`lab/dilution.html`) | 1 | D2: Save to Compare next to Start a new run; the note under the buttons is back. | None found. |
 
 Checks: `npm test`; `npm run check` (Compare: empty slots, Run now, replace, clear, reload, moving a lab run in, chart lines and labels, takeaway and table, strips and final plots, the three presets with and without a confirmation, keyboard-only fill and Run now, keyboard preset, no sideways page scroll at 400 px with three runs); screenshots from `node scripts/compare-shots.mjs` (1, 2 and 3 runs and each preset, 1280 and 400 px).
+
+## Lab: dilution, Checkpoint C (the robot animation, N1.1 to N1.6)
+
+| Page | Rounds | What changed between rounds | Remaining |
+| --- | --- | --- | --- |
+| Scene (`src/lab/dilution/scene.js`, demo `lab/dev/scene-demo.html`) | 4 | N1.2: the pipette covered a vial's number whenever it dipped (numbers moved to the base strip, where nothing moves); a check expected the camera at the wrong vial (fixed the check). N1.3: a 25 ml mix is almost white and looked like an empty vial (darker meniscus line). Two reservoir labels on one line collided (name and amount on two lines). | Reservoir amounts in the scene are about 5 px at 400 px; the same numbers are in the gauges above. |
+| Lab Run (`lab/dilution.html`) | 3 | N1.4: the status line said only "Paused." (now "Paused: <what the robot was doing>"). N1.6: the mid-test screenshot was taken after the pour, because a speed change applies from the next action (fixed the screenshot script). | The 1x full run is 160 s, about 10 s over the 2.5 min target (see open issues). |
+
+Measured with `node scripts/measure-speed.mjs` (default run, GP RBF + EI, fixed start), 2026-11-28:
+
+| Speed | One pipette trip | Test with dye + 2 water trips | Full run |
+| --- | --- | --- | --- |
+| 1x | 3.8 s | 14.4 s | 160.2 s |
+| 4x | 1.0 s | 3.6 s | 40.3 s |
+| Instant | 0 s | 0 s | 0.2 s |
+
+Checks: `npm test`; `npm run check` now plays the scene. Scene demo, manual clock: the rail stays attached, moves happen at travel height, the tip is below the reservoir surface on every aspirate (also at low levels) and inside the vial on every dispense, the camera lights at T then the test vial, final vial colour equals dilutionRGB, and a 5-trip test. Run tab: wait before test 1 with the robot home and the light amber, Pause freezes scene and engine, Step finishes exactly one action, Cancel mid-action, reduced motion (completes; Step shows each action), Speed remembered and set by ?speed=, Instant updates the terminal, dots and plots, at most 30 announcements per run (11 measured), vial numbers 13 px tall at 400 px, no sideways scroll, a full run ends with the same vials and supplies as a headless engine run.

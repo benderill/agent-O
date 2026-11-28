@@ -53,6 +53,8 @@ Robot animation (Checkpoint C, 2026-11-28):
 - **Engine: next() and complete() are allowed while paused.** Pause only stops the animation clock, so with the scene the engine may prepare and finish a test while paused, and Step can cross from one test into the next. Two lines of the illegal-transitions test changed accordingly. The state moves themselves are unchanged. The old stand-in player (?speed=<number>) still waits while paused.
 - **Vial numbers on the base strip.** In the prototype the numbers sit above the vials, in the pipette's path, so the pipette covered a number whenever it dipped. They now sit on the base strip under the rack, where nothing moves.
 - **Pale mixes get a meniscus line.** A vial with 25 ml of water is almost white (dilutionRGB) and looked empty; a slightly darker surface rim keeps it visible without changing its color.
+- **1x run time: 160 s, about 10 s over the 2.5 min target.** One trip 3.8 s and a typical test 14.4 s meet their targets; the starting tests take many trips (25 ml is 5 trips, 18 ml is 4). Proposal, not made: moves of 500 ms instead of 600 ms (about 152 s), or 450 ms (about 147 s). Tell me which.
+- **Small text in the scene on a phone.** At 400 px the reservoir amounts in the scene are about 5 px; the gauges above show the same numbers. The vial numbers are 13 px tall (9.4 px font).
 - **Target label.** The prototype's separate "Target" label sat where the tip travels; the target is the vial marked T, explained in the caption under the rack.
 
 Problems found by the quality checks (`npm run check`) that are not fixed yet.

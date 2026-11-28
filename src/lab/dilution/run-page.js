@@ -101,7 +101,16 @@ mountReadouts(lab, { status: $('statusLine'), live: $('liveNews'), dots: $('dots
   actionStatus: standIn, // with the scene, the scene says what the robot is doing
 });
 // The visible status line follows the robot action by action (not announced; test-level news is, in liveNews).
-if (!standIn) scene.onAction((e) => e.phase === 'start' && ($('statusLine').textContent = describeAction(e.action)));
+let lastAction = '';
+if (!standIn) {
+  scene.onAction((e) => {
+    if (e.phase !== 'start') return;
+    lastAction = describeAction(e.action);
+    $('statusLine').textContent = lab.state === 'paused' ? `Paused: ${lastAction}` : lastAction;
+  });
+  // When paused, keep saying what the robot was doing (the readouts' own "Paused." is the test-level news).
+  lab.on('paused', () => lastAction && ($('statusLine').textContent = `Paused: ${lastAction}`));
+}
 
 // For the browser checks and for debugging from the console.
 window.__lab = lab;
