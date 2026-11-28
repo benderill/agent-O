@@ -27,7 +27,8 @@ export function mountPlots(lab, { surPlot, acqPlot, acqSection, showAnswer }) {
       mean: a && a.mean,
       std: a && a.std,
       random,
-      points: h.map((r) => ({ u: r.u[0], y: r.y, n: r.iter, water: r.x[0] })),
+      // Reused tests (N3.2) are drawn hollow and labelled R; they are the model's data but not tests of this run.
+      points: [...(opt ? opt.prior : []).map((r) => ({ u: r.u[0], y: r.y, n: 'R', water: r.x[0], reused: true })), ...h.map((r) => ({ u: r.u[0], y: r.y, n: r.iter, water: r.x[0] }))],
       nextU,
       targetU: showTarget && inRange ? waterToU(target, input) : null,
       // The true (noise-free) color distance over the range, so the model can be compared with the truth.
@@ -43,7 +44,7 @@ export function mountPlots(lab, { surPlot, acqPlot, acqSection, showAnswer }) {
       nextU,
       nextWater: next,
       input,
-      note: !opt ? 'Start a run to see where the optimizer wants to test.' : done ? 'The run is finished.' : `Tests 1 to ${nInit} are the starting design. This takes over at test ${nInit + 1}.`,
+      note: !opt ? 'Start a run to see where the optimizer wants to test.' : done ? 'The run is finished.' : nInit === 0 ? 'The model needs two data points before it can pick; this test is random.' : `Tests 1 to ${nInit} are the starting design. This takes over at test ${nInit + 1}.`,
     });
     const best = opt && opt.best;
     surPlot.setAttribute('aria-label', !h.length ? 'Surrogate model: no tests yet'

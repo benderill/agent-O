@@ -88,18 +88,27 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     runCount++;
     seed = fixedSeed ?? runCount;
     problem = makeProblem(settings);
+    // Earlier tests reused as data (settings.reuse = { run, points: [{ x, y }] }): they must lie inside the range,
+    // and with at least one the starting design is skipped, because the model already has data.
+    const reused = settings.reuse && settings.reuse.points ? settings.reuse.points : [];
+    const outside = reused.filter((p) => p.x.some((v, i) => v < problem.inputs[i].min - 1e-9 || v > problem.inputs[i].max + 1e-9));
+    if (outside.length) {
+      runCount--;
+      throw new Error(`${outside.length} reused test${outside.length === 1 ? ' lies' : 's lie'} outside the search range. Reuse only tests inside it.`);
+    }
     const n0 = config.startPoints.length;
-    startX = settings.sameStart
+    startX = reused.length ? [] : settings.sameStart
       ? (config.startBase ? scaleStart(config.startPoints, config.startBase, problem.inputs) : config.startPoints.map((x) => [...x]))
       : latinHypercube(n0, problem.inputs.length, mulberry32(seed)).map((u) => fromUnit(problem, u));
-    opt = new Optimizer({ problem, initX: startX, budget: config.budget, seed, surrogate: settings.surrogate, acquisition: settings.acquisition, params: settings.params });
+    opt = new Optimizer({ problem, ...(startX.length ? { initX: startX } : { nInit: 0, initData: reused }), budget: config.budget, seed, surrogate: settings.surrogate, acquisition: settings.acquisition, params: settings.params });
     runStart = { used: supplies.used(), refills: supplies.refills() };
     pending = null;
     startCleared = false;
     wait = null;
     state = 'running';
     const bounds = problem.inputs.map((inp) => [inp.min, inp.max]);
-    emit('started', { settings: { ...settings }, seed, initX: startX.map((x) => [...x]), units, bounds, setup: config.describeSetup ? config.describeSetup(settings, bounds) : '' });
+    emit('started', { settings: { ...settings }, seed, initX: startX.map((x) => [...x]), units, bounds, setup: config.describeSetup ? config.describeSetup(settings, bounds) : '', reused: reused.length });
+    if (reused.length) emit('reuse', { count: reused.length, run: settings.reuse.run ?? null, points: opt.prior.map((p) => ({ x: [...p.x], y: p.y })), units, seed });
   }
 
   /** Proposal at a bound of any input: [{ index, name, side, value, unit }]. */
@@ -125,11 +134,11 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
       } else {
         const p = opt.propose();
         x = fromUnit(problem, p.u);
-        if (opt.surrogate.random) emit('random', point(x));
+        const model = opt.surrogate.random ? null : opt.model();
+        if (!model) emit('random', point(x)); // no model yet (random search, or one reused test): a random pick
         else {
-          const model = opt.model();
-          emit('fit', { surrogate: settings.surrogate, kernel: KERNEL[settings.surrogate] || opt.surrogate.label, lengthscale: model.lengthscale, jitter: GP_JITTER, n });
-          emit('acq', { acquisition: settings.acquisition, label: opt.acquisition.id.toUpperCase(), best: opt.best.y, ...point(x), value: p.score });
+          emit('fit', { surrogate: settings.surrogate, kernel: KERNEL[settings.surrogate] || opt.surrogate.label, lengthscale: model.lengthscale, jitter: GP_JITTER, n: opt.data.length });
+          emit('acq', { acquisition: settings.acquisition, label: opt.acquisition.id.toUpperCase(), best: opt.incumbent.y, ...point(x), value: p.score });
           for (const b of bounds(x)) emit('bound', { ...b, acquisitionLabel: opt.acquisition.label, dims: problem.inputs.length });
         }
       }
@@ -153,7 +162,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     const test = pending.n + 1;
     let proposal = { kind: 'test', test, count: 1 };
     let check = { ok: true };
-    if (pending.n === 0 && !startCleared) {
+    if (pending.n === 0 && !startCleared && startX.length) {
       const all = startX.map((x, i) => scriptNeeds(buildScript({ vialIndex: i + 1, x: [...x] })));
       proposal = { kind: 'start', test, count: all.length };
       check = supplies.canRun(all);
@@ -288,6 +297,8 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     return {
       settings: { ...settings, params: { ...settings.params } },
       seed,
+      run: runCount,
+      reused: opt ? opt.prior.map((p) => ({ x: [...p.x], y: p.y })) : [],
       bounds: problem.inputs.map((inp) => [inp.min, inp.max]),
       xs: opt ? opt.history.map((h) => [...h.x]) : [],
       ys: opt ? opt.history.map((h) => h.y) : [],

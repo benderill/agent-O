@@ -71,6 +71,7 @@
 .term .t-bench { color: var(--term-bench); }
 .term .t-camera { color: var(--term-camera); }
 .term .t-you { color: var(--term-you); }
+.term .t-reuse { color: var(--term-camera); }
 .phone-note { margin-top: 20px; font-size: 13px; }
 
 /* Plots (SVG classes from src/lab/dilution/plots.js) */

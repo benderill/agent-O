@@ -65,6 +65,11 @@ Next build, N2 to N5 (decided while working; also in docs/next-build-progress.md
 - **N3.1: a narrowed range may leave out 11 ml.** The target vial is made from the equipment, not from the search range, so the run still works; it just cannot find the target. It is allowed (a student can learn from it); only the equipment rule refuses.
 - **N3.1: equipment change resets the search range** to the new full range, since the old numbers may lie outside it.
 - **N3.1: plots after a run.** The plots keep showing the last run on its own range until the next run starts; before any run they follow the settings.
+- **N3.2: reuse all tests inside the range, not a checkbox list.** The plan allows either; one checkbox that reuses every test of the last run inside the new range is simpler on a phone and matches the acceptance ("reuse 4 tests" in [7, 16]). The line says how many qualify.
+- **N3.2: reused tests sit beside the history, not in it.** The Optimizer keeps them in `prior`; `history`, test numbers, vials and the budget count only new tests, as the plan asks. "Best so far" and the run's best are the best new test (so a run is judged on what it measured); EI's incumbent uses all data, which is what the model should improve on.
+- **N3.2: one reused test.** A GP needs two points, so with one reused test the first new test is a random pick (the terminal says "random"). Not refused, because it still works.
+- **N3.2: the [reuse] line carries the seed** ("... no starting design (seed 2)"), since the start-point line that used to carry it is skipped.
+- **N3.2 acceptance numbers.** Default run (full range): best at test 5 is 1.62. Narrowed to [7, 16], reusing the first 4 of its 5 tests inside that range (9.89, 11.05, 12.11, 11.67 ml): the first model pick is test 1 (10.79 ml, 0.29), best at test 5 is 0.29.
 
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 

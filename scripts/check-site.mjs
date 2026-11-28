@@ -179,6 +179,31 @@ async function actLab(page, url) {
   if (!(await page.locator('#runLine [role="alert"]').innerText().catch(() => '')).includes('at least 2 ml apart')) bad.push('Start run should refuse the invalid range');
   await page.selectOption('#vialSize', '20');
   if ((await page.locator('#rangeLo').inputValue()) !== '0.1' || (await page.locator('#rangeHi').inputValue()) !== '19' || (await page.locator('#rangeProblem').isVisible())) bad.push('changing the equipment should reset the search range to the new full range');
+  // N3.2: reuse. A finished run, then narrow to 7 to 16 ml and reuse its tests there: the terminal says [reuse], the
+  // first test is a model pick, and the run makes 10 new tests.
+  await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
+  if (!(await page.locator('#reuseOn').isDisabled())) bad.push('reuse should be disabled before any run');
+  await page.click('[data-act="start"]');
+  await page.waitForFunction(() => window.__lab.state === 'done' || window.__lab.state === 'waiting', null, { timeout: 20000 });
+  await page.evaluate(() => window.__lab.state === 'waiting' && window.__lab.wait.short.forEach((k) => window.__lab.addSupply(k)));
+  await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 20000 });
+  await page.click('[data-act="new"]');
+  await page.click('[data-act="empty"]');
+  await page.fill('#rangeLo', '7');
+  await page.fill('#rangeHi', '16');
+  await page.locator('#rangeHi').press('Enter');
+  await page.check('#reuseOn');
+  const reuseLine = await page.locator('#reuseLine').innerText();
+  if (!/^5 of the 10 tests from run 1 lie inside 7 to 16 ml\. The next run starts from them/.test(reuseLine)) bad.push(`reuse line: "${reuseLine}"`);
+  await page.click('[data-act="start"]');
+  await page.waitForFunction(() => window.__lab.state === 'done' || window.__lab.state === 'waiting', null, { timeout: 20000 });
+  await page.evaluate(() => window.__lab.state === 'waiting' && window.__lab.wait.short.forEach((k) => window.__lab.addSupply(k)));
+  await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 20000 });
+  const termText = await page.locator('#term').innerText();
+  if (!/\[reuse\] +5 tests from run 1/.test(termText)) bad.push('the terminal should say [reuse] 5 tests from run 1');
+  if (/start point/.test(termText.split('[reuse]')[1] || '')) bad.push('a run with reused tests should skip the starting design');
+  if ((await page.evaluate(() => window.__lab.summary().xs.length)) !== 10) bad.push('the reuse run should make 10 new tests');
+  if ((await page.locator('#surPlot circle.p-reused').count()) !== 5) bad.push('the surrogate plot should mark the 5 reused tests');
   // L9: bench. With the reservoirs drawn down to 6 ml of dye and 60 ml of water, an instant run runs short of both
   // liquids at test 7, and refills resume the same test. (Full reservoirs, 20 and 120 ml, last a typical run.)
   await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });

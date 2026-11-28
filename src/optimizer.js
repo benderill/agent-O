@@ -55,14 +55,21 @@ export class Optimizer {
   /**
    * initX: optional starting points in real units, such as [[2], [25], [5], [18]]. When given, they replace the
    * Latin hypercube design, are evaluated first and in this order, and nInit becomes their number.
+   * initData: optional earlier measurements [{ x, y }] in real units. They are data for the model from the start but
+   * are not evaluations of this run: they stay out of `history`, do not count against the budget, and `best` is
+   * still the best of this run's own evaluations. The model, the acquisition's incumbent and the proposals use them.
    */
-  constructor({ problem, surrogate = 'gp-rbf', acquisition = 'ei', params, budget = 20, seed = 1, noise = 0, nInit, initX }) {
+  constructor({ problem, surrogate = 'gp-rbf', acquisition = 'ei', params, budget = 20, seed = 1, noise = 0, nInit, initX, initData }) {
     this.problem = problem;
     this.d = problem.inputs.length;
     this.seed = seed;
     this.noise = noise;
     this.budget = budget;
     this.history = [];
+    this.prior = (initData || []).map((d) => {
+      if (!Array.isArray(d.x) || d.x.length !== problem.inputs.length || !Number.isFinite(d.y)) throw new Error('initData must be a list of { x, y } with one value per input');
+      return { x: [...d.x], u: toUnit(problem, d.x), y: d.y, source: 'reused', iter: null };
+    });
     this._rng = mulberry32(seed);
     if (initX) {
       if (!Array.isArray(initX) || !initX.length || initX.some((x) => !Array.isArray(x) || x.length !== this.d)) {
@@ -101,6 +108,18 @@ export class Optimizer {
     return b;
   }
 
+  /** All data the model sees: the earlier measurements (initData), then this run's evaluations. */
+  get data() {
+    return this.prior.length ? [...this.prior, ...this.history] : this.history;
+  }
+
+  /** The lowest value in all the data (the acquisition's incumbent); the same as best without initData. */
+  get incumbent() {
+    let b = null;
+    for (const h of this.data) if (!b || h.y < b.y) b = h;
+    return b;
+  }
+
   /** Best observed value after each evaluation. */
   bestSoFar() {
     const out = [];
@@ -135,14 +154,15 @@ export class Optimizer {
 
   /** The surrogate fitted to the current history, or null when there is no model or too little data. */
   model() {
-    if (this.surrogate.random || this.history.length < 2) return null;
-    if (this._modelN !== this.history.length) {
+    const data = this.data;
+    if (this.surrogate.random || data.length < 2) return null;
+    if (this._modelN !== data.length) {
       this._model = this.surrogate.fit(
-        this.history.map((h) => h.u),
-        this.history.map((h) => h.y),
+        data.map((h) => h.u),
+        data.map((h) => h.y),
         { noiseSd: this.noise },
       );
-      this._modelN = this.history.length;
+      this._modelN = data.length;
     }
     return this._model;
   }
@@ -152,9 +172,9 @@ export class Optimizer {
     const model = this.model();
     if (!model) return null;
     const { mean, std: sd } = model.predict(U);
-    let scale = std(this.history.map((h) => h.y));
+    let scale = std(this.data.map((h) => h.y));
     if (!(scale > 1e-9)) scale = 1;
-    const score = this.acquisition.score({ mean, std: sd, best: this.best.y, scale, params: this.params });
+    const score = this.acquisition.score({ mean, std: sd, best: this.incumbent.y, scale, params: this.params });
     return { mean, std: sd, score };
   }
 
@@ -164,7 +184,8 @@ export class Optimizer {
     if (this.surrogate.random || !this.model()) {
       return { u: Array.from({ length: this.d }, () => rng()), score: null };
     }
-    const cand = candidateSet(this.d, rng, this.best ? this.best.u : null);
+    const inc = this.incumbent;
+    const cand = candidateSet(this.d, rng, inc ? inc.u : null);
     const a = this.analyze(cand);
     let pick = -1;
     for (let i = 0; i < cand.length; i++) {
@@ -176,7 +197,7 @@ export class Optimizer {
   }
 
   _tooClose(u) {
-    for (const h of this.history) {
+    for (const h of this.data) {
       let s = 0;
       for (let j = 0; j < u.length; j++) {
         const t = u[j] - h.u[j];
