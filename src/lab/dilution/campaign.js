@@ -3,8 +3,9 @@ import { runHeadless } from '../campaign.js';
 import { createDilutionLab } from './lab.js';
 import { toRecord } from './record.js';
 
-/** settings: { surrogate, acquisition, params?, design? }. options: { seed, overrides } (overrides: lab config, for tests). */
+/** settings: { surrogate, acquisition, params?, design?, searchRange?, reuse?, noise?, noiseTold?, seed? }.
+ *  options: { seed, overrides } (overrides: lab config, for tests); options.seed wins over settings.seed. */
 export function runCampaign(settings, { seed, overrides } = {}) {
-  const summary = runHeadless(() => createDilutionLab(overrides), settings, { seed });
+  const summary = runHeadless(() => createDilutionLab(overrides), settings, { seed: seed ?? settings.seed });
   return toRecord(summary, 'quick');
 }

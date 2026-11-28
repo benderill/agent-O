@@ -40,8 +40,12 @@ const names = (rs) => {
  * A run with reused tests (reused.ys) counts only its new tests; the second sentence then says which runs reused
  * how many, instead of comparing the starting tests.
  */
-export function takeaway(runs, { shared, nStart = 4, threshold = THRESHOLD } = {}) {
+export function takeaway(runs, { shared, nStart = 4, threshold = THRESHOLD, answer = null } = {}) {
   if (runs.length < 2) return '';
+  // N4.5: when any run had measurement noise, raw readings are not a fair score (a lucky low reading wins), so the
+  // runs are compared by their answers: answer(r) -> { text, value } (lower value is better), for example the model's
+  // pick under noise and its true distance.
+  if (answer && runs.some((r) => r.settings && r.settings.noise > 0)) return answerTakeaway(runs, answer);
   const groups = [];
   for (const r of runs) {
     const t = firstBelow(r.ys, threshold);
@@ -78,6 +82,15 @@ export function takeaway(runs, { shared, nStart = 4, threshold = THRESHOLD } = {
   return `${first} ${second}`;
 }
 
+function answerTakeaway(runs, answer) {
+  const a = runs.map((r) => ({ r, ...answer(r) }));
+  const best = a.reduce((m, x) => (x.value < m.value ? x : m), a[0]);
+  const ties = a.filter((x) => Math.abs(x.value - best.value) < 0.005);
+  const list = a.map((x) => `Run ${x.r.slot} ${x.text}`).join(', ');
+  const win = ties.length > 1 ? `${names(ties.map((x) => x.r))} are equally close` : `Run ${best.r.slot}'s answer is closest to the target`;
+  return `Judged by each run's answer (the model's pick when there is noise, else the best test): ${list}. ${win}.`;
+}
+
 /** How many earlier tests a run reused (records saved before N3 have none). */
 export const reusedCount = (r) => (r.reused && r.reused.ys ? r.reused.ys.length : 0);
 
@@ -85,7 +98,8 @@ export const reusedCount = (r) => (r.reused && r.reused.ys ? r.reused.ys.length 
  * The summary table: one column per run, rows in this order. label(run) hooks describe settings and supplies.
  * Returns [{ label, lead?, cells: [string per run] }].
  */
-export function summaryRows(runs, { surrogate, acquisition, water, dye, refills, range, threshold = THRESHOLD }) {
+export function summaryRows(runs, { surrogate, acquisition, water, dye, refills, range, noise, answer, threshold = THRESHOLD }) {
+  const noisy = runs.some((r) => r.settings && r.settings.noise > 0);
   const best = (r) => Math.min(...r.ys);
   return [
     { label: `First test below ${threshold}`, lead: true, cells: runs.map((r) => String(firstBelow(r.ys, threshold) ?? 'never')) },
@@ -94,6 +108,8 @@ export function summaryRows(runs, { surrogate, acquisition, water, dye, refills,
     { label: 'Surrogate', cells: runs.map(surrogate) },
     { label: 'Acquisition', cells: runs.map(acquisition) },
     ...(range ? [{ label: 'Search range', cells: runs.map(range) }] : []),
+    ...(noisy && noise ? [{ label: 'Measurement noise', cells: runs.map(noise) }] : []),
+    ...(noisy && answer ? [{ label: "Answer (model's pick under noise)", lead: true, cells: runs.map(answer) }] : []),
     { label: 'Reused tests', cells: runs.map((r) => (reusedCount(r) ? `${reusedCount(r)}, not counted` : 'none')) },
     { label: 'Water used', cells: runs.map(water) },
     { label: 'Dye used', cells: runs.map(dye) },

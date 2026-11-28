@@ -76,6 +76,11 @@ Next build, N2 to N5 (decided while working; also in docs/next-build-progress.md
 - **N4.1: "the true value only under Show the answer"** is read as: the terminal never prints the true value (a log line cannot change afterwards); "Show the answer" draws the true curve in the plot, and N4.3 shows the true value of the model's pick there.
 - **N4.3: the pick rule also applies when the model is not told.** Then the model passes through every reading, so its lowest mean is close to the lowest reading; the rule is the same, the numbers show the difference.
 - **N4.4: "the band widens with noise" holds at the tested points, not everywhere.** Measured (seed 2, after 10 tests): band width (4 sd) at the tested points 3.9 told against 0.9 with noise 0. Averaged over the whole axis it is the other way round (10.8 told against 30.2), because without noise the fitted length-scale is short and the band balloons between tests; with noise it is longer and smoother. The test checks the plan's claim (at a tested point) and this note records the rest.
+- **N4.5: the told / not told preset has a third slot**, the same run without noise, so all three slots are filled (a preset replaces three) and students see what noise costs.
+- **N4.5: a noise-free run's answer in a mixed comparison** is the water of its lowest reading (its readings are exact). Answers are scored by the true color distance at that water, which only the page knows (like "Show the answer").
+- **N4.5: the progress chart still plots readings** (best seen). Under noise those can dip below what the model believes; the takeaway and the table use the picks.
+- **N4 report (scripts/noise-report.mjs, tested).** Noise sd 1.5, seeds 1 to 20, GP RBF + EI, default equipment. Distance of the model's pick from 11 ml: median 0.40 ml told, 0.78 ml not told (worst 1.20 ml against 7.99 ml). True color distance at the pick: median 0.55 told, 0.98 not told. The lowest reading's water: median 0.40 ml told, 0.61 ml not told.
+- **Run now cards are long**: with range, reuse, noise, seed and the toggle, Run now is 9 Tab stops below the surrogate select. A "More settings" disclosure could fold the N3/N4 fields.
 
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 

@@ -16,7 +16,9 @@ export function refitRun(run) {
   const reused = run.reused ? run.reused.waters.map((w, i) => ({ u: waterToU(w, input), y: run.reused.ys[i], n: 'R', water: w, reused: true })) : [];
   const points = [...reused, ...run.waters.map((w, i) => ({ u: waterToU(w, input), y: run.ys[i], n: i + 1, water: w }))];
   if (sur.random) return { us: GRID, random: true, points, input };
-  const model = sur.fit(points.map((p) => [p.u]), points.map((p) => p.y));
+  // Under noise, refit the way the run did: told about the noise (noiseSd) or not (jitter only).
+  const noiseSd = run.settings.noise > 0 && run.settings.noiseTold !== false ? run.settings.noise : 0;
+  const model = sur.fit(points.map((p) => [p.u]), points.map((p) => p.y), { noiseSd });
   const { mean, std } = model.predict(GRID.map((u) => [u]));
   return { us: GRID, mean, std, points, random: false, input };
 }

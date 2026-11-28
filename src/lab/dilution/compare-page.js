@@ -11,6 +11,7 @@ import { stripSvg, surrogateSvg, waterToU } from './plots.js';
 import { refitRun, runInput } from './refit.js';
 import { PRESETS } from './presets.js';
 import { slotExtra, campaignSettings } from './slot-extra.js';
+import { makeDilutionProblem } from './lab.js';
 import { SLOTS } from '../runs.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,6 +20,16 @@ const N = DILUTION_LAB.budget;
 const N_START = DILUTION_LAB.startPoints.length;
 
 const fmt = (v) => String(Number(v.toFixed(2)));
+// The true (noise-free) color distance at a water volume, to score answers fairly under noise.
+const truth = makeDilutionProblem({ bounds: [[0, 30]] });
+const trueDistance = (w) => truth.evaluate([w]);
+/** A run's answer: the model's pick under noise, else the water of its lowest reading; with its true distance. */
+function answerOf(run) {
+  const water = run.modelPick ? run.modelPick.water : run.waters[run.ys.indexOf(Math.min(...run.ys))];
+  const value = trueDistance(water);
+  return { water, value, text: `${water.toFixed(1)} ml (true distance ${value.toFixed(2)})` };
+}
+const noiseText = (r) => (r.settings.noise > 0 ? `sd ${fmt(r.settings.noise)}, model ${r.settings.noiseTold === false ? 'not told' : 'told'}, seed ${r.settings.seed}` : 'none');
 /** Runs share the starting design only when all used the fixed start on the same range and none reused tests. */
 const shareStart = (runs) => sharedStart(runs, N_START) && runs.every((r) => r.settings.design === 'fixed' && !reusedCount(r));
 const meta = (run) => {
@@ -26,7 +37,8 @@ const meta = (run) => {
   const f = firstBelow(run.ys);
   const r = reusedCount(run);
   const range = run.settings.range ? ` Range ${fmt(run.settings.range[0])} to ${fmt(run.settings.range[1])} ml.` : '';
-  return `${run.ys.length} of ${N} tests${r ? `, plus ${r} reused` : ''}.${range} Best color distance ${best.toFixed(2)}${f ? `, below 2 from test ${f}` : ', never below 2'}.`;
+  const noise = run.settings.noise > 0 ? ` Noise ${noiseText(run)}; model's pick ${answerOf(run).text}.` : '';
+  return `${run.ys.length} of ${N} tests${r ? `, plus ${r} reused` : ''}.${range}${noise} Best color distance ${best.toFixed(2)}${f ? `, below 2 from test ${f}` : ', never below 2'}.`;
 };
 
 /** The median best-so-far of 20 seeded random-search runs from the same fixed start. Computed once. */
@@ -58,7 +70,7 @@ function drawProgress(runs) {
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
 function drawSummary(runs, shared) {
-  const text = takeaway(runs, { shared, nStart: N_START });
+  const text = takeaway(runs, { shared, nStart: N_START, answer: answerOf });
   $('takeaway').textContent = text;
   $('takeaway').hidden = !text;
   $('summaryAside').textContent = runs.map((r) => `Run ${r.slot}`).join(', ').replace(/, ([^,]*)$/, ' and $1');
@@ -69,6 +81,8 @@ function drawSummary(runs, shared) {
     dye: (r) => `${r.dyeUsed.toFixed(1)} ml`,
     refills: (r) => Object.entries(r.refills).filter(([, v]) => v > 0).map(([k, v]) => `${v} ${k}`).join(', ') || 'none',
     range: (r) => { const i = runInput(r); return `${fmt(i.min)} to ${fmt(i.max)} ml`; },
+    noise: noiseText,
+    answer: (r) => answerOf(r).text,
   });
   $('summary').innerHTML = `<thead><tr><th scope="col"><span class="visually-hidden">Measure</span></th>${runs.map((r) => `<th scope="col" class="run-${r.slot}">Run ${r.slot}</th>`).join('')}</tr></thead><tbody>${rows
     .map((row) => `<tr${row.lead ? ' class="lead"' : ''}><th scope="row">${esc(row.label)}</th>${row.cells.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`)
@@ -90,7 +104,8 @@ function drawFinals(runs) {
   $('finals').innerHTML = runs.map((r) => {
     const fit = refitRun(r);
     const inRange = TARGET >= fit.input.min && TARGET <= fit.input.max;
-    const svg = surrogateSvg({ ...fit, targetU: inRange ? waterToU(TARGET, fit.input) : null, objective: 'Color distance', clipId: `clip${r.slot}` });
+    const pick = r.modelPick ? { u: waterToU(r.modelPick.water, fit.input), mean: r.modelPick.mean, sd: r.modelPick.sd, truth: trueDistance(r.modelPick.water) } : null;
+    const svg = surrogateSvg({ ...fit, pick, targetU: inRange ? waterToU(TARGET, fit.input) : null, objective: 'Color distance', clipId: `clip${r.slot}` });
     const what = fit.random ? 'only its tests (random search has no model)' : 'the model mean and a band of two standard deviations';
     return `<figure class="final"><figcaption><h3>Run ${r.slot}</h3><p class="note">${esc(describeSettings(r.settings))}</p></figcaption><svg viewBox="0 0 320 172" role="img" aria-label="Final surrogate of Run ${r.slot}: ${what}, refit from its ${r.ys.length} tests${reusedCount(r) ? ` and ${reusedCount(r)} reused tests` : ''}, with the target at ${TARGET} ml.">${svg}</svg></figure>`;
   }).join('');

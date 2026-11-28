@@ -28,4 +28,20 @@ export const PRESETS = [
     label: 'Compare exploration settings',
     runs: [0.01, 0.1, 0.5].map((v) => ({ surrogate: 'gp-rbf', acquisition: 'ei', params: xi(v) })),
   },
+  // N4.5: noise. Same settings and seed; the model is told about the noise.
+  {
+    id: 'noise',
+    label: 'Compare noise: none, small, large',
+    runs: [0, 0.75, 2].map((v) => ({ surrogate: 'gp-rbf', acquisition: 'ei', params: xi(0.01), noise: v, noiseTold: true, seed: 1 })),
+  },
+  // Noise 1.5: the model told, not told, and (for reference) the same run without noise.
+  {
+    id: 'told',
+    label: 'Compare model told / not told about noise',
+    runs: [
+      { surrogate: 'gp-rbf', acquisition: 'ei', params: xi(0.01), noise: 1.5, noiseTold: true, seed: 1 },
+      { surrogate: 'gp-rbf', acquisition: 'ei', params: xi(0.01), noise: 1.5, noiseTold: false, seed: 1 },
+      { surrogate: 'gp-rbf', acquisition: 'ei', params: xi(0.01), noise: 0, noiseTold: true, seed: 1 },
+    ],
+  },
 ];

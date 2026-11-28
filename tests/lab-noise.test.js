@@ -130,3 +130,39 @@ test('N4.3: "Best seen" and "Model\'s pick" can differ, and the record keeps the
   assert.deepEqual(Object.keys(rec.modelPick).sort(), ['mean', 'sd', 'water']);
   assert.equal(runCampaign({ surrogate: 'gp-rbf', acquisition: 'ei' }).modelPick, undefined, 'no pick without noise');
 });
+
+test('N4.5: noise presets, Run now with noise/toggle/seed, and a takeaway that compares answers', async () => {
+  const { PRESETS } = await import('../src/lab/dilution/presets.js');
+  const { campaignSettings } = await import('../src/lab/dilution/slot-extra.js');
+  const { takeaway, summaryRows } = await import('../src/lab/compare.js');
+  const noise = PRESETS.find((p) => p.id === 'noise');
+  assert.deepEqual(noise.runs.map((r) => [r.noise, r.noiseTold, r.seed]), [[0, true, 1], [0.75, true, 1], [2, true, 1]]);
+  const told = PRESETS.find((p) => p.id === 'told');
+  assert.deepEqual(told.runs.map((r) => [r.noise, r.noiseTold]), [[1.5, true], [1.5, false], [0, true]]);
+  const recs = told.runs.map((s) => runCampaign(campaignSettings(s, () => null)));
+  assert.equal(recs[0].settings.seed, 1);
+  assert.equal(recs[1].settings.noiseTold, false);
+  assert.equal(recs[2].settings.noise, undefined);
+  const s = campaignSettings({ surrogate: 'gp-rbf', acquisition: 'ei', noise: 1.5, noiseTold: false, seed: 7 }, () => null);
+  assert.deepEqual([s.noise, s.noiseTold, s.seed], [1.5, false, 7]);
+  assert.equal(runCampaign(s).settings.seed, 7, 'Run now uses the slot seed');
+  // The takeaway compares answers when any run had noise.
+  const runs = [
+    { slot: 'A', ys: [9, 1, 0.1], settings: { noise: 1.5 } },
+    { slot: 'B', ys: [9, 0.05, 3], settings: { noise: 1.5 } },
+  ];
+  const answers = { A: { text: '11.1 ml (true distance 0.06)', value: 0.06 }, B: { text: '13.0 ml (true distance 1.40)', value: 1.4 } };
+  assert.equal(takeaway(runs, { shared: true, answer: (r) => answers[r.slot] }),
+    "Judged by each run's answer (the model's pick when there is noise, else the best test): Run A 11.1 ml (true distance 0.06), Run B 13.0 ml (true distance 1.40). Run A's answer is closest to the target.");
+  const rows = summaryRows(runs, { surrogate: () => '', acquisition: () => '', water: () => '', dye: () => '', refills: () => '', noise: () => 'sd 1.5', answer: (r) => answers[r.slot].text });
+  assert.ok(rows.some((r) => r.label === "Answer (model's pick under noise)" && r.lead));
+  assert.ok(rows.some((r) => r.label === 'Measurement noise'));
+});
+
+test('N4 report: 20 seeds at noise 1.5, the told model picks closer to 11 ml than the untold one (median)', async () => {
+  const { noiseReport } = await import('../scripts/noise-report.mjs');
+  const r = noiseReport({ noise: 1.5, seeds: 20 });
+  assert.ok(r.told.medianPickOffMl < r.notTold.medianPickOffMl, JSON.stringify(r));
+  assert.equal(Number(r.told.medianPickOffMl.toFixed(2)), 0.4);
+  assert.equal(Number(r.notTold.medianPickOffMl.toFixed(2)), 0.78);
+});

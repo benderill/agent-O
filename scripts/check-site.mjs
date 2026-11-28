@@ -426,6 +426,20 @@ async function actCompare(page, url) {
     if ((await sets()) !== text) bad.push(`preset ${id}: slots hold ${await sets()}`);
     console.log(`  preset ${id}: ${await page.locator('#takeaway').innerText()}`);
   }
+  // N4.5: the noise presets. "Told / not told" fills three slots; the takeaway and the table use the model's picks.
+  await page.click('[data-preset="told"]');
+  await page.click('#presetConfirm [data-yes]');
+  if ((await page.locator('[data-slot][data-filled="yes"]').count()) !== 3) bad.push('preset told: all three slots should be filled');
+  const toldTake = await page.locator('#takeaway').innerText();
+  console.log(`  preset told: ${toldTake}`);
+  if (!toldTake.startsWith("Judged by each run's answer")) bad.push(`preset told takeaway: "${toldTake}"`);
+  const answerRow = await page.locator('#summary tbody tr.lead th').allInnerTexts();
+  if (!answerRow.includes("Answer (model's pick under noise)")) bad.push(`noise summary should lead with the answer row, has ${answerRow.join(' | ')}`);
+  if (!(await slot('B').locator('.meta').innerText()).includes('Noise sd 1.5, model not told, seed 1')) bad.push(`preset told slot B: ${await slot('B').locator('.meta').innerText()}`);
+  if ((await page.locator('#finals .p-pick').count()) !== 2) bad.push("the final models of the two noise runs should mark the model's pick");
+  await page.click('[data-preset="noise"]');
+  await page.click('#presetConfirm [data-yes]');
+  console.log(`  preset noise: ${await page.locator('#takeaway').innerText()}`);
   // From empty slots a preset runs at once.
   await page.evaluate(() => window.__store.clear());
   await page.reload({ waitUntil: 'networkidle' });
@@ -437,11 +451,11 @@ async function actCompare(page, url) {
   await page.focus('#slotA-sur');
   await page.keyboard.press('ArrowDown'); // Gaussian process (Matérn 5/2)
   let tabs = 0;
-  while (tabs < 8 && !(await page.evaluate(() => document.activeElement?.matches('[data-slot="A"] [data-act="run"]')))) {
+  while (tabs < 12 && !(await page.evaluate(() => document.activeElement?.matches('[data-slot="A"] [data-act="run"]')))) {
     await page.keyboard.press('Tab');
     tabs++;
   }
-  if (tabs >= 8) bad.push('keyboard: could not Tab from the surrogate select to Run now');
+  if (tabs >= 12) bad.push('keyboard: could not Tab from the surrogate select to Run now');
   await page.keyboard.press('Enter');
   if ((await slot('A').locator('.set').innerText()) !== 'Gaussian process (Matérn 5/2) + Expected improvement (ξ = 0.01)') bad.push(`keyboard: slot A holds "${await slot('A').locator('.set').innerText().catch(() => 'nothing')}"`);
   if (!(await page.evaluate(() => document.activeElement?.matches('[data-slot="A"] [data-act="run"]')))) bad.push('keyboard: focus should stay on Run now after running');
