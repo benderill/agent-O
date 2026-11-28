@@ -82,6 +82,10 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
   const freeVials = () => vials.slice(1).filter((v) => total(v) === 0).length;
   const emptyTestVials = () => vials.slice(1).forEach((v) => Object.keys(v).forEach((k) => delete v[k]));
   const point = (x) => ({ x: [...x], units });
+  const pickOf = (o) => {
+    const p = o.modelPick();
+    return p && { x: p.x, mean: p.mean, sd: p.sd };
+  };
   /** The noise sd the model is told about: the noise level when "tell the model" is on, else 0 (jitter only). */
   const modelNoise = () => (settings.noise > 0 && settings.noiseTold !== false ? settings.noise : 0);
 
@@ -107,7 +111,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
       ? (config.startBase ? scaleStart(config.startPoints, config.startBase, problem.inputs) : config.startPoints.map((x) => [...x]))
       : latinHypercube(n0, problem.inputs.length, mulberry32(seed)).map((u) => fromUnit(problem, u));
     noiseRng = mulberry32((Math.imul(seed, 2654435761) ^ 0x5bd1e995) >>> 0);
-    opt = new Optimizer({ problem, ...(startX.length ? { initX: startX } : { nInit: 0, initData: reused }), modelNoise: modelNoise(), budget: config.budget, seed, surrogate: settings.surrogate, acquisition: settings.acquisition, params: settings.params });
+    opt = new Optimizer({ problem, ...(startX.length ? { initX: startX } : { nInit: 0, initData: reused }), modelNoise: modelNoise(), incumbent: settings.noise > 0 ? 'mean' : 'observed', budget: config.budget, seed, surrogate: settings.surrogate, acquisition: settings.acquisition, params: settings.params });
     runStart = { used: supplies.used(), refills: supplies.refills() };
     pending = null;
     startCleared = false;
@@ -145,7 +149,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
         if (!model) emit('random', point(x)); // no model yet (random search, or one reused test): a random pick
         else {
           emit('fit', { surrogate: settings.surrogate, kernel: KERNEL[settings.surrogate] || opt.surrogate.label, lengthscale: model.lengthscale, jitter: GP_JITTER, noise: opt.modelNoise, n: opt.data.length });
-          emit('acq', { acquisition: settings.acquisition, label: opt.acquisition.id.toUpperCase(), best: opt.incumbent.y, ...point(x), value: p.score });
+          emit('acq', { acquisition: settings.acquisition, label: opt.acquisition.id.toUpperCase(), best: opt.incumbentValue(), ...point(x), value: p.score });
           for (const b of bounds(x)) emit('bound', { ...b, acquisitionLabel: opt.acquisition.label, dims: problem.inputs.length });
         }
       }
@@ -317,6 +321,8 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
       xs: opt ? opt.history.map((h) => [...h.x]) : [],
       ys: opt ? opt.history.map((h) => h.y) : [],
       best: opt && opt.best ? opt.best.y : null,
+      // Under noise the answer is the model's pick (lowest model mean), not the lowest reading.
+      ...(settings.noise > 0 && opt ? { modelPick: pickOf(opt) } : {}),
       used: runStart ? diff(used, runStart.used) : {},
       refills: runStart ? diff(ref, runStart.refills) : {},
     };

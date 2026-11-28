@@ -105,3 +105,28 @@ test('N4.2: the record keeps the toggle', () => {
   assert.equal(runCampaign({ surrogate: 'gp-rbf', acquisition: 'ei', noise: 1.5, noiseTold: false }).settings.noiseTold, false);
   assert.equal(runCampaign({ surrogate: 'gp-rbf', acquisition: 'ei', noise: 1.5 }).settings.noiseTold, true);
 });
+
+test('N4.3: under noise the EI reference is the lowest model mean at the tested points, shown as best_f', () => {
+  const r = run({ noise: 1.5 }, 2);
+  const opt = r.lab.optimizer;
+  assert.equal(opt.incumbentRule, 'mean');
+  const means = opt.model().predict(opt.data.map((h) => h.u)).mean;
+  assert.equal(opt.incumbentValue(), Math.min(...means));
+  const acq = r.lines.filter((l) => l.startsWith('[bo]') && l.includes('acq=EI'));
+  assert.equal(acq.length, 6);
+  assert.equal(run({}, 2).lab.optimizer.incumbentRule, 'observed', 'without noise: the lowest reading, as before');
+});
+
+test('N4.3: "Best seen" and "Model\'s pick" can differ, and the record keeps the pick', () => {
+  let differ = 0;
+  for (let seed = 1; seed <= 10; seed++) {
+    const { s } = run({ noise: 1.5 }, seed);
+    assert.ok(s.modelPick, 'a noise run has a model pick');
+    const bestSeenWater = s.xs[s.ys.indexOf(s.best)][0];
+    if (Math.abs(bestSeenWater - s.modelPick.x[0]) > 0.5) differ++;
+  }
+  assert.ok(differ >= 1, `the pick and the best seen differ in ${differ} of 10 runs`);
+  const rec = runCampaign({ surrogate: 'gp-rbf', acquisition: 'ei', noise: 1.5 }, { seed: 3 });
+  assert.deepEqual(Object.keys(rec.modelPick).sort(), ['mean', 'sd', 'water']);
+  assert.equal(runCampaign({ surrogate: 'gp-rbf', acquisition: 'ei' }).modelPick, undefined, 'no pick without noise');
+});

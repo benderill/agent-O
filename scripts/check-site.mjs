@@ -190,6 +190,16 @@ async function actLab(page, url) {
   await page.uncheck('#noiseTold');
   if ((await page.evaluate(() => window.__lab.settings.noiseTold)) !== false) bad.push('the toggle should set noiseTold');
   if ((await page.locator('#noise').getAttribute('step')) !== '0.25' || (await page.locator('#noise').getAttribute('max')) !== '3') bad.push('the noise slider should go 0 to 3 in steps of 0.25');
+  // N4.3: a noise run shows "Best seen" and "Model's pick", marks the pick, and the summary names the rule.
+  await page.check('#noiseTold');
+  await page.click('[data-act="start"]');
+  await page.waitForFunction(() => window.__lab.state === 'done' || window.__lab.state === 'waiting', null, { timeout: 20000 });
+  await page.evaluate(() => window.__lab.state === 'waiting' && window.__lab.wait.short.forEach((k) => window.__lab.addSupply(k)));
+  await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 20000 });
+  if ((await page.locator('#bestLabel').innerText()) !== 'Best seen' || !(await page.locator('#pickWrap').isVisible())) bad.push('a noise run should show "Best seen" and "Model\'s pick"');
+  if (!/^[\d.]+ ml, [\d.]+ ± [\d.]+$/.test(await page.locator('#pick').innerText())) bad.push(`model's pick readout: "${await page.locator('#pick').innerText()}"`);
+  if ((await page.locator('#surPlot .p-pick').count()) !== 1) bad.push("the surrogate plot should mark the model's pick");
+  if (!(await page.locator('#statusLine').innerText()).startsWith("Run finished. Model's pick:")) bad.push(`noise run summary: "${await page.locator('#statusLine').innerText()}"`);
   // N3.2: reuse. A finished run, then narrow to 7 to 16 ml and reuse its tests there: the terminal says [reuse], the
   // first test is a model pick, and the run makes 10 new tests.
   await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });

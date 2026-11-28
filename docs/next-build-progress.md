@@ -14,9 +14,9 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 - Commit only after `npm test` and the browser check both exit 0 (do not pipe the check through `tail` before `&&`).
 
 ## Status
-- Last completed step: N4.2.
+- Last completed step: N4.3.
 - Step in progress: none.
-- Next action: N4.3 Best value under noise: engine passes incumbent: noise > 0 ? 'mean' : 'observed' to the Optimizer (already supports it: incumbentValue()); the acq event's best_f uses opt.incumbentValue(). Add a pure modelPick(opt, grid) helper (lowest model mean over the grid: water, mean, sd). Readouts show 'Best seen' and 'Model's pick' (with predicted value and +-2 sd) when noise > 0; the finished-run status line and summary use the model's pick under noise and name the rule. Record: modelPick {water, mean, sd} for noise runs. Test: best seen and model's pick can differ; the incumbent rule.
+- Next action: N4.4 Plots under noise: the band widening is already tested numerically in tests/lab-noise.test.js (told 0.99 vs noise 0 0.22 at tested points); 'Show the answer' already draws the true noise-free curve (plot-view truth). Remaining: add a plots test that surrogateSvg draws p-truth and p-pick, a check that the band polygon is taller with noise told, and a lab screenshot with noise. Then N4.5 Compare.
 
 ## Steps
 | Step | Title | State |
@@ -30,8 +30,8 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 | N3.3 | Compare: range and reused tests | done |
 | N4.1 | Noise control (seeded, never below 0) | done |
 | N4.2 | Tell the model about the noise (noiseSd) | done |
-| N4.3 | Best seen and the model's pick | next |
-| N4.4 | Plots under noise (band, true curve) | |
+| N4.3 | Best seen and the model's pick | done |
+| N4.4 | Plots under noise (band, true curve) | next |
 | N4.5 | Compare and presets for noise | |
 | N5.1 | Tests per round control and plan | |
 | N5.2 | Kriging-believer proposals | |

@@ -48,7 +48,8 @@ function nextLine(nextU, top, bottom) {
 }
 
 /**
- * o: { us, mean?, std?, points: [{ u, y, n }], nextU?, targetU?, truth?, random?, objective, input? }
+ * o: { us, mean?, std?, points: [{ u, y, n }], nextU?, targetU?, truth?, random?, objective, input?, pick? }
+ * pick: the model's pick under noise, { u, mean, sd, truth? }, drawn as a diamond on the mean curve.
  * truth: the true (noise-free) value at each of `us`, drawn when the answer is shown.
  * Returns the inner markup of a 320 x 172 viewBox.
  */
@@ -80,6 +81,12 @@ export function surrogateSvg(o) {
     s += `<line class="p-target" x1="${x}" y1="${top}" x2="${x}" y2="${bottom}"/><text class="p-label p-strong" x="${x}" y="${top + 9}" dx="${right ? -4 : 4}" text-anchor="${right ? 'end' : 'start'}">Target ${f1(uToWater(o.targetU, input))} ml</text>`;
   }
   s += nextLine(o.nextU, top, bottom);
+  if (o.pick) {
+    const px = ux(o.pick.u);
+    const py = sy(o.pick.mean);
+    const tip = `Model's pick: ${uToWater(o.pick.u, input).toFixed(2)} ml, predicted ${o.pick.mean.toFixed(2)} ± ${(2 * o.pick.sd).toFixed(2)}${o.pick.truth != null ? `, true value ${o.pick.truth.toFixed(2)}` : ''}`;
+    s += `<polygon class="p-pick" points="${f1(px)},${f1(py - 6)} ${f1(px + 6)},${f1(py)} ${f1(px)},${f1(py + 6)} ${f1(px - 6)},${f1(py)}"><title>${esc(tip)}</title></polygon>`;
+  }
   // Numbers above each point, or below when that spot is taken; skipped when both are (the title still has it).
   const placed = [];
   const free = (x, y, w) => placed.every((b) => Math.abs(b.x - x) > (b.w + w) / 2 + 1 || Math.abs(b.y - y) > 10);

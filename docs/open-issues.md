@@ -74,6 +74,7 @@ Next build, N2 to N5 (decided while working; also in docs/next-build-progress.md
 - **N3.3: the progress chart's R column** shows the best reused value per run as a hollow marker; the line itself starts at test 1, so the x axis counts only new tests.
 - **N4.1: the noise is drawn by the engine, not the Optimizer.** The camera line comes before the optimizer records the test, so the engine draws the noise at the camera action and hands the measured value to `opt.step({ y })`. The Optimizer's older `noise` option (used by the old workspace) is untouched. The stream is seeded by the run's seed, so Compare runs repeat exactly.
 - **N4.1: "the true value only under Show the answer"** is read as: the terminal never prints the true value (a log line cannot change afterwards); "Show the answer" draws the true curve in the plot, and N4.3 shows the true value of the model's pick there.
+- **N4.3: the pick rule also applies when the model is not told.** Then the model passes through every reading, so its lowest mean is close to the lowest reading; the rule is the same, the numbers show the difference.
 
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 

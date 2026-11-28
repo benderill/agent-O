@@ -20,6 +20,7 @@ export function mountPlots(lab, { surPlot, acqPlot, acqSection, showAnswer }) {
     const showTarget = showAnswer.checked || done;
     // The drawn run's water range; before any run, the next run's (it follows the equipment and the search range).
     const input = (opt ? opt.problem : lab.problem).inputs[0];
+    const pick = a && opt.incumbentRule === 'mean' ? opt.modelPick() : null;
     const nextU = next != null && !done ? waterToU(next, input) : null;
     const inRange = target >= input.min && target <= input.max;
     surPlot.innerHTML = surrogateSvg({
@@ -35,6 +36,8 @@ export function mountPlots(lab, { surPlot, acqPlot, acqSection, showAnswer }) {
       truth: showTarget ? GRID.map((u) => lab.problem.evaluate([uToWater(u, input)])) : null,
       input,
       objective: 'Color distance',
+      // Under noise, the model's pick (where the mean is lowest); with the answer shown, its true value too.
+      pick: pick && { u: pick.u[0], mean: pick.mean, sd: pick.sd, truth: showTarget ? lab.problem.evaluate(pick.x) : null },
     });
     const nInit = opt ? opt.nInit : lab.config.startPoints.length;
     const picking = a && h.length >= nInit && !done;
@@ -48,7 +51,7 @@ export function mountPlots(lab, { surPlot, acqPlot, acqSection, showAnswer }) {
     });
     const best = opt && opt.best;
     surPlot.setAttribute('aria-label', !h.length ? 'Surrogate model: no tests yet'
-      : `Surrogate model after ${h.length} test${h.length === 1 ? '' : 's'}${a ? `, lowest predicted color distance near ${f1(uToWater(GRID[a.mean.indexOf(Math.min(...a.mean))], input))} ml` : ''}. Best measured: ${f1(best.y)} at ${f1(best.x[0])} ml.${nextU != null ? ` Next test at ${f1(next)} ml.` : ''}${showTarget ? ` Target at ${target} ml.` : ''}`);
+      : `Surrogate model after ${h.length} test${h.length === 1 ? '' : 's'}${a ? `, lowest predicted color distance near ${f1(uToWater(GRID[a.mean.indexOf(Math.min(...a.mean))], input))} ml` : ''}. Best measured: ${f1(best.y)} at ${f1(best.x[0])} ml.${nextU != null ? ` Next test at ${f1(next)} ml.` : ''}${pick ? ` Model's pick ${f1(pick.x[0])} ml, predicted ${f1(pick.mean)}.` : ''}${showTarget ? ` Target at ${target} ml.` : ''}`);
     acqPlot.setAttribute('aria-label', picking && next != null ? `Acquisition function: highest score at ${f1(next)} ml, the next test.` : 'Acquisition function: not in use yet.');
   }
 

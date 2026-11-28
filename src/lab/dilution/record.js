@@ -24,6 +24,8 @@ export function toRecord(summary, source) {
       // N4: noise (only when there was some) and the seed that drew it, so the run can be repeated.
       ...(s.noise > 0 ? { noise: s.noise, noiseTold: s.noiseTold !== false, seed: summary.seed } : {}),
     },
+    // N4.3: under noise, the model's pick (lowest model mean) is the run's answer.
+    ...(summary.modelPick ? { modelPick: { water: summary.modelPick.x[0], mean: summary.modelPick.mean, sd: summary.modelPick.sd } } : {}),
     ...(summary.reused && summary.reused.length ? { reused: { waters: summary.reused.map((p) => p.x[0]), ys: summary.reused.map((p) => p.y) } } : {}),
     waters: summary.xs.map((x) => x[0]),
     ys: [...summary.ys],

@@ -110,7 +110,7 @@ plots.draw();
 $('surrogate').addEventListener('change', plots.draw);
 
 mountTerminal(lab, $('term'));
-mountReadouts(lab, { status: $('statusLine'), live: $('liveNews'), dots: $('dots'), testOf: $('testOf'), mixSw: $('mixSw'), targetSw: $('targetSw'), dE: $('dE'), best: $('best') }, {
+mountReadouts(lab, { status: $('statusLine'), live: $('liveNews'), dots: $('dots'), testOf: $('testOf'), mixSw: $('mixSw'), targetSw: $('targetSw'), dE: $('dE'), best: $('best'), bestLabel: $('bestLabel'), pick: $('pick'), pickWrap: $('pickWrap') }, {
   actionStatus: standIn, // with the scene, the scene says what the robot is doing
 });
 // The visible status line follows the robot action by action (not announced; test-level news is, in liveNews).

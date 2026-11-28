@@ -134,6 +134,21 @@ export class Optimizer {
     return Math.min(...model.predict(this.data.map((h) => h.u)).mean);
   }
 
+  /**
+   * The model's pick: where the model mean is lowest (a 401-point grid for one input, 51 x 51 for two, else the
+   * tested points). Returns { x, u, mean, sd }, or null without a model. Under noise this, not the lowest reading,
+   * is the run's answer.
+   */
+  modelPick() {
+    const model = this.model();
+    if (!model) return null;
+    const U = this.d <= 2 ? gridPoints(this.d, this.d === 1 ? 401 : 51) : this.data.map((h) => h.u);
+    const { mean, std: sd } = model.predict(U);
+    let k = 0;
+    for (let i = 1; i < mean.length; i++) if (mean[i] < mean[k]) k = i;
+    return { x: fromUnit(this.problem, U[k]), u: [...U[k]], mean: mean[k], sd: sd[k] };
+  }
+
   /** Best observed value after each evaluation. */
   bestSoFar() {
     const out = [];

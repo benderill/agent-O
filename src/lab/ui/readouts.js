@@ -6,7 +6,7 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
 /** options.actionStatus: say each aspirate, dispense and camera reading (when no scene describes the actions). */
 export function mountReadouts(lab, el, { actionStatus = true } = {}) {
-  const { status, live, dots, testOf, mixSw, targetSw, dE, best } = el;
+  const { status, live, dots, testOf, mixSw, targetSw, dE, best, bestLabel, pick, pickWrap } = el;
   const budget = lab.config.budget;
   const visual = lab.problem.visual;
   const unit = lab.problem.inputs[0].unit || '';
@@ -28,6 +28,14 @@ export function mountReadouts(lab, el, { actionStatus = true } = {}) {
     const last = h[h.length - 1];
     dE.textContent = last ? f1(last.y) : '-';
     best.textContent = lab.optimizer && lab.optimizer.best ? f1(lab.optimizer.best.y) : '-';
+    // Under noise: "Best seen" (lowest reading) next to "Model's pick" (where the model mean is lowest).
+    const noisy = lab.settings.noise > 0 || (lab.optimizer && lab.optimizer.incumbentRule === 'mean');
+    if (bestLabel) bestLabel.textContent = noisy ? 'Best seen' : 'Best so far';
+    if (pick) {
+      pickWrap.hidden = !noisy;
+      const p = noisy && lab.optimizer && !lab.optimizer.surrogate.random ? lab.optimizer.modelPick() : null;
+      pick.textContent = p ? `${pt(p.x)}, ${f1(p.mean)} ± ${f1(2 * p.sd)}` : '-';
+    }
     mixSw.style.background = last && visual ? visual.colorOf(last.x) : '';
     mixSw.setAttribute('aria-label', last ? `Mixed color of test ${last.iter}` : 'No mix yet');
     testOf.textContent = lab.state === 'done' || (lab.state === 'idle' && h.length === budget) ? `Finished, ${budget} of ${budget}`
@@ -71,7 +79,8 @@ export function mountReadouts(lab, el, { actionStatus = true } = {}) {
   lab.on('done', (d) => {
     current = null;
     const i = d.ys.indexOf(d.best);
-    say(`Run finished. Best color distance ${f1(d.best)} at test ${i + 1} (${pt(d.xs[i])}).`, true);
+    if (d.modelPick) say(`Run finished. Model's pick: ${pt(d.modelPick.x)}, predicted color distance ${f1(d.modelPick.mean)} ± ${f1(2 * d.modelPick.sd)}. Best seen: ${f1(d.best)} at test ${i + 1}. With noise the model's pick is the answer; the lowest reading may be luck.`, true);
+    else say(`Run finished. Best color distance ${f1(d.best)} at test ${i + 1} (${pt(d.xs[i])}).`, true);
     render();
   });
   render();
