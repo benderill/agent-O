@@ -141,3 +141,18 @@ table.summary thead th { border-top: 0; font-family: var(--serif); font-weight: 
 table.summary tbody th { font-weight: 400; color: var(--slate); white-space: nowrap; }
 table.summary td { color: var(--navy); min-width: 9em; }
 table.summary tr.lead th, table.summary tr.lead td { font-weight: 600; color: var(--navy); }
+
+.strips { display: flex; flex-direction: column; gap: 6px; }
+.strip { display: grid; grid-template-columns: 70px minmax(0, 420px); align-items: center; gap: 12px; }
+.strip h3, .final h3 { margin: 0; font-size: 18px; }
+.strip svg, .final svg { width: 100%; height: auto; display: block; overflow: visible; }
+.strip svg text, .final svg text { font-family: var(--sans); }
+.p-strip-dot { fill: var(--steel); stroke: var(--mist); stroke-width: 1; }
+.strip-B .p-strip-dot { fill: var(--pine); }
+.strip-C .p-strip-dot { fill: var(--navy); }
+.p-strip-num { font-size: 9px; font-weight: 600; fill: var(--white); }
+.finals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
+@media (max-width: 879px) { .finals { grid-template-columns: minmax(0, 1fr); } }
+.final { margin: 0; }
+.final figcaption { margin-bottom: 8px; }
+@media (max-width: 599px) { .strip { grid-template-columns: minmax(0, 1fr); gap: 2px; margin-bottom: 10px; } }

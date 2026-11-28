@@ -7,6 +7,8 @@ import { bestSoFar, firstBelow, sharedStart, medianCurve, takeaway, summaryRows 
 import { getSurrogate } from '../../surrogates/index.js';
 import { describeSettings } from '../ui/slots.js';
 import { progressSvg, HEIGHT } from '../compare-chart.js';
+import { stripSvg, surrogateSvg, waterToU } from './plots.js';
+import { refitRun } from './refit.js';
 
 const $ = (id) => document.getElementById(id);
 const store = createRunStore(window.localStorage, DILUTION_LAB.storageKey);
@@ -63,6 +65,25 @@ function drawSummary(runs, shared) {
     .join('')}</tbody>`;
 }
 
+const TARGET = DILUTION_LAB.targetVial.water;
+
+function drawStrips(runs) {
+  $('strips').innerHTML = runs.map((r) => {
+    const { svg, height } = stripSvg({ waters: r.waters, targetWater: TARGET });
+    const order = r.waters.map((w, i) => `${i + 1}: ${w.toFixed(1)} ml`).join(', ');
+    return `<div class="strip strip-${r.slot}"><h3>Run ${r.slot}</h3><svg viewBox="0 0 320 ${height}" role="img" aria-label="Run ${r.slot} tested, in order: ${order}. The target is ${TARGET} ml.">${svg}</svg></div>`;
+  }).join('') + `<p class="note">The dotted line is the target, ${TARGET} ml of water.</p>`;
+}
+
+function drawFinals(runs) {
+  $('finals').innerHTML = runs.map((r) => {
+    const fit = refitRun(r);
+    const svg = surrogateSvg({ ...fit, targetU: waterToU(TARGET), objective: 'Color distance', clipId: `clip${r.slot}` });
+    const what = fit.random ? 'only its tests (random search has no model)' : 'the model mean and a band of two standard deviations';
+    return `<figure class="final"><figcaption><h3>Run ${r.slot}: ${esc(getSurrogate(r.settings.surrogate).label)}</h3></figcaption><svg viewBox="0 0 320 172" role="img" aria-label="Final surrogate of Run ${r.slot}: ${what}, refit from its ${r.ys.length} tests, with the target at ${TARGET} ml.">${svg}</svg></figure>`;
+  }).join('');
+}
+
 function refresh() {
   const runs = store.list();
   const n = runs.length;
@@ -74,6 +95,8 @@ function refresh() {
   if (n) {
     drawProgress(runs);
     drawSummary(runs, sharedStart(runs, N_START) && runs.every((r) => r.settings.design === 'fixed'));
+    drawStrips(runs);
+    drawFinals(runs);
   }
 }
 

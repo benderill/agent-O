@@ -314,6 +314,11 @@ async function actCompare(page, url) {
   const heads = await page.locator('#summary tbody th').allInnerTexts();
   if (heads.join('|') !== 'First test below 2|Best color distance|Test where the best was found|Surrogate|Acquisition|Water used|Dye used|Refills needed') bad.push(`summary rows: ${heads.join(' | ')}`);
   if ((await page.locator('#summary tr.lead td').allInnerTexts()).join('|') !== '8|8') bad.push('summary lead row should read 8 and 8');
+  // D7: a strip and a final surrogate plot per run; random search shows points only.
+  if ((await page.locator('#strips .strip').count()) !== 2) bad.push('expected a test strip per run');
+  if ((await page.locator('#strips .strip').first().locator('.p-strip-dot').count()) !== 10) bad.push('a strip should have 10 numbered dots');
+  if ((await page.locator('#finals figure').count()) !== 2) bad.push('expected a final surrogate plot per run');
+  if (await page.locator('#finals .p-mean').count()) bad.push('random-search runs should show points only in the final plots');
   await page.evaluate(() => window.__store.clear());
   await page.reload({ waitUntil: 'networkidle' });
   if (!(await page.locator('#noResults').isVisible()) || (await page.locator('#results').isVisible())) bad.push('with no runs, the results should give way to a hint');
