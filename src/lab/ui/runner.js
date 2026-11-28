@@ -1,0 +1,60 @@
+// Drives a lab run test by test: next() -> play the robot script -> complete(). Generic (no DOM, no problem).
+// `play(script, ctx)` returns a promise; it must call ctx.perform(action) as each action ends and stop early when
+// ctx.stopped() is true. While the lab waits for supplies the runner stops, and it continues when supplies are added.
+// Until the scene exists (checkpoint C), timedPlayer stands in for it.
+
+/** A stand-in for the animation: `ms` per action, holding still while the lab is paused. */
+export function timedPlayer(lab, ms = 60) {
+  const wait = (t) => new Promise((ok) => setTimeout(ok, t));
+  return async (script, ctx) => {
+    for (const action of script) {
+      if (ctx.stopped()) return;
+      if (ms > 0) await wait(ms);
+      while (lab.state === 'paused' && !ctx.stopped()) await wait(30);
+      if (ctx.stopped()) return;
+      ctx.perform(action);
+    }
+  };
+}
+
+export function createRunner(lab, play) {
+  let token = 0;
+  let busy = false;
+
+  async function loop(my) {
+    if (busy) return;
+    busy = true;
+    try {
+      while (my === token && (lab.state === 'running' || lab.state === 'waiting')) {
+        const r = lab.next();
+        if (r.status === 'waiting') return; // resumes on 'added'
+        await play(r.script, { perform: (a) => my === token && lab.perform(a), stopped: () => my !== token });
+        if (my !== token) return;
+        while (lab.state === 'paused') await new Promise((ok) => setTimeout(ok, 30));
+        if (my !== token || lab.state !== 'running') return;
+        lab.complete();
+      }
+    } finally {
+      busy = false;
+    }
+  }
+
+  lab.on('added', () => {
+    if (lab.state === 'waiting') loop(token);
+  });
+  lab.on('cancelled', () => {
+    token++;
+  });
+
+  return {
+    /** Starts a run with the current settings and plays it to the end. */
+    start() {
+      lab.start();
+      token++;
+      loop(token);
+    },
+    get busy() {
+      return busy;
+    },
+  };
+}

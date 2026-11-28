@@ -1,0 +1,19 @@
+// Entry point of lab/dilution.html: the dilution experiment wired to the shared lab UI.
+// ?speed=<ms per robot action> sets the stand-in player's pace (0 runs instantly; used by the browser checks).
+import { createDilutionLab } from './lab.js';
+import { createRunner, timedPlayer } from '../ui/runner.js';
+import { mountOptimizerControls } from '../ui/optimizer-controls.js';
+
+const $ = (id) => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const speed = q.has('speed') ? Math.max(0, Number(q.get('speed')) || 0) : 60;
+
+const lab = createDilutionLab();
+const runner = createRunner(lab, timedPlayer(lab, speed));
+mountOptimizerControls(lab, runner, {
+  surrogate: $('surrogate'), acquisition: $('acquisition'), acqField: $('acqField'), paramField: $('paramField'),
+  param: $('param'), paramLabel: $('paramLabel'), paramVal: $('paramVal'), runLine: $('runLine'), lockNote: $('lockNote'), optFields: $('optFields'),
+});
+
+// For the browser checks and for debugging from the console.
+window.__lab = lab;

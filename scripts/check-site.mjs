@@ -89,10 +89,55 @@ async function actRunOnly(page) {
   return bad;
 }
 
-/** The lab's Run page. Filled in step by step (L8 to L11). */
-async function actLab(page) {
+/** The lab's Run page. Grows step by step (L8 to L11). */
+async function actLab(page, url) {
   const bad = [];
-  if (!(await page.locator('#startBtn').isVisible())) bad.push('Start run is not visible');
+  const tests = () => page.evaluate(() => (window.__lab.optimizer ? window.__lab.optimizer.history.length : 0));
+  const state = () => page.evaluate(() => window.__lab.state);
+  // L8: controls from the registries, parameter slider, hiding for random search.
+  if ((await page.locator('#surrogate option').count()) !== 3) bad.push('surrogate select should have 3 options');
+  if ((await page.locator('#acquisition option').count()) !== 3) bad.push('acquisition select should have 3 options');
+  if ((await page.locator('#paramLabel').innerText()) !== 'Exploration ξ') bad.push('EI slider label');
+  await page.selectOption('#acquisition', 'ucb');
+  if ((await page.locator('#paramLabel').innerText()) !== 'Exploration κ' || (await page.locator('#paramVal').innerText()) !== '2.0') bad.push('UCB slider should be κ = 2.0');
+  await page.selectOption('#surrogate', 'random');
+  if (await page.locator('#acqField').isVisible()) bad.push('acquisition select should be hidden for random search');
+  if (await page.locator('#paramField').isVisible()) bad.push('slider should be hidden for random search');
+  await page.selectOption('#surrogate', 'gp-rbf');
+  await page.selectOption('#acquisition', 'ei');
+  // Start locks; cancel asks with the real number of finished tests.
+  await page.goto(url + '?speed=120', { waitUntil: 'networkidle' });
+  await page.click('[data-act="start"]');
+  if (!(await page.locator('#surrogate').isDisabled())) bad.push('surrogate select should lock during a run');
+  if ((await page.locator('#lockNote').innerText()) !== 'Locked during a run') bad.push('lock note missing');
+  await page.waitForFunction(() => window.__lab.optimizer.history.length >= 2, null, { timeout: 20000 });
+  await page.click('[data-act="cancel"]');
+  const n = await tests();
+  const text = await page.locator('#cancelConfirm').innerText();
+  if (!text.includes(`The ${n} test${n === 1 ? '' : 's'} so far will be cleared`)) bad.push(`confirm text "${text}" does not show ${n} tests`);
+  await page.click('[data-act="keep"]');
+  if (await page.locator('#cancelConfirm').count()) bad.push('Keep running should close the confirmation');
+  if ((await state()) === 'idle') bad.push('Keep running should not cancel');
+  await page.click('[data-act="cancel"]');
+  await page.click('[data-act="yes"]');
+  if ((await state()) !== 'idle') bad.push('Yes, cancel run should cancel');
+  if (await page.locator('#surrogate').isDisabled()) bad.push('controls should unlock after cancel');
+  if (!(await page.locator('[data-act="start"]').isVisible())) bad.push('Start run should come back after cancel');
+  // A full run, then a new run needs empty vials.
+  await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
+  await page.click('[data-act="start"]');
+  await page.waitForFunction(() => window.__lab.state === 'waiting' || window.__lab.state === 'done', null, { timeout: 20000 });
+  for (let i = 0; i < 4 && (await state()) !== 'done'; i++) {
+    await page.evaluate(() => { const l = window.__lab; const r = l.next(); if (r.status === 'waiting') r.short.forEach((k) => l.addSupply(k)); });
+    await page.waitForFunction(() => window.__lab.state !== 'waiting', null, { timeout: 5000 }).catch(() => {});
+    await page.waitForFunction(() => window.__lab.state === 'waiting' || window.__lab.state === 'done', null, { timeout: 20000 });
+  }
+  if ((await state()) !== 'done') bad.push(`run did not finish (state ${await state()})`);
+  if (await page.locator('#surrogate').isDisabled()) bad.push('controls should unlock when the run is done');
+  await page.click('[data-act="new"]');
+  await page.click('[data-act="start"]');
+  const err = await page.locator('#runLine [role="alert"]').innerText().catch(() => '');
+  if (!err.includes('Empty vials')) bad.push(`starting with full vials should point to Empty vials, got "${err}"`);
   return bad;
 }
 
@@ -176,7 +221,7 @@ async function main() {
           }
           if (linkCache.get(clean) >= 400 || linkCache.get(clean) === 0) failures.push(`${label}: broken link ${h} (${linkCache.get(clean)})`);
         }
-        if (p.act) failures.push(...(await p.act(page)).map((m) => `${label}: ${m}`));
+        if (p.act) failures.push(...(await p.act(page, url)).map((m) => `${label}: ${m}`));
         await page.waitForTimeout(100);
       } else if (v.tag === 'mobile' && p.act === actWorkspace) {
         // The workspace after a full run, at phone width.

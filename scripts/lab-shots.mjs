@@ -1,0 +1,61 @@
+// Screenshots of the lab's Run page in named states, for the quality loop and checkpoint reports.
+//   node scripts/lab-shots.mjs                 all states, 1280 px and 400 px
+//   node scripts/lab-shots.mjs confirm waiting  only these states
+// Writes docs/screenshots/lab-state-<state>-<width>.png. Needs Playwright (dev only).
+import { mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { serve } from './serve.mjs';
+
+const PORT = 8767;
+const PAGE = `http://localhost:${PORT}/agent-O/lab/dilution.html`;
+const out = fileURLToPath(new URL('../docs/screenshots/', import.meta.url));
+
+/** Starts a run that pauses itself right after test n (refilling whenever the bench runs short). */
+async function startAndPauseAfter(page, n) {
+  await page.evaluate((n) => {
+    const l = window.__lab;
+    l.on('tell', (d) => d.test === n && l.state === 'running' && l.pause());
+    l.on('short', (d) => setTimeout(() => d.short.forEach((k) => l.addSupply(k)), 0));
+  }, n);
+  await page.click('[data-act="start"]');
+  await page.waitForFunction((n) => window.__lab.optimizer && window.__lab.optimizer.history.length >= n, n, { timeout: 30000 });
+}
+
+const STATES = {
+  idle: async () => {},
+  confirm: async (page) => {
+    await startAndPauseAfter(page, 4);
+    await page.click('[data-act="cancel"]');
+  },
+  midrun: async (page) => startAndPauseAfter(page, 5),
+  waiting: async (page) => {
+    await page.click('[data-act="start"]');
+    await page.waitForFunction(() => window.__lab.state === 'waiting', null, { timeout: 30000 });
+  },
+  finished: async (page) => {
+    await startAndPauseAfter(page, 99);
+    await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 30000 });
+  },
+};
+
+const wanted = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(STATES);
+const server = await serve({ port: PORT, base: '/agent-O/' });
+const browser = await chromium.launch();
+await mkdir(out, { recursive: true });
+for (const name of wanted) {
+  for (const width of [1280, 400]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`${PAGE}?speed=0`, { waitUntil: 'networkidle' });
+    await STATES[name](page);
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: `${out}lab-state-${name}-${width}.png`, fullPage: true });
+    console.log(`lab-state-${name}-${width}.png${errors.length ? `  ERRORS: ${errors.join('; ')}` : ''}`);
+    await ctx.close();
+  }
+}
+await browser.close();
+server.close();
