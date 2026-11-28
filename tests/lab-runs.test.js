@@ -1,3 +1,4 @@
+import { todayLab, TODAY } from './helpers/today.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRunStore, SLOTS, FULL_MESSAGE } from '../src/lab/runs.js';
@@ -14,7 +15,7 @@ let n = 0;
 const store = (s) => createRunStore(s, KEY, { now: () => '2026-11-28T12:00:00.000Z', newId: () => `id${++n}` });
 
 const finishedRun = () => {
-  const lab = createDilutionLab();
+  const lab = todayLab();
   lab.start();
   while (lab.state !== 'done') {
     const r = lab.next();
@@ -32,7 +33,7 @@ test('the storage key and three slots', () => {
 test('a record from a finished lab run round-trips through storage', () => {
   const rec = finishedRun();
   assert.deepEqual(Object.keys(rec).sort(), ['dyeUsed', 'refills', 'settings', 'source', 'waterUsed', 'waters', 'ys']);
-  assert.deepEqual(rec.settings, { surrogate: 'gp-rbf', acquisition: 'ei', params: { xi: 0.01 }, design: 'fixed', budget: 10 });
+  assert.deepEqual(rec.settings, { surrogate: 'gp-rbf', acquisition: 'ei', params: { xi: 0.01 }, design: 'fixed', budget: 10, equipment: { vialSize: 30, pipetteMin: 0.1 }, range: [0, 30] });
   assert.equal(rec.waters.length, 10);
   assert.deepEqual(rec.waters.slice(0, 4), [2, 25, 5, 18]);
   assert.equal(rec.dyeUsed, 10);

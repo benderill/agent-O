@@ -1,5 +1,6 @@
 // The supply check on every proposal: before a proposal's first test starts, the supplies must cover all of its
 // tests (the starting tests as one proposal, then one test at a time). If not, nothing starts and the run waits.
+import { todayLab, TODAY } from './helpers/today.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDilutionLab } from '../src/lab/dilution/lab.js';
@@ -7,7 +8,7 @@ import { formatEvent } from '../src/lab/log.js';
 
 /** A dilution lab whose reservoirs are drawn down before the run. */
 function drawnDown({ dye = 0, water = 0 } = {}) {
-  const lab = createDilutionLab();
+  const lab = todayLab();
   if (dye) lab.supplies.draw('dye', dye);
   if (water) lab.supplies.draw('water', water);
   return lab;
@@ -76,7 +77,7 @@ test('a partial addition keeps waiting, and the numbers update', () => {
 });
 
 test('a single-test stop works as before, and leaves the optimizer and the proposed point unchanged', () => {
-  const lab = createDilutionLab();
+  const lab = todayLab();
   lab.start();
   for (let i = 0; i < 4; i++) {
     lab.next();

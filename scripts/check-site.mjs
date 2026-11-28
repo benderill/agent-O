@@ -178,7 +178,7 @@ async function actLab(page, url) {
   if ((await gText('vials')) !== '4 of 10 [ok]') bad.push(`vials gauge after 6 tests: ${await gText('vials')}`);
   await page.click('[data-add="dye"]');
   if ((await state()) !== 'waiting') bad.push('one refill of two should not resume');
-  if (!/^Out of water\. Test 7 needs [\d.]+ ml and the reservoir has 0\.0 ml\.$/.test(await banner())) bad.push(`banner after dye: "${await banner()}"`);
+  if (!/^Out of water\. Test 7 needs [\d.]+ ml and the reservoir has [\d.]+ ml\.$/.test(await banner())) bad.push(`banner after dye: "${await banner()}"`);
   if ((await gText('dye')) !== '20.0 of 20 ml [ok]') bad.push(`dye gauge after refill: ${await gText('dye')}`);
   if ((await page.locator('[data-add="dye"]').getAttribute('class')).includes('alert')) bad.push('Add dye outline should clear after the refill');
   await page.click('[data-add="water"]');
@@ -195,10 +195,11 @@ async function actLab(page, url) {
   await page.click('[data-act="start"]');
   await page.waitForFunction(() => window.__lab.state === 'waiting', null, { timeout: 20000 });
   if ((await tests()) !== 0) bad.push(`no test should run before the starting tests are covered, ${await tests()} ran`);
-  if ((await banner()) !== 'Out of water. The four starting tests need 50.0 ml and the reservoir has 30.0 ml.') bad.push(`starting-tests banner: "${await banner()}"`);
+  // The default range [0.1, 29] scales the start to 2.03, 24.18, 4.92 and 17.44 ml: 48.57 ml together.
+  if ((await banner()) !== 'Out of water. The four starting tests need 48.6 ml and the reservoir has 30.0 ml.') bad.push(`starting-tests banner: "${await banner()}"`);
   if (!(await gText('water')).endsWith('[empty] Too little for the starting tests')) bad.push(`water gauge before test 1: ${await gText('water')}`);
   if (!(await page.locator('[data-add="water"]').getAttribute('class')).includes('alert')) bad.push('Add water should be outlined in red before test 1');
-  if (!(await page.locator('#term').innerText()).includes('[bench]  water reservoir has 30.0 ml, the four starting tests need 50.000 ml')) bad.push('the starting-tests stop should be logged');
+  if (!(await page.locator('#term').innerText()).includes('[bench]  water reservoir has 30.0 ml, the four starting tests need 48.570 ml')) bad.push('the starting-tests stop should be logged');
   if (await page.locator('[data-act="pause"]').isDisabled()) bad.push('Pause should work during a wait');
   await page.click('[data-add="water"]');
   await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 20000 });
@@ -297,7 +298,7 @@ async function actCompare(page, url) {
   if (!(await filled('A'))) bad.push('Run now should fill slot A');
   if ((await slot('A').locator('.src').innerText()).toLowerCase() !== 'run now') bad.push('slot A source should be Run now');
   if ((await slot('A').locator('.set').innerText()) !== 'Gaussian process (RBF) + Expected improvement (ξ = 0.01)') bad.push(`slot A settings: ${await slot('A').locator('.set').innerText()}`);
-  if ((await slot('A').locator('.meta').innerText()) !== '10 of 10 tests. Best color distance 0.21, below 2 from test 5.') bad.push(`slot A result: ${await slot('A').locator('.meta').innerText()}`);
+  if ((await slot('A').locator('.meta').innerText()) !== '10 of 10 tests. Best color distance 0.06, below 2 from test 5.') bad.push(`slot A result: ${await slot('A').locator('.meta').innerText()}`);
   await slot('B').locator('select[data-k="surrogate"]').selectOption('gp-matern');
   await slot('B').locator('[data-act="run"]').click();
   if (!(await slot('B').locator('.meta').innerText()).includes('Best color distance 0.06, below 2 from test 5.')) bad.push(`slot B result: ${await slot('B').locator('.meta').innerText()}`);

@@ -1,3 +1,4 @@
+import { todayLab, TODAY } from './helpers/today.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { formatEvent, attachLog } from '../src/lab/log.js';
@@ -56,7 +57,7 @@ test('the other events', () => {
 });
 
 test('a headless run: every tell line carries the engine history numbers', () => {
-  const lab = createDilutionLab();
+  const lab = todayLab();
   const out = [];
   attachLog(lab, (l) => out.push(l));
   lab.start();

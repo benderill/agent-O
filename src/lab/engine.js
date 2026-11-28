@@ -39,8 +39,22 @@ export function scriptNeeds(script) {
   return need;
 }
 
+/**
+ * The fixed starting design scaled into the run's bounds with the same relative positions: lo + frac * (hi - lo),
+ * where frac is each point's position in the range it was written for (config.startBase), rounded to 2 decimals.
+ */
+export function scaleStart(points, base, inputs) {
+  return points.map((x) => x.map((v, i) => {
+    const [b0, b1] = base[i];
+    const { min, max } = inputs[i];
+    const frac = (v - b0) / (b1 - b0);
+    return Math.round((min + frac * (max - min)) * 100) / 100;
+  }));
+}
+
 export function createLab({ makeProblem, config, buildScript, camera }) {
-  const problem = makeProblem();
+  // The problem is rebuilt from the settings when a run starts (an experiment can tie bounds to its settings).
+  let problem = makeProblem({});
   const units = problem.inputs.map((inp) => inp.unit || '');
   const listeners = {};
   const emit = (ev, data = {}) => (listeners[ev] || []).forEach((cb) => cb(data));
@@ -68,12 +82,15 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
   /** Starts a run. Seeds count up (1, 2, 3, ...) unless `seed` is given, as headless campaigns do. */
   function start({ seed: fixedSeed } = {}) {
     must(state === 'idle', 'start a run');
+    const refusal = config.validate ? config.validate(settings) : '';
+    if (refusal) throw new Error(refusal);
     if (freeVials() < config.budget) throw new Error(`Press "Empty vials" first: a run needs ${config.budget} free vials and ${freeVials()} are free.`);
     runCount++;
     seed = fixedSeed ?? runCount;
+    problem = makeProblem(settings);
     const n0 = config.startPoints.length;
     startX = settings.sameStart
-      ? config.startPoints.map((x) => [...x])
+      ? (config.startBase ? scaleStart(config.startPoints, config.startBase, problem.inputs) : config.startPoints.map((x) => [...x]))
       : latinHypercube(n0, problem.inputs.length, mulberry32(seed)).map((u) => fromUnit(problem, u));
     opt = new Optimizer({ problem, initX: startX, budget: config.budget, seed, surrogate: settings.surrogate, acquisition: settings.acquisition, params: settings.params });
     runStart = { used: supplies.used(), refills: supplies.refills() };
@@ -81,7 +98,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     startCleared = false;
     wait = null;
     state = 'running';
-    emit('started', { settings: { ...settings }, seed, initX: startX.map((x) => [...x]), units });
+    emit('started', { settings: { ...settings }, seed, initX: startX.map((x) => [...x]), units, bounds: problem.inputs.map((inp) => [inp.min, inp.max]) });
   }
 
   /** Proposal at a bound of any input: [{ index, name, side, value, unit }]. */
@@ -269,6 +286,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     return {
       settings: { ...settings, params: { ...settings.params } },
       seed,
+      bounds: problem.inputs.map((inp) => [inp.min, inp.max]),
       xs: opt ? opt.history.map((h) => [...h.x]) : [],
       ys: opt ? opt.history.map((h) => h.y) : [],
       best: opt && opt.best ? opt.best.y : null,
@@ -278,7 +296,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
   }
 
   return {
-    problem,
+    get problem() { return problem; },
     config,
     on(ev, cb) {
       (listeners[ev] ||= []).push(cb);

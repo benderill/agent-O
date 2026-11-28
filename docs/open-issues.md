@@ -57,6 +57,11 @@ Robot animation (Checkpoint C, 2026-11-28):
 - **Small text in the scene on a phone.** At 400 px the reservoir amounts in the scene are about 5 px; the gauges above show the same numbers. The vial numbers are 13 px tall (9.4 px font).
 - **Target label.** The prototype's separate "Target" label sat where the tip travels; the target is the vial marked T, explained in the caption under the rack.
 
+Next build, N2 to N5 (decided while working; also in docs/next-build-progress.md):
+- **N2: the default run is no longer today's run.** The plan makes the default water range [0.1, 29] (smallest pipette volume to vial size minus the dye) while asking that vial 30 "behaves exactly as today", whose range is [0, 30]. Both cannot hold. Decision: the engine is unchanged, so a run set to today's bounds ([0, 30], the setting `bounds`) reproduces the runs recorded before N2 exactly (tests/fixtures/baseline-runs.json, tested); the default run is new. The older tests of engine mechanics are pinned to today's range through tests/helpers/today.js so they keep checking the same numbers.
+- **N2: a 10 ml vial is refused, so "a 10 ml vial run completes" uses 20 ml.** A 10 ml vial holds at most 9 ml of water, which excludes the 11 ml target; the plan and the owner's decision say such equipment is refused. The smaller-vial run that completes is the 20 ml vial.
+- **N2: the scaled start.** The fixed start [2, 25, 5, 18] is written for 0 to 30 ml (config.startBase) and scaled to the run's range, rounded to 2 decimals (the plan's "pipette resolution, 2 decimals" read as 0.01 ml). With the default range it is 2.03, 24.18, 4.92 and 17.44 ml.
+
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 
 ## Lesson page (`lessons/surrogate-acquisition.html`)

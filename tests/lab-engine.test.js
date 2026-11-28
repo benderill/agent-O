@@ -1,3 +1,4 @@
+import { todayLab, TODAY } from './helpers/today.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createDilutionLab, readCamera } from '../src/lab/dilution/lab.js';
@@ -25,7 +26,7 @@ function runAll(lab, { refill = true } = {}) {
 
 for (const surrogate of ['gp-rbf', 'gp-matern', 'random']) {
   test(`a full 10-test run with ${surrogate}`, () => {
-    const lab = createDilutionLab();
+    const lab = todayLab();
     lab.setSettings({ surrogate });
     lab.start();
     const ev = runAll(lab);
@@ -57,7 +58,7 @@ for (const surrogate of ['gp-rbf', 'gp-matern', 'random']) {
 }
 
 test('a run that stops for supplies resumes with the same proposal and an untouched optimizer', () => {
-  const lab = createDilutionLab({ capacity: { dye: 6, water: 60 } }); // small, so the run runs short at test 7
+  const lab = todayLab({ capacity: { dye: 6, water: 60 } }); // small, so the run runs short at test 7
   lab.start();
   for (let i = 0; i < 6; i++) {
     assert.equal(lab.next().status, 'ready');
@@ -91,7 +92,7 @@ test('a run that stops for supplies resumes with the same proposal and an untouc
 });
 
 test('a single short liquid names only that one, with the amounts', () => {
-  const lab = createDilutionLab({ capacity: { dye: 6, water: 60 } });
+  const lab = todayLab({ capacity: { dye: 6, water: 60 } });
   lab.start();
   for (let i = 0; i < 4; i++) {
     lab.next();
@@ -104,7 +105,7 @@ test('a single short liquid names only that one, with the amounts', () => {
 });
 
 test('cancel mid-run empties the vials, unlocks settings and leaves supplies as they were', () => {
-  const lab = createDilutionLab();
+  const lab = todayLab();
   const cancelled = [];
   lab.on('cancelled', (d) => cancelled.push(d));
   lab.start();
@@ -132,7 +133,7 @@ test('cancel mid-run empties the vials, unlocks settings and leaves supplies as 
 });
 
 test('illegal transitions are rejected', () => {
-  const lab = createDilutionLab();
+  const lab = todayLab();
   assert.throws(() => lab.next(), /while idle/);
   assert.throws(() => lab.complete(), /while idle/);
   assert.throws(() => lab.pause(), /while idle/);
@@ -166,7 +167,7 @@ test('illegal transitions are rejected', () => {
 });
 
 test('Empty vials during a run only logs a notice; after the run it frees all ten', () => {
-  const lab = createDilutionLab();
+  const lab = todayLab();
   const notices = [];
   lab.on('notice', (d) => notices.push(d.message));
   lab.start();
@@ -182,7 +183,7 @@ test('Empty vials during a run only logs a notice; after the run it frees all te
 });
 
 test('same four starts on every run when sameStart is on, seeded different starts when off; seeds count up', () => {
-  const lab = createDilutionLab();
+  const lab = todayLab();
   const starts = [];
   const firsts = [];
   lab.on('started', (d) => starts.push(d));
@@ -203,7 +204,7 @@ test('same four starts on every run when sameStart is on, seeded different start
 });
 
 test('fit, acq and bound events carry the real model numbers', () => {
-  const lab = createDilutionLab();
+  const lab = todayLab();
   const fits = [];
   const acqs = [];
   const bounds = [];
@@ -288,7 +289,7 @@ test('the engine is generic: a two-input experiment with three liquids runs to t
 });
 
 test('a pause made by an event handler while next() runs is kept', () => {
-  const lab = createDilutionLab();
+  const lab = todayLab();
   lab.on('start-point', (d) => d.i === 2 && lab.pause());
   lab.start();
   lab.next();

@@ -4,7 +4,7 @@ import { getProblem, instantiate } from '../../problems/index.js';
 import { dilutionRGB, labOf, deltaE76 } from '../../problems/color-model.js';
 import { DILUTION_LAB } from './config.js';
 import { buildScript } from './script.js';
-import { DEFAULT_EQUIPMENT } from './equipment.js';
+import { DEFAULT_EQUIPMENT, hardwareRange, checkEquipment } from './equipment.js';
 
 /** What the camera reports for a vial made with `water` ml: its Lab color, the target's, and ΔE (CIE76). */
 export function readCamera(water, targetWater = DILUTION_LAB.targetVial.water) {
@@ -13,11 +13,25 @@ export function readCamera(water, targetWater = DILUTION_LAB.targetVial.water) {
   return { lab, target, dE: deltaE76(lab, target) };
 }
 
-export const makeDilutionProblem = () => instantiate(getProblem(DILUTION_LAB.problemId));
+/**
+ * The dilution problem for a run's settings: the water input spans the equipment's range (or settings.bounds, which
+ * reproduces older runs, for example [[0, 30]]). Without either it is the problem's own 0 to 30 ml.
+ */
+export function makeDilutionProblem(settings = {}) {
+  const p = instantiate(getProblem(DILUTION_LAB.problemId));
+  const b = settings.bounds ? settings.bounds[0] : settings.equipment ? hardwareRange(settings.equipment, DILUTION_LAB.dyePerTest) : null;
+  if (!b) return p;
+  return { ...p, inputs: [{ ...p.inputs[0], min: b[0], max: b[1] }] };
+}
 
 /** overrides: optional config changes, for example { capacity: { dye: 6, water: 60 } } in a test. */
 export function createDilutionLab(overrides = {}) {
-  const config = { ...DILUTION_LAB, ...overrides };
+  const config = {
+    ...DILUTION_LAB,
+    // Refuse equipment that cannot reach the target (explicit bounds are trusted: they reproduce older runs).
+    validate: (s) => (!s.bounds && s.equipment ? checkEquipment(s.equipment, { targetWater: DILUTION_LAB.targetVial.water }).message : ''),
+    ...overrides,
+  };
   const lab = createLab({
     makeProblem: makeDilutionProblem,
     config,

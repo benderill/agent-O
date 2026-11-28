@@ -14,17 +14,17 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 - Commit only after `npm test` and the browser check both exit 0 (do not pipe the check through `tail` before `&&`).
 
 ## Status
-- Last completed step: N2.1.
+- Last completed step: N2.2.
 - Step in progress: none.
-- Next action: N2.2 Engine and config: the lab builds its problem from the equipment (bounds [lo, hi] on the input), refuses start() when the target is unreachable, scales the fixed start [2, 25, 5, 18] into the range (lo + x/30*(hi-lo), 2 decimals), prints the scaled start in the terminal, and the Compare record stores the equipment. Tests: bounds, scaled start inside the range for every combination, [0, 30] reproduces tests/fixtures/baseline-runs.json, a 20 ml vial run completes.
+- Next action: N2.3 Plots and terminal follow the range: plots.js takes the run's input (min, max, log1p) instead of the fixed 0 to 30; the x ticks are chosen inside the range; the grid, the true curve (computed from problem.evaluate) and the target use the bounds; the terminal's start line prints the range and the equipment. Then run the page check.
 
 ## Steps
 | Step | Title | State |
 | --- | --- | --- |
 | N2.0 | Save the plan, capture a baseline | done |
 | N2.1 | Equipment controls | done |
-| N2.2 | Engine and config (bounds, target-reachable rule, scaled start) | |
-| N2.3 | Plots and terminal follow the range | |
+| N2.2 | Engine and config (bounds, target-reachable rule, scaled start) | done |
+| N2.3 | Plots and terminal follow the range | next |
 | N3.1 | Narrowing controls and the suggestion | |
 | N3.2 | Reuse earlier tests (initData) | |
 | N3.3 | Compare: range and reused tests | |
@@ -49,6 +49,7 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 3. **"A 10 ml vial run completes" conflicts with the target rule.** A 10 ml vial holds at most 9 ml of water, so the
    11 ml target is out of reach, and the plan and the owner's decision say such a combination is refused. So vial 10
    (and 5) are refused with a message (tested), and the "smaller vial run completes" check uses the 20 ml vial.
+4. **Older tests pinned to today's range.** Tests of engine mechanics that hard-code [2, 25, 5, 18] or 50 ml now build the lab through tests/helpers/today.js (bounds [0, 30]); new behavior has its own tests (tests/lab-bounds.test.js). Why: they test mechanics, not the range, and this keeps them comparing the same numbers.
 
 ## Open questions
 - None yet that block the work.

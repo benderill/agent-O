@@ -17,6 +17,8 @@ export function toRecord(summary, source) {
       params: { ...s.params },
       design: s.sameStart === false ? 'seeded' : 'fixed',
       budget: DILUTION_LAB.budget,
+      ...(s.equipment ? { equipment: { ...s.equipment } } : {}),
+      ...(summary.bounds ? { range: [...summary.bounds[0]] } : {}),
     },
     waters: summary.xs.map((x) => x[0]),
     ys: [...summary.ys],

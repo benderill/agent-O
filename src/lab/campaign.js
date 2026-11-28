@@ -16,6 +16,8 @@ export function runHeadless(makeLab, settings, { seed } = {}) {
     acquisition: settings.acquisition,
     ...(settings.params ? { params: { ...settings.params } } : {}),
     sameStart: settings.design !== 'seeded',
+    ...(settings.equipment ? { equipment: { ...settings.equipment } } : {}),
+    ...(settings.bounds ? { bounds: settings.bounds.map((b) => [...b]) } : {}),
   });
   lab.start(seed == null ? {} : { seed });
   for (let guard = 0; lab.state !== 'done'; guard++) {
