@@ -75,6 +75,7 @@ Next build, N2 to N5 (decided while working; also in docs/next-build-progress.md
 - **N4.1: the noise is drawn by the engine, not the Optimizer.** The camera line comes before the optimizer records the test, so the engine draws the noise at the camera action and hands the measured value to `opt.step({ y })`. The Optimizer's older `noise` option (used by the old workspace) is untouched. The stream is seeded by the run's seed, so Compare runs repeat exactly.
 - **N4.1: "the true value only under Show the answer"** is read as: the terminal never prints the true value (a log line cannot change afterwards); "Show the answer" draws the true curve in the plot, and N4.3 shows the true value of the model's pick there.
 - **N4.3: the pick rule also applies when the model is not told.** Then the model passes through every reading, so its lowest mean is close to the lowest reading; the rule is the same, the numbers show the difference.
+- **N4.4: "the band widens with noise" holds at the tested points, not everywhere.** Measured (seed 2, after 10 tests): band width (4 sd) at the tested points 3.9 told against 0.9 with noise 0. Averaged over the whole axis it is the other way round (10.8 told against 30.2), because without noise the fitted length-scale is short and the band balloons between tests; with noise it is longer and smoother. The test checks the plan's claim (at a tested point) and this note records the rest.
 
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 

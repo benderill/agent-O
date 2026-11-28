@@ -78,6 +78,24 @@ const STATES = {
   finished: async (page) => {
     await startAndPauseAfter(page, null);
   },
+  // N4: a finished run with noise sd 1.5, the model told, and the answer shown (true curve, the model's pick).
+  noise: async (page) => {
+    await page.locator('#noise').fill('1.5');
+    await page.locator('#noise').dispatchEvent('change');
+    await startAndPauseAfter(page, null);
+    await page.check('#showAnswer');
+  },
+  // N3: a narrowed run (7 to 16 ml) that reuses the tests of a finished default run, paused after test 3.
+  reuse: async (page) => {
+    await startAndPauseAfter(page, null);
+    await page.click('[data-act="new"]');
+    await page.click('[data-act="empty"]');
+    await page.fill('#rangeLo', '7');
+    await page.fill('#rangeHi', '16');
+    await page.locator('#rangeHi').press('Enter');
+    await page.check('#reuseOn');
+    await startAndPauseAfter(page, 3);
+  },
   saved: async (page) => {
     await page.evaluate(() => localStorage.removeItem('optlive.dilution.runs.v1'));
     await startAndPauseAfter(page, null);

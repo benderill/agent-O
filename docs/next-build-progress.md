@@ -14,9 +14,9 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 - Commit only after `npm test` and the browser check both exit 0 (do not pipe the check through `tail` before `&&`).
 
 ## Status
-- Last completed step: N4.3.
+- Last completed step: N4.4.
 - Step in progress: none.
-- Next action: N4.4 Plots under noise: the band widening is already tested numerically in tests/lab-noise.test.js (told 0.99 vs noise 0 0.22 at tested points); 'Show the answer' already draws the true noise-free curve (plot-view truth). Remaining: add a plots test that surrogateSvg draws p-truth and p-pick, a check that the band polygon is taller with noise told, and a lab screenshot with noise. Then N4.5 Compare.
+- Next action: N4.5 Compare for noise: slot extra fields get Noise (select 0..3 step 0.25), Tell the model (checkbox) and Seed (number); campaignSettings passes noise/noiseTold and runCampaign takes the seed. Presets: 'Noise: none / small / large' (0, 0.75, 2, told) and 'Model told / not told' (noise 1.5; told, not told, and a third: no noise for reference, or told with 2 slots only - decide). Under noise the summary table and the takeaway use the model's pick (record.modelPick) with the rule named; refit uses noiseSd when told. Then the 20-seed report at noise 1.5 told vs not told (median |pick - 11|), saved in docs/open-issues.md and the report.
 
 ## Steps
 | Step | Title | State |
@@ -31,8 +31,8 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 | N4.1 | Noise control (seeded, never below 0) | done |
 | N4.2 | Tell the model about the noise (noiseSd) | done |
 | N4.3 | Best seen and the model's pick | done |
-| N4.4 | Plots under noise (band, true curve) | next |
-| N4.5 | Compare and presets for noise | |
+| N4.4 | Plots under noise (band, true curve) | done |
+| N4.5 | Compare and presets for noise | next |
 | N5.1 | Tests per round control and plan | |
 | N5.2 | Kriging-believer proposals | |
 | N5.3 | Running a round (supplies, deferred refit, cancel) | |
@@ -54,6 +54,7 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 6. **N3.2 reuse.** One checkbox reuses every last-run test inside the range; reused tests are Optimizer prior data outside history (budget, vials, test numbers count new tests; best = best new test; EI incumbent = all data); one reused test gives a random first pick; the [reuse] line carries the seed. Acceptance: best at test 5 is 1.62 (full) vs 0.29 (narrowed [7, 16] + 4 reused). Why: see docs/open-issues.md.
 7. **N3.3 Compare.** Run now reuses the tests of another slot's run inside the slot's range on the default equipment; the progress chart adds a column R (best reused value, hollow) and counts only new tests. Why: see docs/open-issues.md.
 8. **N4.1 noise in the engine.** The engine draws the noise at the camera action from a stream seeded by the run's seed and records the measured value through opt.step({ y }); the terminal never prints the true value. Why: the camera line precedes the record; see docs/open-issues.md.
+9. **N4.4 band.** Wider with noise at the tested points (3.9 vs 0.9), but over the whole axis the noise-free band is wider (short length-scale). Why recorded: the plan's check is at a tested point.
 
 ## Open questions
 - None yet that block the work.

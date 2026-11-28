@@ -85,3 +85,40 @@ test('N2.3: the axis follows the run range, with both ends labelled and ticks ne
   assert.match(svg, /class="p-truth"/);
   assert.match(svg, />19<\/text>/);
 });
+
+test('N4.4: under noise the drawn band is wider when the model is told, and the answer draws the true curve and the pick', async () => {
+  const { createDilutionLab } = await import('../src/lab/dilution/lab.js');
+  const { uToWater } = await import('../src/lab/dilution/plots.js');
+  const GRID = Array.from({ length: 121 }, (_, i) => i / 120);
+  const draw = (settings) => {
+    const lab = createDilutionLab();
+    lab.setSettings(settings);
+    lab.start({ seed: 2 });
+    while (lab.state !== 'done') {
+      const r = lab.next();
+      if (r.status === 'waiting') r.short.forEach((k) => lab.addSupply(k));
+      else lab.complete();
+    }
+    const opt = lab.optimizer;
+    const a = opt.analyze(GRID.map((u) => [u]));
+    const input = opt.problem.inputs[0];
+    const pick = opt.incumbentRule === 'mean' ? opt.modelPick() : null;
+    const svg = surrogateSvg({
+      us: GRID, mean: a.mean, std: a.std, input, objective: 'Color distance',
+      points: opt.history.map((h) => ({ u: h.u[0], y: h.y, n: h.iter })),
+      truth: GRID.map((u) => lab.problem.evaluate([uToWater(u, input)])),
+      pick: pick && { u: pick.u[0], mean: pick.mean, sd: pick.sd, truth: lab.problem.evaluate(pick.x) },
+    });
+    // The band's average width at the tested points, in data units (2 x 2 sd). (Between tests a noise-free model
+    // with a short length-scale can be wider; the plan's check is at a tested point.)
+    const sd = opt.model().predict(opt.history.map((h) => h.u)).std;
+    return { svg, width: sd.reduce((s, v) => s + 4 * v, 0) / sd.length };
+  };
+  const told = draw({ noise: 1.5 });
+  const zero = draw({});
+  const off = draw({ noise: 1.5, noiseTold: false });
+  assert.ok(told.width > zero.width && told.width > off.width, `band ${told.width} vs ${zero.width} and ${off.width}`);
+  assert.match(told.svg, /class="p-truth"/);
+  assert.match(told.svg, /class="p-pick"[^>]*><title>Model's pick: [\d.]+ ml, predicted [\d.]+ ± [\d.]+, true value [\d.]+<\/title>/);
+  assert.doesNotMatch(zero.svg, /p-pick/, 'no pick without noise');
+});
