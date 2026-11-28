@@ -95,3 +95,19 @@
 
 .run-line .saved, .run-line .banner { flex: 1 1 100%; margin: 4px 0 0; font-size: 14px; color: var(--navy); }
 .run-line .saved { padding: 8px 0 8px 14px; border-left: 3px solid var(--pine); }
+
+/* Compare: slots */
+.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
+@media (max-width: 879px) { .slots { grid-template-columns: minmax(0, 1fr); } }
+.slot { border-top: 2px solid var(--steel); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.slot[data-slot="B"] { border-top-color: var(--pine); }
+.slot[data-slot="C"] { border-top-color: var(--navy); }
+.slot[data-filled="no"] { border-top-style: dashed; }
+.slot h3 { margin: 0; font-size: 22px; }
+.slot .src { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--slate); }
+.slot .set { color: var(--navy); }
+.slot .meta, .slot .empty { font-size: 14px; }
+.slot-fields { display: flex; flex-direction: column; gap: 10px; }
+.slot .param label { display: flex; justify-content: space-between; gap: 8px; }
+.slot .param output { font-family: var(--mono); color: var(--navy); }
+.slot-buttons { display: flex; flex-wrap: wrap; gap: 10px; }

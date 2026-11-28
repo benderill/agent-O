@@ -34,18 +34,25 @@
 <nav class="tabs" aria-label="Lab">
   <div class="inner">
     <a href="dilution.html">Run</a>
-    <a href="dilution-compare.html" aria-current="page">Compare</a>
+    <a href="dilution-compare.html" aria-current="page" id="compareTab">Compare</a>
     <a href="../ax/dilution.html">Code</a>
   </div>
 </nav>
 
 <main id="main" class="inner lab-main">
-  <section aria-labelledby="hSaved">
-    <div class="sec-head"><h2 id="hSaved">Saved runs</h2><span class="aside">Up to three</span></div>
-    <p>No saved runs yet. Finish a run in the lab and press Save to Compare. This page fills in once saving is built.</p>
-    <p style="margin-top:16px"><a class="btn primary" href="dilution.html">Back to the lab</a></p>
+  <section aria-labelledby="hSlots">
+    <h2 id="hSlots" class="visually-hidden">Runs to compare, up to three</h2>
+    <p class="banner" id="storeProblem" role="status" hidden></p>
+    <div class="slots" id="slots"></div>
   </section>
 </main>
+
+<section class="band-sage" aria-labelledby="hTry">
+  <div class="inner">
+    <div><h2 id="hTry">Want to try another setting?</h2><p>Go back to the lab, clear the bench, pick new settings, and save the run when it finishes.</p></div>
+    <a class="btn primary" href="dilution.html">Back to the lab</a>
+  </div>
+</section>
 
 <footer class="site-foot">
   <div class="inner">
@@ -55,5 +62,6 @@
     <a href="../ax/dilution.html">Credits: Honegumi, Ax, BoTorch</a>
   </div>
 </footer>
+<script type="module" src="../src/lab/dilution/compare-page.js"></script>
 </body>
 </html>

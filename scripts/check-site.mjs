@@ -36,7 +36,7 @@ const PAGES = [
   { name: 'lesson', path: 'lessons/surrogate-acquisition.html', layoutKnown: true }, // see docs/open-issues.md
   { name: 'ax-dilution', path: 'ax/dilution.html', act: actAx },
   { name: 'lab-run', path: 'lab/dilution.html', act: actLab },
-  { name: 'lab-compare', path: 'lab/dilution-compare.html' },
+  { name: 'lab-compare', path: 'lab/dilution-compare.html', act: actCompare },
 ];
 
 async function actWorkspace(page) {
@@ -260,6 +260,51 @@ async function actLab(page, url) {
   return bad;
 }
 
+/** The Compare tab. Grows step by step (D4 to D9). */
+async function actCompare(page, url) {
+  const bad = [];
+  const KEY = 'optlive.dilution.runs.v1';
+  const slot = (s) => page.locator(`[data-slot="${s}"]`);
+  const filled = async (s) => (await slot(s).getAttribute('data-filled')) === 'yes';
+  await page.evaluate((k) => localStorage.removeItem(k), KEY);
+  await page.goto(url, { waitUntil: 'networkidle' });
+  // D4: empty slots, Run now, replace, clear, reload, use a saved lab run.
+  for (const s of ['A', 'B', 'C']) {
+    if (await filled(s)) bad.push(`slot ${s} should start empty`);
+    if ((await slot(s).locator('.empty').innerText()) !== 'Choose settings and press Run now, or use a run from the lab.') bad.push(`slot ${s} empty text`);
+  }
+  await slot('A').locator('[data-act="run"]').click();
+  if (!(await filled('A'))) bad.push('Run now should fill slot A');
+  if ((await slot('A').locator('.src').innerText()).toLowerCase() !== 'run now') bad.push('slot A source should be Run now');
+  if ((await slot('A').locator('.set').innerText()) !== 'Gaussian process (RBF) + Expected improvement (ξ = 0.01)') bad.push(`slot A settings: ${await slot('A').locator('.set').innerText()}`);
+  if ((await slot('A').locator('.meta').innerText()) !== '10 of 10 tests. Best color distance 0.21, below 2 from test 5.') bad.push(`slot A result: ${await slot('A').locator('.meta').innerText()}`);
+  await slot('B').locator('select[data-k="surrogate"]').selectOption('gp-matern');
+  await slot('B').locator('[data-act="run"]').click();
+  if (!(await slot('B').locator('.meta').innerText()).includes('Best color distance 0.06, below 2 from test 5.')) bad.push(`slot B result: ${await slot('B').locator('.meta').innerText()}`);
+  if ((await page.locator('#compareTab').innerText()) !== 'Compare (2 saved runs)') bad.push('tab label should count 2 runs');
+  await slot('A').locator('select[data-k="surrogate"]').selectOption('random');
+  if (await slot('A').locator('select[data-k="acquisition"]').isVisible()) bad.push('random search should hide the acquisition select');
+  if (await slot('A').locator('input[data-k="param"]').isVisible()) bad.push('random search should hide the slider');
+  await slot('A').locator('[data-act="run"]').click();
+  if ((await slot('A').locator('.set').innerText()) !== 'No model (random search)') bad.push('Run now should replace slot A');
+  await slot('B').locator('[data-act="clear"]').click();
+  if (await filled('B')) bad.push('Clear should empty slot B');
+  await page.reload({ waitUntil: 'networkidle' });
+  if (!(await filled('A')) || (await slot('A').locator('.set').innerText()) !== 'No model (random search)') bad.push('slot A should survive a reload');
+  if (await filled('B')) bad.push('slot B should stay empty after a reload');
+  // A run saved from the lab, in slot C, moved into slot B.
+  await page.evaluate(() => {
+    const a = window.__store.get('A');
+    window.__store.put({ ...a, source: 'lab' }, 'C');
+  });
+  await page.reload({ waitUntil: 'networkidle' });
+  if ((await slot('B').locator('select[data-k="lab"] option').count()) !== 2) bad.push('slot B should list the lab run from slot C');
+  await slot('B').locator('select[data-k="lab"]').selectOption({ index: 1 });
+  if (!(await filled('B')) || (await slot('B').locator('.src').innerText()).toLowerCase() !== 'saved from the lab') bad.push('the lab run should move into slot B');
+  if (await filled('C')) bad.push('slot C should be free after the move');
+  return bad;
+}
+
 async function actAx(page) {
   const bad = [];
   const code = await page.locator('#code').innerText();
@@ -291,6 +336,7 @@ async function checkLayout(page, label) {
       if (r.height < 43.5) out.push(`${label}: ${el.tagName.toLowerCase()}#${el.id || el.textContent.trim().slice(0, 20)} is ${Math.round(r.height)}px tall`);
     }
     for (const el of document.querySelectorAll('h1, h2, p, label, th, td, a, button')) {
+      if (el.closest('.visually-hidden, .skip')) continue; // hidden on purpose, for screen readers
       if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflow === 'hidden') out.push(`${label}: clipped text in ${el.tagName}`);
     }
     return out;
