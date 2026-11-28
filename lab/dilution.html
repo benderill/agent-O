@@ -74,17 +74,9 @@
 
     <section class="bench" aria-labelledby="hBench">
       <div class="sec-head pine"><h2 id="hBench">Bench controls</h2><span class="aside">Physical tasks</span></div>
-      <div class="gauges">
-        <div class="gauge" id="gDye" data-status="ok"><div class="top"><span>Dye</span><b>6.0 of 6 ml</b></div><div class="bar"><div class="fill"></div></div><div class="state"></div></div>
-        <div class="gauge" id="gWater" data-status="ok"><div class="top"><span>Water</span><b>60.0 of 60 ml</b></div><div class="bar"><div class="fill"></div></div><div class="state"></div></div>
-        <div class="gauge" id="gVials" data-status="ok"><div class="top"><span>Free vials</span><b>10 of 10</b></div><div class="bar"><div class="fill"></div></div><div class="state"></div></div>
-      </div>
-      <div class="bench-buttons">
-        <button type="button" class="btn" id="addDye">Add dye</button>
-        <button type="button" class="btn" id="addWater">Add water</button>
-        <button type="button" class="btn" id="emptyVials">Empty vials</button>
-        <button type="button" class="btn" id="pauseBtn">Pause</button>
-      </div>
+      <div class="gauges" id="gauges"></div>
+      <div class="bench-buttons" id="benchButtons"></div>
+      <p class="banner" id="supplyBanner" role="status" hidden></p>
       <p class="caption">Volumes are scaled for teaching. Real vials hold much less.</p>
     </section>
   </div>

@@ -3,6 +3,7 @@
 import { createDilutionLab } from './lab.js';
 import { createRunner, timedPlayer } from '../ui/runner.js';
 import { mountOptimizerControls } from '../ui/optimizer-controls.js';
+import { mountBenchControls } from '../ui/bench-controls.js';
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -14,6 +15,8 @@ mountOptimizerControls(lab, runner, {
   surrogate: $('surrogate'), acquisition: $('acquisition'), acqField: $('acqField'), paramField: $('paramField'),
   param: $('param'), paramLabel: $('paramLabel'), paramVal: $('paramVal'), runLine: $('runLine'), lockNote: $('lockNote'), optFields: $('optFields'),
 });
+
+mountBenchControls(lab, { gauges: $('gauges'), buttons: $('benchButtons'), banner: $('supplyBanner') });
 
 // For the browser checks and for debugging from the console.
 window.__lab = lab;

@@ -138,6 +138,45 @@ async function actLab(page, url) {
   await page.click('[data-act="start"]');
   const err = await page.locator('#runLine [role="alert"]').innerText().catch(() => '');
   if (!err.includes('Empty vials')) bad.push(`starting with full vials should point to Empty vials, got "${err}"`);
+  // L9: bench. An instant run runs short of both liquids at test 7; refills resume the same test.
+  await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
+  const gauge = (g) => page.locator(`.gauge[data-g="${g}"]`);
+  const gText = async (g) => `${await gauge(g).locator('b').innerText()} [${await gauge(g).getAttribute('data-status')}] ${await gauge(g).locator('.state').innerText()}`.trim();
+  if ((await gText('dye')) !== '6.0 of 6 ml [ok]') bad.push(`dye gauge at start: ${await gText('dye')}`);
+  if ((await gText('vials')) !== '10 of 10 [ok]') bad.push(`vials gauge at start: ${await gText('vials')}`);
+  await page.click('[data-act="start"]');
+  await page.waitForFunction(() => window.__lab.state === 'waiting', null, { timeout: 20000 });
+  if ((await tests()) !== 6) bad.push(`expected the stop before test 7, after ${await tests()} tests`);
+  const banner = () => page.locator('#supplyBanner').innerText();
+  if ((await banner()) !== 'Out of dye and water. Refill both to continue.') bad.push(`banner: "${await banner()}"`);
+  if (!(await gText('dye')).endsWith('[empty] Too little for the next test')) bad.push(`dye gauge when short: ${await gText('dye')}`);
+  if (!(await gText('water')).endsWith('[empty] Too little for the next test')) bad.push(`water gauge when short: ${await gText('water')}`);
+  if (!(await page.locator('[data-add="dye"]').getAttribute('class')).includes('alert')) bad.push('Add dye should be outlined in red');
+  if ((await gText('vials')) !== '4 of 10 [ok]') bad.push(`vials gauge after 6 tests: ${await gText('vials')}`);
+  await page.click('[data-add="dye"]');
+  if ((await state()) !== 'waiting') bad.push('one refill of two should not resume');
+  if (!/^Out of water\. Test 7 needs [\d.]+ ml and the reservoir has 0\.0 ml\.$/.test(await banner())) bad.push(`banner after dye: "${await banner()}"`);
+  if ((await gText('dye')) !== '6.0 of 6 ml [ok]') bad.push(`dye gauge after refill: ${await gText('dye')}`);
+  if ((await page.locator('[data-add="dye"]').getAttribute('class')).includes('alert')) bad.push('Add dye outline should clear after the refill');
+  await page.click('[data-add="water"]');
+  await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 20000 });
+  if (await page.locator('#supplyBanner').isVisible()) bad.push('banner should hide after the refills');
+  if ((await gText('vials')) !== '0 of 10 [empty] None free: press Empty vials') bad.push(`vials gauge at the end: ${await gText('vials')}`);
+  const low = await gText('dye');
+  if (!low.startsWith('2.0 of 6 ml')) bad.push(`dye after the run: ${low}`);
+  await page.click('[data-act="empty"]');
+  if ((await gText('vials')) !== '10 of 10 [ok]') bad.push(`Empty vials: ${await gText('vials')}`);
+  // Pause holds the run, Resume continues it.
+  await page.goto(url + '?speed=60', { waitUntil: 'networkidle' });
+  await page.click('[data-act="start"]');
+  await page.waitForFunction(() => window.__lab.optimizer.history.length >= 1, null, { timeout: 20000 });
+  await page.click('[data-act="pause"]');
+  if ((await page.locator('[data-act="pause"]').innerText()) !== 'Resume') bad.push('Pause should turn into Resume');
+  const t0 = await tests();
+  await page.waitForTimeout(1500);
+  if ((await tests()) !== t0 || (await state()) !== 'paused') bad.push('the run moved while paused');
+  await page.click('[data-act="pause"]');
+  await page.waitForFunction((t0) => window.__lab.optimizer.history.length > t0, t0, { timeout: 20000 });
   return bad;
 }
 

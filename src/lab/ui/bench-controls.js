@@ -1,0 +1,77 @@
+// Bench controls: a gauge per liquid plus free vials (number, bar and a word, never color alone), an Add button per
+// liquid, Empty vials, Pause/Resume, and the banner when the run waits for supplies. Generic over the experiment's
+// liquids.
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const ACTIVE = ['running', 'paused', 'waiting'];
+
+export function mountBenchControls(lab, el) {
+  const { gauges, buttons, banner } = el;
+  const kinds = lab.supplies.kinds;
+  const testVials = lab.config.testVials;
+  let short = []; // liquids the run is waiting for
+
+  gauges.innerHTML = [...kinds.map((k) => ({ id: k, label: cap(k) })), { id: 'vials', label: 'Free vials' }]
+    .map((g) => `<div class="gauge" data-g="${g.id}" data-status="ok"><div class="top"><span>${g.label}</span><b></b></div><div class="bar" aria-hidden="true"><div class="fill"></div></div><div class="state"></div></div>`)
+    .join('');
+  buttons.innerHTML = kinds.map((k) => `<button type="button" class="btn" data-add="${k}">Add ${k}</button>`).join('') +
+    '<button type="button" class="btn" data-act="empty">Empty vials</button><button type="button" class="btn" data-act="pause" aria-pressed="false">Pause</button>';
+
+  function setGauge(id, text, fraction, status, word) {
+    const g = gauges.querySelector(`[data-g="${id}"]`);
+    g.dataset.status = status;
+    g.querySelector('b').textContent = text;
+    g.querySelector('.fill').style.width = `${Math.max(0, Math.min(1, fraction)) * 100}%`;
+    g.querySelector('.state').textContent = word;
+  }
+
+  function render() {
+    const pend = lab.pending;
+    for (const k of kinds) {
+      const level = lab.supplies.level(k);
+      const need = pend ? pend.needs[k] || 0 : 0;
+      let status = lab.supplies.status(k, need);
+      if (short.includes(k)) status = 'empty';
+      const word = status === 'empty' ? (short.includes(k) || need > 0 ? 'Too little for the next test' : 'Empty') : status === 'low' ? 'Low' : '';
+      setGauge(k, `${level.toFixed(1)} of ${lab.supplies.capacity[k]} ml`, lab.supplies.fraction(k), status, word);
+    }
+    const free = lab.freeVials();
+    const vStatus = free === 0 ? 'empty' : free / testVials <= lab.config.lowFraction ? 'low' : 'ok';
+    setGauge('vials', `${free} of ${testVials}`, free / testVials, vStatus, free === 0 ? 'None free: press Empty vials' : vStatus === 'low' ? 'Low' : '');
+    for (const b of buttons.querySelectorAll('[data-add]')) {
+      const alert = short.includes(b.dataset.add);
+      b.classList.toggle('alert', alert);
+      b.setAttribute('aria-describedby', alert ? banner.id : '');
+    }
+    const st = lab.state;
+    const p = buttons.querySelector('[data-act="pause"]');
+    p.textContent = st === 'paused' ? 'Resume' : 'Pause';
+    p.setAttribute('aria-pressed', String(st === 'paused'));
+    p.disabled = !(st === 'running' || st === 'paused');
+    if (st !== 'waiting') short = [];
+    banner.hidden = !short.length;
+  }
+
+  lab.on('short', (d) => {
+    short = d.short;
+    banner.textContent = d.message;
+    render();
+  });
+  for (const ev of ['aspirate', 'dispense', 'added', 'emptied', 'tell', 'started', 'cancelled', 'done', 'paused', 'resumed']) lab.on(ev, render);
+
+  buttons.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.add) {
+      lab.addSupply(b.dataset.add);
+      short = short.filter((k) => k !== b.dataset.add);
+      render();
+    } else if (b.dataset.act === 'empty') lab.emptyVials();
+    else if (b.dataset.act === 'pause') {
+      if (lab.state === 'running') lab.pause();
+      else if (lab.state === 'paused') lab.resume();
+    }
+  });
+
+  render();
+  return { render };
+}
