@@ -14,9 +14,9 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 - Commit only after `npm test` and the browser check both exit 0 (do not pipe the check through `tail` before `&&`).
 
 ## Status
-- Last completed step: N2.3.
+- Last completed step: N3.1.
 - Step in progress: none.
-- Next action: N3.1 Narrowing controls: in group 1 Define add a "Search range" sub-block (Lowest water, Highest water number fields, default the hardware range; validation lowest < highest, at least 2 ml apart, inside the hardware range, message otherwise); a pure validateRange and suggestRange (tests with color distance below 10, min/max water padded by 20% of their span, clamped) in src/lab/dilution/range.js; the setting bounds = [[lo, hi]] goes to lab.setSettings and to the record. Tests in tests/lab-range.test.js.
+- Next action: N3.2 Reuse earlier tests: engine accepts settings.initData ([{x, y}]) passed to the Optimizer as given data that is not counted in the budget; skip the fixed starting design when at least one reused test exists; emit 'reuse' (terminal '[reuse] n tests from run k'); group 4 Initialize with a 'Start from earlier tests' checkbox ('Reuse the tests of the last run that lie inside the range'); plots mark reused points (p-reused). Check how src/optimizer.js handles history/budget first.
 
 ## Steps
 | Step | Title | State |
@@ -25,8 +25,8 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 | N2.1 | Equipment controls | done |
 | N2.2 | Engine and config (bounds, target-reachable rule, scaled start) | done |
 | N2.3 | Plots and terminal follow the range | done |
-| N3.1 | Narrowing controls and the suggestion | next |
-| N3.2 | Reuse earlier tests (initData) | |
+| N3.1 | Narrowing controls and the suggestion | done |
+| N3.2 | Reuse earlier tests (initData) | next |
 | N3.3 | Compare: range and reused tests | |
 | N4.1 | Noise control (seeded, never below 0) | |
 | N4.2 | Tell the model about the noise (noiseSd) | |
@@ -50,6 +50,7 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
    11 ml target is out of reach, and the plan and the owner's decision say such a combination is refused. So vial 10
    (and 5) are refused with a message (tested), and the "smaller vial run completes" check uses the 20 ml vial.
 4. **Older tests pinned to today's range.** Tests of engine mechanics that hard-code [2, 25, 5, 18] or 50 ml now build the lab through tests/helpers/today.js (bounds [0, 30]); new behavior has its own tests (tests/lab-bounds.test.js). Why: they test mechanics, not the range, and this keeps them comparing the same numbers.
+5. **N3.1 suggestion and range rules.** Suggestion padding is 20% of the good tests' span per side, at least 1 ml, rounded outward to 0.1 ml, always at least 2 ml wide; a narrowed range may exclude 11 ml (allowed); changing the equipment resets the search range; after a run the plots keep the last run's range until the next starts. Why: the most reasonable readings, recorded in docs/open-issues.md.
 
 ## Open questions
 - None yet that block the work.

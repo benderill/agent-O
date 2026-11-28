@@ -158,6 +158,27 @@ async function actLab(page, url) {
   if (!(await page.locator('#vialSize').isDisabled()) || !(await page.locator('#eqLocked').innerText()).includes('Empty vials')) bad.push('equipment should lock until the vials are emptied, with the reason');
   await page.click('[data-act="empty"]');
   if (await page.locator('#vialSize').isDisabled()) bad.push('equipment should unlock once idle with empty vials');
+  // N3.1: search range. After the finished run above: the suggestion, applying it, an invalid range, and the reset
+  // when the equipment changes.
+  if ((await page.locator('#rangeLo').inputValue()) !== '0.1' || (await page.locator('#rangeHi').inputValue()) !== '29') bad.push('search range should default to the full hardware range');
+  if (await page.locator('#suggestBtn').isDisabled()) bad.push('Suggest from my tests should be active after a run');
+  await page.click('#suggestBtn');
+  const sugg = await page.locator('#suggestText').innerText();
+  if (!/had a color distance below 10, .* to [\d.]+ ml\.$/.test(sugg)) bad.push(`suggestion text: "${sugg}"`);
+  await page.click('#useSuggest');
+  const applied = await page.evaluate(() => window.__lab.settings.searchRange);
+  if (!applied || !sugg.endsWith(`${applied[0]} to ${applied[1]} ml.`)) bad.push(`the suggestion should be applied as the search range, got ${JSON.stringify(applied)}`);
+  if ((await page.locator('#rangeLo').inputValue()) !== String(applied && applied[0])) bad.push('the fields should show the applied range');
+  await page.fill('#rangeLo', '12');
+  await page.fill('#rangeHi', '13');
+  await page.locator('#rangeHi').press('Enter');
+  await page.locator('#rangeLo').focus();
+  if (!(await page.locator('#rangeProblem').innerText()).includes('at least 2 ml apart')) bad.push('a 1 ml range should be refused with a message');
+  if (await page.locator('[data-act="new"]').count()) await page.click('[data-act="new"]');
+  await page.click('[data-act="start"]');
+  if (!(await page.locator('#runLine [role="alert"]').innerText().catch(() => '')).includes('at least 2 ml apart')) bad.push('Start run should refuse the invalid range');
+  await page.selectOption('#vialSize', '20');
+  if ((await page.locator('#rangeLo').inputValue()) !== '0.1' || (await page.locator('#rangeHi').inputValue()) !== '19' || (await page.locator('#rangeProblem').isVisible())) bad.push('changing the equipment should reset the search range to the new full range');
   // L9: bench. With the reservoirs drawn down to 6 ml of dye and 60 ml of water, an instant run runs short of both
   // liquids at test 7, and refills resume the same test. (Full reservoirs, 20 and 120 ml, last a typical run.)
   await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });

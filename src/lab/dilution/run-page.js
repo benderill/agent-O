@@ -13,6 +13,7 @@ import { createScene, describeAction } from './scene.js';
 import { mountTerminal } from '../ui/terminal.js';
 import { mountReadouts } from '../ui/readouts.js';
 import { mountEquipment } from './equipment-controls.js';
+import { mountSearchRange } from './range-controls.js';
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -76,7 +77,9 @@ mountOptimizerControls(lab, runner, {
   compareHref: 'dilution-compare.html',
 });
 
-mountEquipment(lab, $('equipment'));
+// Changing the equipment resets the search range to the new full range; both redraw the plots' axis.
+const searchRange = mountSearchRange(lab, $('searchRange'), { onChange: () => plots.draw() });
+mountEquipment(lab, $('equipment'), { onChange: () => { searchRange.reset(); plots.draw(); } });
 
 mountBenchControls(lab, { gauges: $('gauges'), buttons: $('benchButtons'), banner: $('supplyBanner') }, {
   onStep: standIn ? null : () => scene.step(),
