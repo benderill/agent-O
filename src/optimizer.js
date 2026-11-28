@@ -58,12 +58,18 @@ export class Optimizer {
    * initData: optional earlier measurements [{ x, y }] in real units. They are data for the model from the start but
    * are not evaluations of this run: they stay out of `history`, do not count against the budget, and `best` is
    * still the best of this run's own evaluations. The model, the acquisition's incumbent and the proposals use them.
+   * modelNoise: the observation noise sd the model is told about (default: noise). 0 means the model treats every
+   * reading as exact (jitter only).
+   * incumbent: 'observed' (the lowest value seen, default) or 'mean' (the lowest model mean at the tested points,
+   * the better reference when readings are noisy).
    */
-  constructor({ problem, surrogate = 'gp-rbf', acquisition = 'ei', params, budget = 20, seed = 1, noise = 0, nInit, initX, initData }) {
+  constructor({ problem, surrogate = 'gp-rbf', acquisition = 'ei', params, budget = 20, seed = 1, noise = 0, modelNoise, incumbent = 'observed', nInit, initX, initData }) {
     this.problem = problem;
     this.d = problem.inputs.length;
     this.seed = seed;
     this.noise = noise;
+    this.modelNoise = modelNoise ?? noise;
+    this.incumbentRule = incumbent;
     this.budget = budget;
     this.history = [];
     this.prior = (initData || []).map((d) => {
@@ -120,6 +126,14 @@ export class Optimizer {
     return b;
   }
 
+  /** The acquisition's reference value: the lowest value seen, or (incumbent 'mean') the lowest model mean at the
+   *  tested points. */
+  incumbentValue() {
+    const model = this.incumbentRule === 'mean' ? this.model() : null;
+    if (!model) return this.incumbent.y;
+    return Math.min(...model.predict(this.data.map((h) => h.u)).mean);
+  }
+
   /** Best observed value after each evaluation. */
   bestSoFar() {
     const out = [];
@@ -131,21 +145,22 @@ export class Optimizer {
     return out;
   }
 
-  _observe(u, source, exactX) {
+  _observe(u, source, exactX, measured) {
     const x = exactX ? [...exactX] : fromUnit(this.problem, u);
-    const y = this.problem.evaluate(x) + (this.noise > 0 ? this.noise * randn(this._rng) : 0);
+    const y = measured != null ? measured : this.problem.evaluate(x) + (this.noise > 0 ? this.noise * randn(this._rng) : 0);
     const rec = { x, u, y, source, iter: this.history.length + 1 };
     this.history.push(rec);
     return rec;
   }
 
-  /** Evaluates one more point. Returns the record, or null once the budget is spent. */
-  step() {
+  /** Evaluates one more point. Returns the record, or null once the budget is spent. { y }: a measurement made
+   *  outside (for example a lab reading with noise) to record instead of evaluating the problem. */
+  step({ y } = {}) {
     if (this.done) return null;
     const n = this.history.length;
-    if (n < this.nInit) return this._observe(this._initU[n], 'init', this._initX && this._initX[n]);
+    if (n < this.nInit) return this._observe(this._initU[n], 'init', this._initX && this._initX[n], y);
     const { u } = this.propose();
-    return this._observe(u, this.surrogate.random ? 'random' : 'model');
+    return this._observe(u, this.surrogate.random ? 'random' : 'model', null, y);
   }
 
   runToBudget() {
@@ -160,7 +175,7 @@ export class Optimizer {
       this._model = this.surrogate.fit(
         data.map((h) => h.u),
         data.map((h) => h.y),
-        { noiseSd: this.noise },
+        { noiseSd: this.modelNoise },
       );
       this._modelN = data.length;
     }
@@ -174,7 +189,7 @@ export class Optimizer {
     const { mean, std: sd } = model.predict(U);
     let scale = std(this.data.map((h) => h.y));
     if (!(scale > 1e-9)) scale = 1;
-    const score = this.acquisition.score({ mean, std: sd, best: this.incumbent.y, scale, params: this.params });
+    const score = this.acquisition.score({ mean, std: sd, best: this.incumbentValue(), scale, params: this.params });
     return { mean, std: sd, score };
   }
 

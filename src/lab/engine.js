@@ -6,6 +6,9 @@
 //   buildScript({ vialIndex, x }) the robot actions for one test at point x (an array, one value per input)
 //   camera(x)                     what the camera reports for that test, passed on in the 'camera' event
 // What a test needs from each reservoir is read from its script's aspirate actions.
+// Measurement noise (settings.noise, an sd in the objective's units, default 0): at the camera action the engine
+// draws Gaussian noise from its own stream seeded by the run's seed, adds it to the true value (kept at or above
+// config.noiseFloor when given), and records that measured value. With noise 0 nothing is drawn.
 // See src/lab/dilution/lab.js for the dilution experiment.
 //
 // One test, driven by the page (or a test):
@@ -18,7 +21,7 @@
 // Supplies are checked per proposal before its first test starts: all starting tests before test 1, then one test
 // at a time (a batch round later). If short, nothing starts and the run waits.
 import { Optimizer, latinHypercube } from '../optimizer.js';
-import { mulberry32 } from '../core/rng.js';
+import { mulberry32, randn } from '../core/rng.js';
 import { fromUnit } from '../core/space.js';
 import { getSurrogate } from '../surrogates/index.js';
 import { getAcquisition, defaultParams } from '../acquisition/index.js';
@@ -60,7 +63,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
   const emit = (ev, data = {}) => (listeners[ev] || []).forEach((cb) => cb(data));
   const supplies = createSupplies(config.capacity, { lowFraction: config.lowFraction });
   const vials = [{ ...config.targetVial }, ...Array.from({ length: config.testVials }, () => ({}))];
-  let settings = { surrogate: 'gp-rbf', acquisition: 'ei', params: defaultParams(getAcquisition('ei')), sameStart: true };
+  let settings = { surrogate: 'gp-rbf', acquisition: 'ei', params: defaultParams(getAcquisition('ei')), sameStart: true, noise: 0 };
   let state = 'idle';
   let opt = null;
   let pending = null; // the prepared test: { n, vial, x, script, needs, done }
@@ -71,6 +74,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
   let startCleared = false; // the starting tests' supplies were checked as one proposal
   let wait = null; // while waiting: { reason: 'short', short, have, need, message, proposal }
   let pausedFrom = null; // 'running' or 'waiting'
+  let noiseRng = null; // the run's measurement-noise stream
 
   const must = (ok, what) => {
     if (!ok) throw new Error(`Cannot ${what} while ${state}`);
@@ -100,7 +104,8 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     startX = reused.length ? [] : settings.sameStart
       ? (config.startBase ? scaleStart(config.startPoints, config.startBase, problem.inputs) : config.startPoints.map((x) => [...x]))
       : latinHypercube(n0, problem.inputs.length, mulberry32(seed)).map((u) => fromUnit(problem, u));
-    opt = new Optimizer({ problem, ...(startX.length ? { initX: startX } : { nInit: 0, initData: reused }), budget: config.budget, seed, surrogate: settings.surrogate, acquisition: settings.acquisition, params: settings.params });
+    noiseRng = mulberry32((Math.imul(seed, 2654435761) ^ 0x5bd1e995) >>> 0);
+    opt = new Optimizer({ problem, ...(startX.length ? { initX: startX } : { nInit: 0, initData: reused }), modelNoise: 0, budget: config.budget, seed, surrogate: settings.surrogate, acquisition: settings.acquisition, params: settings.params });
     runStart = { used: supplies.used(), refills: supplies.refills() };
     pending = null;
     startCleared = false;
@@ -206,7 +211,14 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
       v[action.liquid] = (v[action.liquid] || 0) + action.ml;
       emit('dispense', { liquid: action.liquid, ml: action.ml, vial: action.vial, trip: action.trip || 1, trips: action.trips || 1 });
     } else if (action.type === 'camera') {
-      emit('camera', { vial: pending.vial, ...camera([...pending.x]) });
+      const reading = camera([...pending.x]);
+      const sd = settings.noise || 0;
+      if (sd > 0) {
+        const truth = problem.evaluate([...pending.x]);
+        const raw = truth + sd * randn(noiseRng);
+        pending.measured = config.noiseFloor != null ? Math.max(config.noiseFloor, raw) : raw;
+        emit('camera', { vial: pending.vial, ...reading, measured: pending.measured, truth, noise: sd });
+      } else emit('camera', { vial: pending.vial, ...reading });
     }
   }
 
@@ -215,7 +227,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     must(state === 'running' || state === 'paused', 'complete a test');
     if (!pending) throw new Error('No test is prepared: call next() first');
     while (pending.done < pending.script.length) perform(pending.script[pending.done]);
-    const rec = opt.step();
+    const rec = opt.step(pending.measured != null ? { y: pending.measured } : {});
     if (rec.x.some((v, i) => Math.abs(v - pending.x[i]) > 1e-9)) throw new Error(`Optimizer evaluated ${rec.x} instead of ${pending.x}`);
     pending = null;
     const remaining = config.budget - opt.history.length;

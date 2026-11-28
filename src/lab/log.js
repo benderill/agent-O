@@ -35,6 +35,8 @@ const FORMATS = {
   dispense: (d) => [['bench', `dispense(${d.liquid}, ${f3(d.ml)} ml) -> vial ${d.vial}${trip(d)}`]],
   camera: (d) => {
     const t = (v) => `(${v.map((c) => c.toFixed(1)).join(', ')})`;
+    // With noise the camera reports the measured distance (the true one is not shown).
+    if (d.measured != null) return [['camera', `Lab=${t(d.lab)} target=${t(d.target)} dE76=${n2(d.measured)} (measured, noise sd ${num(d.noise)})`]];
     return [['camera', `Lab=${t(d.lab)} target=${t(d.target)} dE76=${n2(d.dE)}`]];
   },
   tell: (d) => [['bo', `tell(x=${bare(d.x)}, y=${n2(d.y)}) best=${n2(d.best)} remaining=${d.remaining}`]],
@@ -62,6 +64,7 @@ const FORMATS = {
     const starts = !d.initX.length ? `none (reusing ${d.reused} test${d.reused === 1 ? '' : 's'})` : d.initX.length && d.initX[0].length === 1 ? `${d.initX.map((x) => f3(x[0])).join(' ')}${d.units[0] ? ` ${d.units[0]}` : ''}` : d.initX.map((x) => bare(x)).join(' ');
     const lines = [['you', `start run: surrogate=${s.surrogate}${acq}, starts=${starts}`]];
     if (d.setup) lines.push(['you', `setup: ${d.setup}`]);
+    if (s.noise > 0) lines.push(['you', `noise: each reading gets Gaussian noise with sd ${num(s.noise)}, from a stream seeded by the run (seed ${d.seed})`]);
     return lines;
   },
   done: (d) => {

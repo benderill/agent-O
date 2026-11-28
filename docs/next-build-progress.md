@@ -14,9 +14,9 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 - Commit only after `npm test` and the browser check both exit 0 (do not pipe the check through `tail` before `&&`).
 
 ## Status
-- Last completed step: N3.3.
+- Last completed step: N4.1.
 - Step in progress: none.
-- Next action: N4.1 Noise control: group 1 Define gets 'Measurement noise' (range slider 0 to 3 step 0.25, output 'noise sd 0.75', hint). The engine's camera reading adds seeded Gaussian noise to the color distance, clipped at 0, from its own stream (mulberry32 of the seed, separate from the optimizer's rng), so noise 0 reproduces today's runs exactly. Note: src/optimizer.js already has a 'noise' option that adds noise inside _observe and uses it as noiseSd for the GP; N4 should use noiseSd through that GP option but must keep 'told / not told' separate from the noise level (add a modelNoise option, or keep noise in the lab and pass noiseSd only). The terminal setup line shows the noise; [camera] shows the measured dE; tell(y) is the measured value.
+- Next action: N4.2 Tell the model: group 2 Model gets a checkbox 'Tell the model about the noise' (setting noiseTold, default on; shown only when noise > 0; hint says what goes wrong when off). Engine: Optimizer modelNoise = noiseTold ? noise : 0 (currently always 0 in src/lab/engine.js start()); the 'fit' event carries noise and the log prints noise=<sd> instead of jitter=1e-4 when told. Record noiseTold. Test: band at a tested point wider when told (noise 1.5) than with noise 0.
 
 ## Steps
 | Step | Title | State |
@@ -28,8 +28,8 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 | N3.1 | Narrowing controls and the suggestion | done |
 | N3.2 | Reuse earlier tests (initData) | done |
 | N3.3 | Compare: range and reused tests | done |
-| N4.1 | Noise control (seeded, never below 0) | next |
-| N4.2 | Tell the model about the noise (noiseSd) | |
+| N4.1 | Noise control (seeded, never below 0) | done |
+| N4.2 | Tell the model about the noise (noiseSd) | next |
 | N4.3 | Best seen and the model's pick | |
 | N4.4 | Plots under noise (band, true curve) | |
 | N4.5 | Compare and presets for noise | |
@@ -53,6 +53,7 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 5. **N3.1 suggestion and range rules.** Suggestion padding is 20% of the good tests' span per side, at least 1 ml, rounded outward to 0.1 ml, always at least 2 ml wide; a narrowed range may exclude 11 ml (allowed); changing the equipment resets the search range; after a run the plots keep the last run's range until the next starts. Why: the most reasonable readings, recorded in docs/open-issues.md.
 6. **N3.2 reuse.** One checkbox reuses every last-run test inside the range; reused tests are Optimizer prior data outside history (budget, vials, test numbers count new tests; best = best new test; EI incumbent = all data); one reused test gives a random first pick; the [reuse] line carries the seed. Acceptance: best at test 5 is 1.62 (full) vs 0.29 (narrowed [7, 16] + 4 reused). Why: see docs/open-issues.md.
 7. **N3.3 Compare.** Run now reuses the tests of another slot's run inside the slot's range on the default equipment; the progress chart adds a column R (best reused value, hollow) and counts only new tests. Why: see docs/open-issues.md.
+8. **N4.1 noise in the engine.** The engine draws the noise at the camera action from a stream seeded by the run's seed and records the measured value through opt.step({ y }); the terminal never prints the true value. Why: the camera line precedes the record; see docs/open-issues.md.
 
 ## Open questions
 - None yet that block the work.

@@ -179,6 +179,13 @@ async function actLab(page, url) {
   if (!(await page.locator('#runLine [role="alert"]').innerText().catch(() => '')).includes('at least 2 ml apart')) bad.push('Start run should refuse the invalid range');
   await page.selectOption('#vialSize', '20');
   if ((await page.locator('#rangeLo').inputValue()) !== '0.1' || (await page.locator('#rangeHi').inputValue()) !== '19' || (await page.locator('#rangeProblem').isVisible())) bad.push('changing the equipment should reset the search range to the new full range');
+  // N4.1: the noise slider, 0 to 3 in steps of 0.25, shown as "noise sd 0.75", reaches the settings.
+  await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
+  if ((await page.locator('#noiseVal').innerText()) !== 'no noise') bad.push(`noise default: ${await page.locator('#noiseVal').innerText()}`);
+  await page.locator('#noise').fill('0.75');
+  await page.locator('#noise').dispatchEvent('change');
+  if ((await page.locator('#noiseVal').innerText()) !== 'noise sd 0.75' || (await page.evaluate(() => window.__lab.settings.noise)) !== 0.75) bad.push('the noise slider should set noise sd 0.75');
+  if ((await page.locator('#noise').getAttribute('step')) !== '0.25' || (await page.locator('#noise').getAttribute('max')) !== '3') bad.push('the noise slider should go 0 to 3 in steps of 0.25');
   // N3.2: reuse. A finished run, then narrow to 7 to 16 ml and reuse its tests there: the terminal says [reuse], the
   // first test is a model pick, and the run makes 10 new tests.
   await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });

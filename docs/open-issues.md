@@ -72,6 +72,8 @@ Next build, N2 to N5 (decided while working; also in docs/next-build-progress.md
 - **N3.2 acceptance numbers.** Default run (full range): best at test 5 is 1.62. Narrowed to [7, 16], reusing the first 4 of its 5 tests inside that range (9.89, 11.05, 12.11, 11.67 ml): the first model pick is test 1 (10.79 ml, 0.29), best at test 5 is 0.29.
 - **N3.3: Run now reuses another slot's run.** "Reuse earlier tests" in a slot means the tests of a run in another slot (its own tests, not the ones it reused), filtered to the slot's range. Run now uses the default equipment (30 ml vial, 0.1 ml pipette); equipment is not a slot control.
 - **N3.3: the progress chart's R column** shows the best reused value per run as a hollow marker; the line itself starts at test 1, so the x axis counts only new tests.
+- **N4.1: the noise is drawn by the engine, not the Optimizer.** The camera line comes before the optimizer records the test, so the engine draws the noise at the camera action and hands the measured value to `opt.step({ y })`. The Optimizer's older `noise` option (used by the old workspace) is untouched. The stream is seeded by the run's seed, so Compare runs repeat exactly.
+- **N4.1: "the true value only under Show the answer"** is read as: the terminal never prints the true value (a log line cannot change afterwards); "Show the answer" draws the true curve in the plot, and N4.3 shows the true value of the model's pick there.
 
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 

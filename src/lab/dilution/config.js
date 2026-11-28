@@ -18,5 +18,6 @@ export const DILUTION_LAB = Object.freeze({
   pipetteMax: 5, // ml the pipette holds at once; larger transfers take several trips
   targetVial: Object.freeze({ dye: 1, water: TARGET_WATER_ML }),
   lowFraction: LOW_FRACTION,
+  noiseFloor: 0, // a color distance is never below 0, also with measurement noise
   storageKey: 'optlive.dilution.runs.v1',
 });
