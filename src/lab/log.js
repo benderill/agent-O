@@ -25,7 +25,8 @@ const FORMATS = {
     return [['bo', `start point ${d.i} of ${d.of}: x=${pt(d.x, d.units)}${note}`]];
   },
   random: (d) => [['bo', `random x=${pt(d.x, d.units)}`]],
-  fit: (d) => [['bo', `fit GP(kernel=${d.kernel}, lengthscale=${n2(d.lengthscale)}, jitter=${sci(d.jitter)}) on n=${d.n}`]],
+  // Told about the noise: noise=<sd>; otherwise the readings are treated as exact: jitter=1e-4.
+  fit: (d) => [['bo', `fit GP(kernel=${d.kernel}, lengthscale=${n2(d.lengthscale)}, ${d.noise > 0 ? `noise=${num(d.noise)}` : `jitter=${sci(d.jitter)}`}) on n=${d.n}`]],
   acq: (d) => [['bo', `acq=${d.label} best_f=${n2(d.best)} argmax x=${pt(d.x, d.units)} value=${d.value.toFixed(3)}`]],
   bound: (d) => {
     const where = d.dims > 1 ? `${d.side} bound of ${d.name}` : `${d.side} bound`;
@@ -64,7 +65,7 @@ const FORMATS = {
     const starts = !d.initX.length ? `none (reusing ${d.reused} test${d.reused === 1 ? '' : 's'})` : d.initX.length && d.initX[0].length === 1 ? `${d.initX.map((x) => f3(x[0])).join(' ')}${d.units[0] ? ` ${d.units[0]}` : ''}` : d.initX.map((x) => bare(x)).join(' ');
     const lines = [['you', `start run: surrogate=${s.surrogate}${acq}, starts=${starts}`]];
     if (d.setup) lines.push(['you', `setup: ${d.setup}`]);
-    if (s.noise > 0) lines.push(['you', `noise: each reading gets Gaussian noise with sd ${num(s.noise)}, from a stream seeded by the run (seed ${d.seed})`]);
+    if (s.noise > 0) lines.push(['you', `noise: each reading gets Gaussian noise with sd ${num(s.noise)}, from a stream seeded by the run (seed ${d.seed}); the model is ${s.noiseTold === false ? 'not told (it treats readings as exact)' : 'told'}`]);
     return lines;
   },
   done: (d) => {

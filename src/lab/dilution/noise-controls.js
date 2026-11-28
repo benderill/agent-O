@@ -4,6 +4,27 @@ export const NOISE_MAX = 3;
 export const NOISE_STEP = 0.25;
 export const noiseText = (v) => (v > 0 ? `noise sd ${Number(v).toFixed(2)}` : 'no noise');
 
+/** Group 2 Model, "Tell the model about the noise" (N4.2): shown when there is noise and a model. */
+export function mountNoiseTold(lab, field) {
+  field.insertAdjacentHTML('beforeend', `
+    <label class="check"><input type="checkbox" id="noiseTold" aria-describedby="toldHint"> Tell the model about the noise</label>
+    <p class="hint" id="toldHint">On: the model knows readings are noisy and smooths through them. Off: the model trusts every reading, so it bends its curve through the noise.</p>`);
+  const box = field.querySelector('#noiseTold');
+  function render() {
+    const s = lab.settings;
+    field.hidden = !(s.noise > 0) || s.surrogate === 'random';
+    box.checked = s.noiseTold !== false;
+    box.disabled = ['running', 'paused', 'waiting'].includes(lab.state);
+  }
+  box.addEventListener('change', () => {
+    lab.setSettings({ noiseTold: box.checked });
+    render();
+  });
+  for (const ev of ['started', 'cancelled', 'done']) lab.on(ev, render);
+  render();
+  return { render };
+}
+
 export function mountNoise(lab, fieldset, { onChange = () => {} } = {}) {
   fieldset.insertAdjacentHTML('beforeend', `
     <div class="param field">

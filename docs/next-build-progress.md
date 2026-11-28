@@ -14,9 +14,9 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 - Commit only after `npm test` and the browser check both exit 0 (do not pipe the check through `tail` before `&&`).
 
 ## Status
-- Last completed step: N4.1.
+- Last completed step: N4.2.
 - Step in progress: none.
-- Next action: N4.2 Tell the model: group 2 Model gets a checkbox 'Tell the model about the noise' (setting noiseTold, default on; shown only when noise > 0; hint says what goes wrong when off). Engine: Optimizer modelNoise = noiseTold ? noise : 0 (currently always 0 in src/lab/engine.js start()); the 'fit' event carries noise and the log prints noise=<sd> instead of jitter=1e-4 when told. Record noiseTold. Test: band at a tested point wider when told (noise 1.5) than with noise 0.
+- Next action: N4.3 Best value under noise: engine passes incumbent: noise > 0 ? 'mean' : 'observed' to the Optimizer (already supports it: incumbentValue()); the acq event's best_f uses opt.incumbentValue(). Add a pure modelPick(opt, grid) helper (lowest model mean over the grid: water, mean, sd). Readouts show 'Best seen' and 'Model's pick' (with predicted value and +-2 sd) when noise > 0; the finished-run status line and summary use the model's pick under noise and name the rule. Record: modelPick {water, mean, sd} for noise runs. Test: best seen and model's pick can differ; the incumbent rule.
 
 ## Steps
 | Step | Title | State |
@@ -29,8 +29,8 @@ decide instead of asking (record it below and in `docs/open-issues.md`); stop on
 | N3.2 | Reuse earlier tests (initData) | done |
 | N3.3 | Compare: range and reused tests | done |
 | N4.1 | Noise control (seeded, never below 0) | done |
-| N4.2 | Tell the model about the noise (noiseSd) | next |
-| N4.3 | Best seen and the model's pick | |
+| N4.2 | Tell the model about the noise (noiseSd) | done |
+| N4.3 | Best seen and the model's pick | next |
 | N4.4 | Plots under noise (band, true curve) | |
 | N4.5 | Compare and presets for noise | |
 | N5.1 | Tests per round control and plan | |

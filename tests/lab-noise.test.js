@@ -61,7 +61,7 @@ test('readings are never below 0, also near the target with large noise', () => 
 
 test('the terminal shows the noise in the setup lines and the measured value on the camera line', () => {
   const { lines, cams } = run({ noise: 0.75 }, 2);
-  assert.ok(lines.some((l) => /^\[you\] +noise: each reading gets Gaussian noise with sd 0\.75, from a stream seeded by the run \(seed 2\)$/.test(l)), lines.slice(0, 4).join('\n'));
+  assert.ok(lines.some((l) => /^\[you\] +noise: each reading gets Gaussian noise with sd 0\.75, from a stream seeded by the run \(seed 2\); the model is told$/.test(l)), lines.slice(0, 4).join('\n'));
   const cam = lines.find((l) => l.startsWith('[camera]'));
   assert.ok(cam.endsWith(`dE76=${cams[0].measured.toFixed(2)} (measured, noise sd 0.75)`), cam);
   const tell = lines.find((l) => l.startsWith('[bo]') && l.includes('tell('));
@@ -74,4 +74,34 @@ test('Run now accepts noise; the record keeps the noise and the seed', () => {
   assert.equal(r.settings.seed, 5);
   const again = runCampaign({ surrogate: 'gp-rbf', acquisition: 'ei', noise: 1.5 }, { seed: 5 });
   assert.deepEqual(again.ys, r.ys);
+});
+
+test('N4.2: told, the GP is fitted with noiseSd = the noise; not told, jitter only; the fit line says which', () => {
+  const told = run({ noise: 1.5 }, 2);
+  const notTold = run({ noise: 1.5, noiseTold: false }, 2);
+  assert.equal(told.lab.optimizer.modelNoise, 1.5);
+  assert.equal(notTold.lab.optimizer.modelNoise, 0);
+  assert.ok(told.lines.some((l) => /^\[bo\] +fit GP\(kernel=RBF, lengthscale=[\d.]+, noise=1\.5\) on n=4$/.test(l)), told.lines.find((l) => l.includes('fit GP')));
+  assert.ok(notTold.lines.some((l) => /fit GP\(kernel=RBF, lengthscale=[\d.]+, jitter=1e-4\) on n=4$/.test(l)));
+  assert.ok(notTold.lines.some((l) => l.endsWith('the model is not told (it treats readings as exact)')));
+  const zero = run({}, 2);
+  assert.equal(zero.lab.optimizer.modelNoise, 0, 'no noise, nothing to tell');
+});
+
+test('N4.2/N4.4: with noise 1.5 and the toggle on, the band at a tested point is wider than with noise 0 or toggle off', () => {
+  const sdAtTested = (r) => {
+    const opt = r.lab.optimizer;
+    const { std } = opt.model().predict(opt.history.map((h) => h.u));
+    return std.reduce((a, b) => a + b, 0) / std.length;
+  };
+  const told = sdAtTested(run({ noise: 1.5 }, 2));
+  const zero = sdAtTested(run({}, 2));
+  const off = sdAtTested(run({ noise: 1.5, noiseTold: false }, 2));
+  assert.ok(told > 2 * zero, `told ${told} vs noise 0 ${zero}`);
+  assert.ok(told > 2 * off, `told ${told} vs not told ${off}`);
+});
+
+test('N4.2: the record keeps the toggle', () => {
+  assert.equal(runCampaign({ surrogate: 'gp-rbf', acquisition: 'ei', noise: 1.5, noiseTold: false }).settings.noiseTold, false);
+  assert.equal(runCampaign({ surrogate: 'gp-rbf', acquisition: 'ei', noise: 1.5 }).settings.noiseTold, true);
 });

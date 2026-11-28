@@ -22,7 +22,7 @@ export function toRecord(summary, source) {
       ...(s.equipment ? { equipment: { ...s.equipment } } : {}),
       ...(summary.bounds ? { range: [...summary.bounds[0]] } : {}),
       // N4: noise (only when there was some) and the seed that drew it, so the run can be repeated.
-      ...(s.noise > 0 ? { noise: s.noise, seed: summary.seed } : {}),
+      ...(s.noise > 0 ? { noise: s.noise, noiseTold: s.noiseTold !== false, seed: summary.seed } : {}),
     },
     ...(summary.reused && summary.reused.length ? { reused: { waters: summary.reused.map((p) => p.x[0]), ys: summary.reused.map((p) => p.y) } } : {}),
     waters: summary.xs.map((x) => x[0]),
