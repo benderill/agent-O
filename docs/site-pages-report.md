@@ -5,7 +5,7 @@ Each step was committed as `site: P<n> <title>` and pushed only after `npm test`
 and the Ax pages were not changed, except the Ax page's "Dilution workspace" link (P1). The step-by-step record is in
 [site-pages-progress.md](site-pages-progress.md), and the open points are in [open-issues.md](open-issues.md).
 
-Commits: P1 `28c5023`, P2 `01395f5`, P3 `9169e0a`, P4 `1629572`, P5 `9a9e143`, P6 `bec5e4d`, P7 `936cc98`, then P8.
+Commits: P1 `28c5023`, P2 `01395f5`, P3 `9169e0a`, P4 `1629572`, P5 `9a9e143`, P6 `bec5e4d`, P7 `936cc98`, P8 `2f6e078`.
 
 ## What was built
 
