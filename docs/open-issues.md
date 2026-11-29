@@ -96,6 +96,9 @@ Next build, N2 to N5 (decided while working; also in docs/next-build-progress.md
 - **P3: SITE_URL written once.** The URL under the QR code is filled in by `src/site/home.js`; the HTML fallback text is "Optimization Live". pngjs was added as a devDependency to read the PNG for jsQR. CI installs the devDependencies (`npm ci`).
 - **P4: the robot loop runs at 3x as asked, so a test takes 5 to 10 s, not 5 s.** The 25 ml and 18 ml tests need five and four pipette trips. To make every test about 5 s the speed would have to be about 5x, or the loop could skip the trips.
 - **P4: the main page loads gp.js (about 3 KB) through buildScript's constants.** Moving `JITTER` out of `src/lab/config.js`'s import would avoid it, but that is a lab change, so it was left.
+- **P5: the problem list needs JavaScript.** It is drawn from `PROBLEMS` in `src/site/site.js` so both pages share one component; without JavaScript the pages say so.
+- **P5: planned problems on the Design page are focusable** (`role="link" aria-disabled="true" tabindex="0"`) so the visual follows keyboard focus as well as hover.
+- **CI has been red since N2.2 on Node 22 only** (before Checkpoint P): `lab-bounds`, `lab-batch` and `lab-noise` compare runs with the recorded baseline exactly, and Node 22 differs in the last digit (1.139255279005256 against 1.1392552790052586). Node 18 and 20 and the local Node 26 pass. A tolerance of 1e-9 in those three comparisons would fix it; it was left because it is lab test code outside Checkpoint P.
 
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 

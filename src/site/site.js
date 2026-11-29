@@ -3,13 +3,21 @@
 
 export const SITE_URL = 'https://benderill.github.io/agent-O/';
 
-/** The five steps of the path, in this order, with the page each one opens (relative to the site root). */
+/** The five steps of the path, in this order, with the page each one opens (relative to the site root).
+ *  ready: the page exists (tests/site.test.js keeps this true to the files); a step that is not ready is shown without a link. */
 export const STEPS = [
-  { n: 1, id: 'define', title: 'Define', href: 'problems.html?step=define' },
-  { n: 2, id: 'initialize', title: 'Initialize', href: 'problems.html?step=initialize' },
-  { n: 3, id: 'model', title: 'Choose your model', href: 'model.html' },
-  { n: 4, id: 'acquisition', title: 'Choose your acquisition function', href: 'acquisition.html' },
-  { n: 5, id: 'design', title: 'Design', href: 'design.html' },
+  { n: 1, id: 'define', title: 'Define', href: 'problems.html?step=define', ready: true },
+  { n: 2, id: 'initialize', title: 'Initialize', href: 'problems.html?step=initialize', ready: true },
+  { n: 3, id: 'model', title: 'Choose your model', href: 'model.html', ready: false },
+  { n: 4, id: 'acquisition', title: 'Choose your acquisition function', href: 'acquisition.html', ready: false },
+  { n: 5, id: 'design', title: 'Design', href: 'design.html', ready: true },
+];
+
+/** Steps 6 to 8 of the loop: text only, no pages. */
+export const LOOP_STEPS = [
+  { n: 6, title: 'Make' },
+  { n: 7, title: 'Test' },
+  { n: 8, title: 'Analyze' },
 ];
 
 /** The header nav of the site pages, in this order. A page lists only the entries whose page exists (tests/site.test.js). */

@@ -53,6 +53,44 @@
 .qr-card .qr-url a { min-height: 44px; display: inline-flex; align-items: center; }
 @media (max-width: 560px) { .qr-card .qr { width: 160px; height: 160px; } }
 
+/* ---------- Problems and Design pages ---------- */
+.tag-todo { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--navy); border: 1px dashed var(--navy); border-radius: 3px; padding: 1px 6px; margin-right: 6px; vertical-align: 1px; }
+.step-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--navy); margin: 0 0 6px; }
+.step-band { background: var(--sage); padding: 20px 0 22px; }
+.step-band .step-text { font-size: 17px; color: var(--navy); font-weight: 500; }
+.step-band .step-ph { margin-top: 6px; font-size: 14px; color: var(--navy); }
+.problems-cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 40px; padding-top: 40px; padding-bottom: 24px; align-items: start; }
+@media (max-width: 860px) { .problems-cols { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+.problem-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--dove); }
+.problem-list li { border-bottom: 1px solid var(--dove); }
+.problem-item {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 44px; padding: 14px 14px 14px 16px; text-align: left;
+  background: transparent; border: 0; border-left: 3px solid transparent; font: inherit; color: var(--slate); text-decoration: none; cursor: pointer;
+}
+a.problem-item:hover, button.problem-item:hover { background: var(--mist-blue); color: var(--slate); }
+.problem-item[aria-current="true"] { border-left-color: var(--steel); background: var(--white); }
+.problem-item[aria-disabled="true"] { cursor: default; }
+.p-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.p-title { font-family: var(--serif); font-size: 19px; color: var(--navy); }
+a.problem-item .p-title { color: var(--steel); text-decoration: underline; text-underline-offset: 3px; }
+.p-meta { font-size: 13px; color: var(--slate); }
+.p-blurb { font-size: 14px; line-height: 1.5; }
+.badge { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 1px 7px; border-radius: 3px; }
+.badge.built { background: var(--sage); color: var(--navy); }
+.badge.planned { border: 1px dashed var(--slate); color: var(--slate); }
+.visual-ph {
+  margin: 0; aspect-ratio: 16 / 10; border: 2px dashed var(--steel); background: var(--white); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 8px; padding: 24px; text-align: center;
+}
+.visual-ph .ph-title { font-family: var(--serif); font-size: 20px; color: var(--navy); }
+.visual-ph .ph-line { font-size: 14px; }
+.all-problems a, .page-end a { display: inline-block; padding: 11px 0; line-height: 22px; }
+.page-end { margin-top: 32px; }
+.page-end .inner { display: flex; flex-wrap: wrap; gap: 0 32px; align-items: center; }
+.page-end .inner::before { content: ""; flex-basis: 100%; border-top: 1px solid var(--dove); margin-bottom: 12px; }
+.page-end p { line-height: 22px; padding: 11px 0; }
+.page-end p a { padding: 11px 0; margin: -11px 0; }
+
 /* ---------- Closing band ---------- */
 .cta-band { background: var(--mist-blue); padding: 40px 0 44px; }
 .cta-band h2 { margin: 0 0 10px; font-size: 28px; }

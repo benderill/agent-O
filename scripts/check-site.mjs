@@ -34,6 +34,9 @@ const PAGES = [
   { name: 'ackley-1d', path: 'app.html?problem=ackley&dim=1' },
   { name: 'ackley-6d', path: 'app.html?problem=ackley&dim=6', act: actRunOnly },
   { name: 'home', path: '', act: actHome },
+  { name: 'problems-define', path: 'problems.html?step=define', act: actProblems },
+  { name: 'problems-selected', path: 'problems.html?problem=mixing' },
+  { name: 'design', path: 'design.html', act: actDesign },
   { name: 'lesson', path: 'lessons/surrogate-acquisition.html', layoutKnown: true }, // see docs/open-issues.md
   { name: 'ax-dilution', path: 'ax/dilution.html', act: actAx },
   { name: 'lab-run', path: 'lab/dilution.html', act: actLab },
@@ -95,9 +98,10 @@ async function actHome(page, url) {
   for (const href of linked) {
     const card = page.locator(`.step-card:has(a[href="${href}"])`);
     const box = await card.boundingBox();
+    const went = page.waitForURL((u) => u.href.endsWith(href), { timeout: 5000 }).then(() => true, () => false);
     await page.mouse.click(box.x + 6, box.y + box.height - 6); // the corner of the card, away from the title
+    if (!(await went)) bad.push(`clicking the card corner of ${href} went to ${page.url()}`);
     await page.waitForLoadState('networkidle');
-    if (!page.url().endsWith(href)) bad.push(`clicking the card corner of ${href} went to ${page.url()}`);
     await page.goto(url, { waitUntil: 'networkidle' });
   }
   // P4: the robot loop plays, Pause holds it, a hidden tab pauses it, reduced motion starts paused on the full rack.
@@ -140,6 +144,53 @@ async function actHome(page, url) {
   const cols = await page.$$eval('.lab-cols > *', (els) => els.map((e) => e.getBoundingClientRect().top));
   if (!(cols[0] < cols[1])) bad.push('at 400 px the scene should sit above the QR code');
   await page.setViewportSize({ width: 1280, height: 900 });
+  return bad;
+}
+
+/** problems.html: the step band, selection by click and keys, the URL, and the stacking at 400 px. */
+async function actProblems(page, url) {
+  const bad = [];
+  const cur = () => page.$$eval('.problem-item[aria-current="true"]', (els) => els.map((e) => e.dataset.id));
+  if (!(await page.locator('#stepBand').isVisible())) bad.push('?step=define should show the step band');
+  if (!(await page.locator('#stepText').innerText()).startsWith('Step 1: Define.')) bad.push('step band text');
+  if ((await cur()).join() !== 'dilution') bad.push(`first problem should be current (${await cur()})`);
+  await page.click('.problem-item[data-id="tenD"]');
+  if ((await cur()).join() !== 'tenD' || !page.url().includes('problem=tenD') || !page.url().includes('step=define')) bad.push(`click: ${await cur()} ${page.url()}`);
+  if (!(await page.locator('#visual').innerText()).includes('Visual placeholder: 10D optimization')) bad.push('visual should follow the selection');
+  await page.keyboard.press('ArrowUp');
+  if ((await cur()).join() !== 'mixing') bad.push(`ArrowUp should select mixing (${await cur()})`);
+  if ((await page.evaluate(() => document.activeElement.dataset.id)) !== 'mixing') bad.push('focus should follow the arrow keys');
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press(' ');
+  if ((await cur()).join() !== 'mixing') bad.push('Home, ArrowDown, Space should leave mixing selected');
+  const r = await page.$eval('#visual', (e) => e.getBoundingClientRect().width / e.getBoundingClientRect().height);
+  if (Math.abs(r - 1.6) > 0.02) bad.push(`visual should be 16:10 (${r.toFixed(3)})`);
+  await page.goto(url.replace(/\?.*/, '?step=initialize&problem=mixing'), { waitUntil: 'networkidle' });
+  if (!(await page.locator('#stepText').innerText()).startsWith('Step 2: Initialize.') || (await cur()).join() !== 'mixing') bad.push('?step=initialize&problem=mixing');
+  await page.goto(url.replace(/\?.*/, ''), { waitUntil: 'networkidle' });
+  if (await page.locator('#stepBand').isVisible()) bad.push('no query: no step band');
+  await page.setViewportSize({ width: 400, height: 860 });
+  const [l, v] = await page.$$eval('#problemList, #visual', (els) => els.map((e) => e.getBoundingClientRect().top));
+  if (!(l < v)) bad.push('at 400 px the list should be above the visual');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  return bad;
+}
+
+/** design.html: one link (the built problem), planned ones disabled, the visual follows hover and focus. */
+async function actDesign(page) {
+  const bad = [];
+  if ((await page.locator('#problemList a[href="lab/dilution.html"]').count()) !== 1) bad.push('the dilution problem should link to its lab');
+  if ((await page.locator('#problemList [aria-disabled="true"]').count()) !== 2) bad.push('two planned problems should be aria-disabled');
+  await page.hover('.problem-item[data-id="mixing"]');
+  if (!(await page.locator('#visual').innerText()).includes('Mixing materials')) bad.push('the visual should follow hover');
+  await page.focus('.problem-item[data-id="tenD"]');
+  if (!(await page.locator('#visual').innerText()).includes('10D optimization')) bad.push('the visual should follow focus');
+  await page.click('.problem-item[data-id="mixing"]', { force: true });
+  if (!page.url().endsWith('design.html')) bad.push('a planned problem should not navigate');
+  await page.click('.problem-item[data-id="dilution"]');
+  await page.waitForLoadState('networkidle');
+  if (!page.url().endsWith('lab/dilution.html')) bad.push(`the dilution item should open the lab (${page.url()})`);
   return bad;
 }
 

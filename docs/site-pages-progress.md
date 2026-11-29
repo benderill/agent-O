@@ -6,9 +6,9 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 
 ## Status
 
-- Last completed step: P4.
+- Last completed step: P5.
 - Step in progress: none.
-- Next action: P5, `src/site/problem-list.js` (one list component, data from PROBLEMS in site.js), `problems.html` (step band from ?step=, list of buttons with aria-current, 16:10 visual placeholder, ?problem= in the URL, arrow keys) and `design.html` (built problems as links, planned ones aria-disabled, the visual follows hover/focus, "All problems" link). Both end with "Next: <next step>" and "Back to the main page". Add Problems to the nav of every site page, and turn step cards 1, 2 and 5 on the main page into links.
+- Next action: P6, `model.html`: h1 "Choose your model", step label "Step 3", a lead, "Why a Gaussian kernel" and "Where the posterior comes from" with placeholder paragraphs and figure placeholders tagged "Content to come", and "Next: Choose your acquisition function". Then set STEPS[model].ready = true, add Model to the nav of every site page, and make step card 3 a link.
 
 ## Steps
 
@@ -18,8 +18,8 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 | P2 | Main page | done |
 | P3 | QR code | done |
 | P4 | Robot loop visual | done |
-| P5 | Problems and Design pages | next |
-| P6 | Model page | |
+| P5 | Problems and Design pages | done |
+| P6 | Model page | next |
 | P7 | Acquisition page | |
 | P8 | Quality loop and docs | |
 
@@ -29,6 +29,8 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 - After each step: `npm test`, then `npm run check` (add `-- --no-shots` to skip screenshots), then commit and `git push origin main`.
 - Shared data: `src/site/site.js` (SITE_URL, STEPS, NAV, SITE_PAGES, PROBLEMS). New page styles: `css/pages.css`.
 - The header test in `tests/site.test.js` expects every page in `SITE_PAGES` that exists to have the same header nav: the `NAV` entries whose page exists. When a new page is added, add its nav link to every site page.
+
+- Each step in `STEPS` (src/site/site.js) has `ready`; a test keeps it equal to "the page exists". The "Next" lines (src/site/step-nav.js) link only to ready steps.
 
 ## Decisions
 
@@ -47,3 +49,10 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 13. **Step is always shown and is enabled while paused**, also without reduced motion. Under reduced motion the loop starts paused on the finished rack; Step first empties the rack, then runs the next wait or one robot action.
 14. **The import check allows what buildScript brings along**: its constants import the lab's shared config, which reads the GP's jitter, so gp.js and two core helpers load too (about 5 KB). The test forbids the engine, optimizer, runs, supplies, campaign and lab UI modules and any storage use, and caps the lab code at 40 KB (about 30 KB today).
 15. **The scene is aria-hidden**; the section heading, the Pause/Play and Step buttons are the accessible parts. The stage row is aria-hidden and the status line has aria-live="off".
+16. **`ready` flags on the steps.** The "Next: <step>" lines are written by JavaScript, so the static link test cannot see them; `STEPS[].ready` says whether a page exists (tested against the files), and a step that is not ready is named with "(page coming soon)" and no link.
+17. **Problems page without ?step=** shows no band and "Next: 2 Initialize", as if on step 1.
+18. **Design page "Next"** is step 6, text only: "Next: 6 Make, in the lab: the robot runs the tests."
+19. **Planned problems on the Design page** are `<span role="link" aria-disabled="true" tabindex="0">`: focusable, so the visual can follow keyboard focus, announced as a disabled link, and not a link.
+20. **Arrow keys on the Problems list**: Up/Left and Down/Right move and select (wrapping), Home and End go to the ends; focus follows. Enter and Space work because the items are buttons.
+21. **The placeholder sentences on the Problems band** are marked with a "Content to come" tag, like the Model page will be.
+22. **The list is drawn by JavaScript** from `PROBLEMS`, so there is one list component for both pages; without JavaScript the pages say the list needs it.
