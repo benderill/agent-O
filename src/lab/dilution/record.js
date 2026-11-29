@@ -17,11 +17,14 @@ export function toRecord(summary, source) {
       params: { ...s.params },
       design: s.sameStart === false ? 'seeded' : 'fixed',
       budget: DILUTION_LAB.budget,
+      // S5: the length scale, 'auto' or the number set; for a GP also the last fitted value.
+      lengthscale: s.lengthscale ?? 'auto',
       // N4: noise (only when there was some) and the seed that drew it, so the run can be repeated.
       ...(s.noise > 0 ? { noise: s.noise, noiseTold: s.noiseTold !== false, seed: summary.seed } : {}),
     },
     // N4.3: under noise, the model's pick (lowest model mean) is the run's answer.
     ...(summary.modelPick ? { modelPick: { water: summary.modelPick.x[0], mean: summary.modelPick.mean, sd: summary.modelPick.sd } } : {}),
+    ...(summary.fittedLengthscale ? { fittedLengthscale: summary.fittedLengthscale } : {}),
     waters: summary.xs.map((x) => x[0]),
     ys: [...summary.ys],
     dyeUsed: r6(summary.used.dye || 0),

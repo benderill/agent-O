@@ -213,3 +213,15 @@ table.summary tr.lead th, table.summary tr.lead td { font-weight: 600; color: va
 .opt-panel.empty { padding: 0; min-height: 4px; }
 .opt-panel .param { margin-top: 4px; }
 .opt-random { font-size: 14px; line-height: 22px; color: var(--slate); }
+
+/* S5: the length scale control in the Run column, and the caption under the surrogate plot. */
+.ls-control { margin-top: 14px; }
+.ls-label { font-size: 14px; color: var(--navy); margin: 0 0 6px; }
+.ls-modes { display: inline-flex; }
+.ls-modes .btn { min-width: 110px; border-radius: 0; }
+.ls-modes .btn:first-child { border-radius: 4px 0 0 4px; }
+.ls-modes .btn:last-child { border-radius: 0 4px 4px 0; margin-left: -1px; }
+.ls-modes .btn[aria-pressed="true"] { background: var(--steel); color: var(--white); }
+.ls-control .hint { margin-top: 6px; }
+.ls-control.off .ls-modes { opacity: 0.6; }
+.ls-caption { margin-top: 2px; min-height: 1.5em; }

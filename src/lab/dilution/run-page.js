@@ -5,6 +5,7 @@ import { createDilutionLab } from './lab.js';
 import { createRunner, timedPlayer, scenePlayer } from '../ui/runner.js';
 import { mountOptimizerControls } from '../ui/optimizer-controls.js';
 import { mountModelTabs } from '../ui/model-tabs.js';
+import { mountLengthscale, lsCaption } from '../ui/lengthscale-control.js';
 import { createRunStore } from '../runs.js';
 import { toRecord } from './record.js';
 import { DILUTION_LAB } from './config.js';
@@ -80,6 +81,11 @@ const told = mountNoiseTold(lab, $('toldField'));
 mountNoise(lab, $('noiseSet'), { onChange: () => { told.render(); tabs.render(); } });
 const tabs = mountModelTabs(lab, { model: $('modelTabs'), acquisition: $('acqTabs'), toldField: $('toldField') });
 tabs.onChange(() => told.render());
+const ls = mountLengthscale(lab, $('lsControl'));
+tabs.onChange(() => ls.render());
+// The caption under the surrogate plot: the length scale of the last fit, and who chose it.
+lab.on('fit', (d) => ($('lsCaption').textContent = lsCaption(d)));
+for (const ev of ['started', 'cancelled']) lab.on(ev, () => ($('lsCaption').textContent = ''));
 for (const ev of ['started', 'cancelled', 'done']) lab.on(ev, () => tabs.render());
 
 mountBenchControls(lab, { gauges: $('gauges'), buttons: $('benchButtons'), banner: $('supplyBanner') }, {

@@ -23,7 +23,7 @@ length scale setting (Auto or Manual); a new Run tab layout. Design: `docs/desig
 `docs/design/lab-tabs-board.png`. One commit per step ("lab: S<n> <title>"), wip commits ("lab: S<n> wip") when a
 step is half done; push when `npm test` and `npm run check` pass.
 
-**Now:** S5 (the length scale ℓ setting) is next. Half-finished work: none.
+**Now:** S6 (the Run tab layout) is next. Half-finished work: none.
 
 | Step | What | State | Commit |
 | --- | --- | --- | --- |
@@ -31,9 +31,9 @@ step is half done; push when `npm test` and `npm run check` pass.
 | S1 | Remove batch (tests per round) | done | 56b6d7c |
 | S2 | Remove start from earlier tests (warm start) | done | 68b0fe3 |
 | S3 | Remove the search range and the equipment | done | 83063f2 |
-| S4 | Tabs for the model and the acquisition function | done | (next commit) |
-| S5 | The length scale ℓ as a hyperparameter | next | |
-| S6 | Layout of the Run tab | | |
+| S4 | Tabs for the model and the acquisition function | done | 639a32d |
+| S5 | The length scale ℓ as a hyperparameter | done | (next commit) |
+| S6 | Layout of the Run tab | next | |
 | S7 | Saved runs, Code tab, docs, report | | |
 
 ### Simplify decisions
@@ -51,6 +51,9 @@ step is half done; push when `npm test` and `npm run check` pass.
 11. **The site pages keep their own sandbox range** (BOUNDS = 0.1 to 29 ml in src/site/init-designs.js, used by the Initialize and Model pages), so those pages' numbers do not change; they no longer import the lab's equipment. The Problems page's Define tiles now show the lab's range from the problem itself: Lower bound "0 ml, no water at all", Upper bound "30 ml, searched in full".
 12. **S4: the tabs** (src/lab/ui/model-tabs.js) are built from the registries: model tabs read "Gaussian process / RBF", "Gaussian process / Matérn 5/2", "No model / random search" (split from the registry labels); acquisition tabs read the name over EI, PI or UCB. Automatic activation: selecting a tab (click, Left/Right, Home, End) changes the setting at once. Locked during a run with aria-disabled and grey; the acquisition tabs are also aria-disabled with random search, and its panel says "Random search has no acquisition function: it picks any spot." The model panel holds "Tell the model about the noise" (shown only with noise above 0 and a GP; its explanatory line was removed, as the brief asks); for random search, or a GP without noise, the panel is an empty strip under the tabs. The S4 page already uses the three-column grid of S6 (Model, Acquisition function, Run with the noise slider); the run line stays below it until S6 moves it to the bench.
 13. **S4: neutral names**: "Margin ξ" and "Uncertainty weight κ" in the registry (and so everywhere it is read), in the old lesson page and in the docs example (a made-up parameter, now "Weight β"). In the lab the Compare preset "Compare exploration settings" became "Compare margin ξ: 0.01, 0.1, 0.5" (id margin), and the terminal's line at a range edge now says "is highest at the edge of the range" instead of "in the unexplored region". The registry's one-line descriptions (shown only in the older workspace, app.html) were left as they are.
+14. **S5: `lengthscale` is an engine setting**, 'auto' (default) or a positive number; anything else is refused. The Optimizer takes `lengthscale` and, when set, passes it to the GP's fit (which then skips its grid search); 'auto' is exactly the old behavior, so every recorded run reproduces (tested against the baselines). Random search never fits, so it ignores the setting. `runCampaign` passes it through, so Run now could use it later; Run now itself has no ℓ field (the brief adds none).
+15. **S5: the control** sits in the Run column under the noise slider: "Hyperparameter: length scale ℓ", Auto | Manual as two pressed/unpressed buttons, the hint line, and in Manual a slider (0.05 to 1, step 0.05, default 0.25) with its value. With random search the buttons and slider are disabled and the hint says why ("Random search has no model, so it has no length scale."); during a run they are locked. The surrogate plot gets a caption after each fit ("ℓ = 0.31, chosen by the data" or "ℓ = 0.25, set by you"), cleared when a run starts or is cancelled.
+16. **S5: record and Compare**: a saved run stores `settings.lengthscale` ('auto' or the number) and, for a GP, `fittedLengthscale` (the last fit's ℓ). Compare's table has a "Length scale ℓ" row after Acquisition: "auto (0.31)", the value set ("0.25"), or "none (no model)" for random search. Records without the field read as auto. Also fixed: a duplicate id (the S4 column heading and the acquisition plot both used hAcq; the column's is now hAcqCol).
 
 ## Status (N2 to N5, finished)
 - Last completed step: Report.

@@ -58,17 +58,19 @@ export class Optimizer {
    * initData: optional earlier measurements [{ x, y }] in real units. They are data for the model from the start but
    * are not evaluations of this run: they stay out of `history`, do not count against the budget, and `best` is
    * still the best of this run's own evaluations. The model, the acquisition's incumbent and the proposals use them.
+   * lengthscale: a fixed length scale for the GP, or undefined to let the GP choose it from its grid after each fit.
    * modelNoise: the observation noise sd the model is told about (default: noise). 0 means the model treats every
    * reading as exact (jitter only).
    * incumbent: 'observed' (the lowest value seen, default) or 'mean' (the lowest model mean at the tested points,
    * the better reference when readings are noisy).
    */
-  constructor({ problem, surrogate = 'gp-rbf', acquisition = 'ei', params, budget = 20, seed = 1, noise = 0, modelNoise, incumbent = 'observed', nInit, initX, initData }) {
+  constructor({ problem, surrogate = 'gp-rbf', acquisition = 'ei', params, budget = 20, seed = 1, noise = 0, modelNoise, incumbent = 'observed', nInit, initX, initData, lengthscale }) {
     this.problem = problem;
     this.d = problem.inputs.length;
     this.seed = seed;
     this.noise = noise;
     this.modelNoise = modelNoise ?? noise;
+    this.lengthscale = Number.isFinite(lengthscale) && lengthscale > 0 ? lengthscale : undefined;
     this.incumbentRule = incumbent;
     this.budget = budget;
     this.history = [];
@@ -190,7 +192,7 @@ export class Optimizer {
       this._model = this.surrogate.fit(
         data.map((h) => h.u),
         data.map((h) => h.y),
-        { noiseSd: this.modelNoise },
+        this.lengthscale ? { noiseSd: this.modelNoise, lengthscale: this.lengthscale } : { noiseSd: this.modelNoise },
       );
       this._modelN = data.length;
     }

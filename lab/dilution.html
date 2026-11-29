@@ -49,13 +49,14 @@
           <div id="modelTabs"></div>
           <div class="field" id="toldField"></div>
         </section>
-        <section class="opt-col" aria-labelledby="hAcq">
-          <div class="col-head"><h3 id="hAcq">Acquisition function</h3><span class="aside">How it picks the next test</span></div>
+        <section class="opt-col" aria-labelledby="hAcqCol">
+          <div class="col-head"><h3 id="hAcqCol">Acquisition function</h3><span class="aside">How it picks the next test</span></div>
           <div id="acqTabs"></div>
         </section>
         <section class="opt-col" aria-labelledby="hRunCol">
           <div class="col-head"><h3 id="hRunCol">Run</h3></div>
           <fieldset class="sub" id="noiseSet"><legend class="visually-hidden">Measurement noise</legend></fieldset>
+          <div class="ls-control" id="lsControl"></div>
         </section>
       </div>
       <div class="run-line" id="runLine">
@@ -94,6 +95,7 @@
       <section class="plot" aria-labelledby="hSur">
         <div class="sec-head"><h2 id="hSur">Surrogate model</h2><span class="aside">What we believe</span></div>
         <svg id="surPlot" viewBox="0 0 320 172" role="img" aria-label="Surrogate model: no tests yet"></svg>
+        <p class="note ls-caption" id="lsCaption" aria-live="off"></p>
         <label class="check"><input type="checkbox" id="showAnswer"> Show the answer</label>
       </section>
       <section class="plot" id="acqSection" aria-labelledby="hAcq">

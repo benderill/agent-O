@@ -5,7 +5,7 @@
 
 /**
  * makeLab(): a fresh lab (full reservoirs, empty vials).
- * settings: { surrogate, acquisition, params, design: 'fixed' | 'seeded' }.
+ * settings: { surrogate, acquisition, params, design: 'fixed' | 'seeded', noise?, noiseTold?, lengthscale? }.
  * seed: optional; the engine's own first seed (1) otherwise.
  * Returns the engine's summary(): { settings, seed, xs, ys, best, used, refills }.
  */
@@ -17,6 +17,7 @@ export function runHeadless(makeLab, settings, { seed } = {}) {
     ...(settings.params ? { params: { ...settings.params } } : {}),
     sameStart: settings.design !== 'seeded',
     ...(settings.noise ? { noise: settings.noise, noiseTold: settings.noiseTold !== false } : {}),
+    ...(settings.lengthscale != null ? { lengthscale: settings.lengthscale } : {}),
   });
   lab.start(seed == null ? {} : { seed });
   for (let guard = 0; lab.state !== 'done'; guard++) {

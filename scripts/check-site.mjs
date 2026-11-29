@@ -577,6 +577,28 @@ async function actLab(page, url) {
   if ((await page.locator('#acqTabs [role="tab"][aria-disabled="true"]').count()) !== 0) bad.push('acquisition tabs come back for a GP');
   const tabH = await page.$$eval('[role="tab"].opt-tab', (els) => Math.min(...els.map((e) => e.getBoundingClientRect().height)));
   if (tabH < 44) bad.push(`tabs should be at least 44 px high (${tabH})`);
+  // S5: the length scale control: Auto by default, Manual shows a slider, disabled for random search; the caption.
+  if ((await page.locator('#lsControl [data-mode="auto"]').getAttribute('aria-pressed')) !== 'true' || (await page.locator('#lsField').isVisible())) bad.push('length scale: Auto by default, no slider');
+  await page.click('#lsControl [data-mode="manual"]');
+  if (!(await page.locator('#lsField').isVisible()) || (await page.evaluate(() => window.__lab.settings.lengthscale)) !== 0.25) bad.push('Manual should show the slider at 0.25');
+  await page.locator('#lsSlider').fill('0.5');
+  if ((await page.evaluate(() => window.__lab.settings.lengthscale)) !== 0.5 || (await page.locator('#lsVal').innerText()) !== '0.50') bad.push('the ℓ slider sets 0.5');
+  await page.click('#model-tab-random');
+  if (!(await page.locator('#lsControl [data-mode="auto"]').isDisabled()) || !(await page.locator('#lsHint').innerText()).startsWith('Random search has no model')) bad.push('length scale disabled with the reason for random search');
+  await page.click('#model-tab-gp-rbf');
+  if ((await page.locator('#lsCaption').innerText()) !== '') bad.push('no ℓ caption before the first fit');
+  await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
+  await page.click('#lsControl [data-mode="manual"]');
+  await page.click('[data-act="start"]');
+  await page.waitForFunction(() => window.__lab.state === 'done' || window.__lab.state === 'waiting', null, { timeout: 20000 });
+  if ((await page.locator('#lsCaption').innerText()) !== 'ℓ = 0.25, set by you') bad.push(`ℓ caption: "${await page.locator('#lsCaption').innerText()}"`);
+  if (!(await page.locator('#lsControl [data-mode="auto"]').isDisabled()) && (await page.evaluate(() => window.__lab.state)) !== 'done') bad.push('the length scale control should lock during a run');
+  if (await page.evaluate(() => window.__lab.state === 'waiting')) await page.evaluate(() => window.__lab.wait.short.forEach((k) => window.__lab.addSupply(k)));
+  await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 20000 });
+  await page.click('[data-act="new"]');
+  await page.click('[data-act="empty"]');
+  await page.click('#lsControl [data-mode="auto"]');
+  await page.goto(url, { waitUntil: 'networkidle' });
   // Start locks; cancel asks with the real number of finished tests.
   await page.goto(url + '?speed=120', { waitUntil: 'networkidle' });
   await page.click('[data-act="start"]');
@@ -806,7 +828,7 @@ async function actCompare(page, url) {
   const take = await page.locator('#takeaway').innerText();
   if (take !== 'Both got below 2 at test 8. Both started from the same four tests.') bad.push(`takeaway: "${take}"`);
   const heads = await page.locator('#summary tbody th').allInnerTexts();
-  if (heads.join('|') !== 'First test below 2|Best color distance|Test where the best was found|Surrogate|Acquisition|Water used|Dye used|Refills needed') bad.push(`summary rows: ${heads.join(' | ')}`);
+  if (heads.join('|') !== 'First test below 2|Best color distance|Test where the best was found|Surrogate|Acquisition|Length scale ℓ|Water used|Dye used|Refills needed') bad.push(`summary rows: ${heads.join(' | ')}`);
   if ((await page.locator('#summary tr.lead td').allInnerTexts()).join('|') !== '8|8') bad.push('summary lead row should read 8 and 8');
   // D7: a strip and a final surrogate plot per run; random search shows points only.
   if ((await page.locator('#strips .strip').count()) !== 2) bad.push('expected a test strip per run');

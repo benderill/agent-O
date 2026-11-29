@@ -32,8 +32,8 @@ test('the storage key and three slots', () => {
 
 test('a record from a finished lab run round-trips through storage', () => {
   const rec = finishedRun();
-  assert.deepEqual(Object.keys(rec).sort(), ['dyeUsed', 'refills', 'settings', 'source', 'waterUsed', 'waters', 'ys']);
-  assert.deepEqual(rec.settings, { surrogate: 'gp-rbf', acquisition: 'ei', params: { xi: 0.01 }, design: 'fixed', budget: 10 });
+  assert.deepEqual(Object.keys(rec).sort(), ['dyeUsed', 'fittedLengthscale', 'refills', 'settings', 'source', 'waterUsed', 'waters', 'ys']);
+  assert.deepEqual(rec.settings, { surrogate: 'gp-rbf', acquisition: 'ei', params: { xi: 0.01 }, design: 'fixed', budget: 10, lengthscale: 'auto' });
   assert.equal(rec.waters.length, 10);
   assert.deepEqual(rec.waters.slice(0, 4), [2, 25, 5, 18]);
   assert.equal(rec.dyeUsed, 10);

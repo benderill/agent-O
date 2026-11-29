@@ -87,7 +87,7 @@ function answerTakeaway(runs, answer) {
  * The summary table: one column per run, rows in this order. label(run) hooks describe settings and supplies.
  * Returns [{ label, lead?, cells: [string per run] }].
  */
-export function summaryRows(runs, { surrogate, acquisition, water, dye, refills, noise, answer, threshold = THRESHOLD }) {
+export function summaryRows(runs, { surrogate, acquisition, water, dye, refills, lengthscale, noise, answer, threshold = THRESHOLD }) {
   const noisy = runs.some((r) => r.settings && r.settings.noise > 0);
   const best = (r) => Math.min(...r.ys);
   return [
@@ -96,6 +96,7 @@ export function summaryRows(runs, { surrogate, acquisition, water, dye, refills,
     { label: 'Test where the best was found', cells: runs.map((r) => String(r.ys.indexOf(best(r)) + 1)) },
     { label: 'Surrogate', cells: runs.map(surrogate) },
     { label: 'Acquisition', cells: runs.map(acquisition) },
+    ...(lengthscale ? [{ label: 'Length scale ℓ', cells: runs.map(lengthscale) }] : []),
     ...(noisy && noise ? [{ label: 'Measurement noise', cells: runs.map(noise) }] : []),
     ...(noisy && answer ? [{ label: "Answer (model's pick under noise)", lead: true, cells: runs.map(answer) }] : []),
     { label: 'Water used', cells: runs.map(water) },

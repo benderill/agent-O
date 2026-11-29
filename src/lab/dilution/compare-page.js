@@ -75,6 +75,8 @@ function drawSummary(runs, shared) {
   const rows = summaryRows(runs, {
     surrogate: (r) => getSurrogate(r.settings.surrogate).label,
     acquisition: (r) => (getSurrogate(r.settings.surrogate).random ? 'None (random search)' : describeSettings(r.settings).split(' + ')[1]),
+    // S5: "auto" with the last fitted value in brackets, or the value set; none for random search.
+    lengthscale: (r) => (getSurrogate(r.settings.surrogate).random ? 'none (no model)' : (r.settings.lengthscale ?? 'auto') === 'auto' ? `auto${r.fittedLengthscale ? ` (${Number(r.fittedLengthscale).toFixed(2)})` : ''}` : Number(r.settings.lengthscale).toFixed(2)),
     water: (r) => `${r.waterUsed.toFixed(1)} ml`,
     dye: (r) => `${r.dyeUsed.toFixed(1)} ml`,
     refills: (r) => Object.entries(r.refills).filter(([, v]) => v > 0).map(([k, v]) => `${v} ${k}`).join(', ') || 'none',

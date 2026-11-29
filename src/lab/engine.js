@@ -50,7 +50,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
   const emit = (ev, data = {}) => (listeners[ev] || []).forEach((cb) => cb(data));
   const supplies = createSupplies(config.capacity, { lowFraction: config.lowFraction });
   const vials = [{ ...config.targetVial }, ...Array.from({ length: config.testVials }, () => ({}))];
-  let settings = { surrogate: 'gp-rbf', acquisition: 'ei', params: defaultParams(getAcquisition('ei')), sameStart: true, noise: 0, noiseTold: true };
+  let settings = { surrogate: 'gp-rbf', acquisition: 'ei', params: defaultParams(getAcquisition('ei')), sameStart: true, noise: 0, noiseTold: true, lengthscale: 'auto' };
   let state = 'idle';
   let opt = null;
   let pending = null; // the prepared test: { n, vial, x, script, needs, done }
@@ -90,7 +90,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
       ? config.startPoints.map((x) => [...x])
       : latinHypercube(n0, problem.inputs.length, mulberry32(seed)).map((u) => fromUnit(problem, u));
     noiseRng = mulberry32((Math.imul(seed, 2654435761) ^ 0x5bd1e995) >>> 0);
-    opt = new Optimizer({ problem, initX: startX, modelNoise: modelNoise(), incumbent: settings.noise > 0 ? 'mean' : 'observed', budget: config.budget, seed, surrogate: settings.surrogate, acquisition: settings.acquisition, params: settings.params });
+    opt = new Optimizer({ problem, initX: startX, lengthscale: settings.lengthscale === 'auto' ? undefined : settings.lengthscale, modelNoise: modelNoise(), incumbent: settings.noise > 0 ? 'mean' : 'observed', budget: config.budget, seed, surrogate: settings.surrogate, acquisition: settings.acquisition, params: settings.params });
     runStart = { used: supplies.used(), refills: supplies.refills() };
     pending = null;
     startCleared = false;
@@ -126,7 +126,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
         const model = opt.surrogate.random ? null : opt.model();
         if (!model) emit('random', point(x)); // no model (random search): a random pick
         else {
-          emit('fit', { surrogate: settings.surrogate, kernel: KERNEL[settings.surrogate] || opt.surrogate.label, lengthscale: model.lengthscale, jitter: GP_JITTER, noise: opt.modelNoise, n: opt.data.length });
+          emit('fit', { surrogate: settings.surrogate, kernel: KERNEL[settings.surrogate] || opt.surrogate.label, lengthscale: model.lengthscale, lengthscaleSet: Boolean(opt.lengthscale), jitter: GP_JITTER, noise: opt.modelNoise, n: opt.data.length });
           emit('acq', { acquisition: settings.acquisition, label: opt.acquisition.id.toUpperCase(), best: opt.incumbentValue(), ...point(x), value: p.score });
           for (const b of bounds(x)) emit('bound', { ...b, acquisitionLabel: opt.acquisition.label, dims: problem.inputs.length });
         }
@@ -281,6 +281,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     const nextS = { ...settings, ...s };
     getSurrogate(nextS.surrogate);
     const acq = getAcquisition(nextS.acquisition);
+    if (!(nextS.lengthscale === 'auto' || (Number.isFinite(nextS.lengthscale) && nextS.lengthscale > 0))) throw new Error(`lengthscale must be 'auto' or a positive number, got ${nextS.lengthscale}`);
     if (s.acquisition && s.acquisition !== settings.acquisition && !s.params) nextS.params = defaultParams(acq);
     settings = nextS;
     if (state === 'idle') problem = makeProblem(settings); // the plots show the next run's range
@@ -298,6 +299,8 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
       xs: opt ? opt.history.map((h) => [...h.x]) : [],
       ys: opt ? opt.history.map((h) => h.y) : [],
       best: opt && opt.best ? opt.best.y : null,
+      // The GP's length scale in the last fit (chosen by the data with 'auto', else the one set); null without a model.
+      fittedLengthscale: opt && !opt.surrogate.random && opt.model() ? opt.model().lengthscale : null,
       // Under noise the answer is the model's pick (lowest model mean), not the lowest reading.
       ...(settings.noise > 0 && opt ? { modelPick: pickOf(opt) } : {}),
       used: runStart ? diff(used, runStart.used) : {},
