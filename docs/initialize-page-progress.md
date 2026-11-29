@@ -21,8 +21,8 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 | B7 | All checks, screenshots, report section | 70c9018 | None. |
 | C2 | Acquisition figure on the log axis | dcb3a39 | None. |
 | C3 | Method figure on the shared axis | deba3cf | None. |
-| C4 | Axis audit (docs/axis-audit.md) and the source-scan test | (next commit) | Lab, older workspace and lesson axes listed in open-issues (decision 24). |
-| Final | Every page shows the same ticks | | |
+| C4 | Axis audit (docs/axis-audit.md) and the source-scan test | 3c34542 | Lab, older workspace and lesson axes listed in open-issues (decision 24). |
+| Final | Every page shows the same ticks | (follow-up commit) | None. |
 
 ## Decisions
 
@@ -68,3 +68,4 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 Source-scan test idea: every file under src/site that draws a water x position (uses waterToU/uToWater, a "water (ml" title, or px from ml) must import ./water-axis.js; files that only show vials (vial-strip.js, home-scene.js) and the axis module itself are exempt. Today acq-figure.js, method-figure.js, init-figure.js, init-designs.js and init-state.js import it.
 24. **C4: three places show water without saying log and were left as they are**: the lab Run and Compare plots (log scale, titled "Water added (ml)"; the lab was not to be changed), the older workspace and the older lesson (both linear). They are in docs/axis-audit.md and open-issues.md for you to decide.
 25. **C4: the source scan** fails if a file under src/site uses waterToU, uToWater, WATER_TICKS or a log-scale water title without importing ./water-axis.js, writes its own log1p mapping, or quotes the old tick lists.
+26. **Final check, in the browser** (npm run check, page "water-ticks"): on problems.html, initialize.html and acquisition.html every water figure's tick labels read 0, 1, 3, 10, 30 (WATER_TICKS), every water axis title says "log scale", and the log-axis note appears exactly once per page. The lab's ticks are the same by construction (tested in tests/site-water-axis.test.js: WATER_TICKS equals ticksFor(WATER_INPUT)).

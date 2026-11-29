@@ -38,6 +38,7 @@ const PAGES = [
   { name: 'problems-selected', path: 'problems.html?problem=mixing' },
   { name: 'initialize', path: 'initialize.html', act: actInitialize },
   { name: 'design', path: 'design.html', act: actDesign },
+  { name: 'water-ticks', path: 'problems.html', act: actTicks },
   { name: 'model', path: 'model.html' },
   { name: 'acquisition', path: 'acquisition.html', act: actAcquisition },
   { name: 'lesson', path: 'lessons/surrogate-acquisition.html', layoutKnown: true }, // see docs/open-issues.md
@@ -343,6 +344,29 @@ async function actInitialize(page, url) {
   if (narrow.small.length) bad.push(`390 px: text under 11 px: ${narrow.small.join('; ')}`);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.click('#resetPicks');
+  return bad;
+}
+
+/** Final check of the Initialize job: every site figure with water on the x axis shows the same ticks as the lab. */
+async function actTicks(page, url) {
+  const bad = [];
+  const { WATER_TICKS } = await import('../src/site/water-axis.js');
+  const want = WATER_TICKS.join(',');
+  const pages = [
+    ['problems.html', '.method-svg', 'text.mf-tick[text-anchor="middle"]'],
+    ['initialize.html', '.init-svg', 'text.if-tick[text-anchor="middle"]'],
+    ['acquisition.html', '#modelPanel svg', 'text.tick[text-anchor="middle"]'],
+  ];
+  for (const [path, svgSel, tickSel] of pages) {
+    await page.goto(url.replace(/[^/]*$/, path), { waitUntil: 'networkidle' });
+    const sets = await page.$$eval(svgSel, (svgs, sel) => svgs.map((s) => [...s.querySelectorAll(sel)].map((t) => t.textContent).join(',')), tickSel);
+    if (!sets.length) bad.push(`${path}: no water figure found`);
+    for (const s of sets) if (s !== want && s !== `${want},${want}`) bad.push(`${path}: ticks ${s}, expected ${want}`);
+    const titles = await page.$$eval(`${svgSel} text`, (ts) => ts.map((t) => t.textContent).filter((x) => /water/i.test(x) && /\(ml/.test(x)));
+    if (titles.some((t) => !/log scale/.test(t))) bad.push(`${path}: a water axis title without "log scale": ${titles}`);
+    const notes = await page.locator('.axis-note').count();
+    if (notes !== 1) bad.push(`${path}: the log-axis note should show once (${notes})`);
+  }
   return bad;
 }
 
