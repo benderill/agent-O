@@ -138,3 +138,22 @@ wide everywhere, the opposite of "wide where you did not test". So after the fir
 prior with that test as a dot. Students may expect the model to react to the first click. If it should, the page
 needs a fixed prior scale (for example the illustrative sd of 15) instead of the engine's data-scaled one, and that
 would no longer be the engine's model.
+
+## Model page (step 3)
+
+model.html is now the real page, built in steps M1 to M8; steps, commits and decisions are in
+[model-page-progress.md](model-page-progress.md).
+
+- **1 More tests, less uncertainty:** a sandbox on the log water axis. Start from 4 Sobol, Latin hypercube or random tests, or click or type your own (diamonds, numbered; design tests are numbered circles), up to 12. x* can be dragged, moved with the keys or typed. Controls for ℓ, the kernel, noise and the spoiler. A doubt meter (share of the prior doubt removed) with the 90% challenge. One test shows the prior and a hint; the model starts at two.
+- **2 The mechanics of a Gaussian process:** the seven steps as a flowchart (box 7 shows μ and σ at x*), the code of downloads/gp_posterior.py with numbered badges and the live ℓ and noise, the printed w, μ̂ and (μ, σ) before -> after the last test, Undo last test, and the full script to download. src/site/posterior-steps.js is the displayed maths; a test holds it to createGP to 1e-9, and another to the Python to 1e-6.
+- **3 The hyperparameters:** both kernels in MathML with a live similarity plot, prior samples for ℓ 0.08, 0.25 and 0.6, too short / chosen / too long panels on the sandbox's tests (the middle one is the engine's own choice), noise ignored against noise told, Let the data choose, and links to Compare.
+- **4 Check yourself:** five questions, with explanations and review links, a score and Try again.
+
+Checked in the browser at 1280, 1024, 768 and 390 px (no sideways scroll; blocks stack under 800 px; no text under
+11 px at 390 px), with the keyboard only (adding, moving and removing tests, x*, the quiz) and with reduced motion.
+Screenshots: ,  (Sobol and a test at 12 ml) and  (90% reached).
+
+**What I am least sure about: the step numbers in the code window.** The Python file, kept verbatim as asked, numbers
+its blocks 1, 2, 3 (k*), 4 (Cholesky), 6/7 and 8; the flowchart numbers them 1, 2, 3 (Cholesky), 4 (k*), 5, 6, 7. The
+code window puts the flowchart's number in a badge on each block, so the block commented "Step 3" carries badge 4.
+That is accurate but may confuse a student; renumbering the Python comments (or the flowchart) would remove it.

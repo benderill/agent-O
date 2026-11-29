@@ -102,7 +102,8 @@ Next build, N2 to N5 (decided while working; also in docs/next-build-progress.md
 - **P7: the acquisition figure runs on 0 to 30 ml**, the problem's own range, not the lab's default 0.1 to 29 ml; the starting tests are written for 0 to 30 ml.
 - **P7: score panels are stacked under the model panel**, sharing its x axis, so the dashed pick lines line up; "three small panels below it" was read as three rows.
 - **P7: MathML rendering differs between browsers**; each formula also has a plain-text line.
-- The Model page figures must use src/site/water-axis.js (log axis, WATER_TICKS).
+- The Model page figures use src/site/water-axis.js (log axis, WATER_TICKS); done in the Model page job.
+- **Model page: the Python file and the flowchart number the steps differently** (docs/model-page-progress.md, decision 13). For you to decide.
 - **Water axes that do not say log** (docs/axis-audit.md): the lab Run and Compare plots are on the log1p scale but titled "Water added (ml)" (the lab was not to be changed in the Initialize job; a one-word title change in src/lab/dilution/plots.js would fix it). The older workspace (app.html, src/ui/plots.js) and the older lesson (lessons/surrogate-acquisition.html) draw water on a linear axis. For you to decide.
 
 Problems found by the quality checks (`npm run check`) that are not fixed yet.

@@ -474,6 +474,27 @@ async function actModel(page, url) {
   if ((await page.locator('#quizScore').innerText()) !== 'You got 4 of 5.' || !(await page.locator('#quizAgain').isVisible())) bad.push(`score: ${await page.locator('#quizScore').innerText()}`);
   await page.click('#quizAgain');
   if ((await page.locator('#quiz input:checked').count()) || (await page.locator('#quizScore').innerText()) || (await page.locator('#quizAgain').isVisible())) bad.push('Try again clears');
+  // M8: 1280, 1024, 768 and 390 px: nothing scrolls sideways; under 800 px the two-column blocks stack.
+  await page.click('[data-design="sobol"]');
+  for (const w of [1280, 1024, 768, 390]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    const o = await page.evaluate(() => {
+      const cols = (sel) => getComputedStyle(document.querySelector(sel)).gridTemplateColumns.split(' ').length;
+      return { side: document.documentElement.scrollWidth - document.documentElement.clientWidth, sandbox: cols('.sandbox-cols'), mech: cols('.mech-cols'), top: cols('.hyper-top'), three: cols('.three-plots'), two: cols('.two-plots'), quiz: cols('.quiz') };
+    });
+    if (o.side > 1) bad.push(`${w} px: the page scrolls sideways by ${o.side}px`);
+    const stacked = [o.sandbox, o.mech, o.top, o.three, o.two, o.quiz].every((c) => c === 1);
+    if (w < 800 && !stacked) bad.push(`${w} px: every two-column block should stack ${JSON.stringify(o)}`);
+    if (w >= 1024 && (o.sandbox !== 2 || o.three !== 3)) bad.push(`${w} px: wide layout expected ${JSON.stringify(o)}`);
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  // prefers-reduced-motion: the doubt bar does not animate.
+  const rctx = await page.context().browser().newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
+  const rp = await rctx.newPage();
+  await rp.goto(url, { waitUntil: 'networkidle' });
+  const tr = await rp.evaluate(() => getComputedStyle(document.getElementById('doubtFill')).transitionDuration);
+  if (tr !== '0s') bad.push(`reduced motion: the doubt bar still animates (${tr})`);
+  await rctx.close();
   // 390 px: no sideways scroll, nothing under 11 px.
   await page.click('[data-design="lhs"]');
   await page.setViewportSize({ width: 390, height: 860 });

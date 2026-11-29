@@ -24,7 +24,10 @@ const STATES = [
   { name: 'initialize-picked', path: 'initialize.html', widths: [1280, 390], act: async (p) => { for (const [i, v] of ['1', '4', '12', '25'].entries()) { await p.fill(`#pickIn${i}`, v); await p.locator(`#pickIn${i}`).dispatchEvent('change'); } } },
   { name: 'initialize-six', path: 'initialize.html', widths: [1280, 390], act: (p) => p.locator('#nSlider').fill('6') },
   { name: 'design', path: 'design.html' },
-  { name: 'model', path: 'model.html' },
+  // The Model page (docs/model-page-progress.md): default, after Sobol and a test at 12 ml, after reaching 90%.
+  { name: 'model', path: 'model.html', widths: [1280, 390] },
+  { name: 'model-picked', path: 'model.html', widths: [1280, 390], act: async (p) => { await p.click('[data-design="sobol"]'); await p.fill('#addMl', '12'); await p.press('#addMl', 'Enter'); } },
+  { name: 'model-90', path: 'model.html', widths: [1280, 390], act: async (p) => { await p.click('[data-design="sobol"]'); for (const v of ['12', '0.5', '3', '20', '29', '1.5']) { await p.fill('#addMl', v); await p.press('#addMl', 'Enter'); } } },
   { name: 'acquisition', path: 'acquisition.html' },
   { name: 'acquisition-after-run', path: 'acquisition.html', act: (p) => p.click('#run-ei') },
 ];

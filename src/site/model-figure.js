@@ -61,7 +61,7 @@ export function sandboxSvg({ tests = [], model = null, xStar = 9, stats = null, 
   const readout = `x* = ${ml1(xStar)} ml${stats ? `: μ ${ml1(stats.mu)}, σ ${ml1(stats.sd)}` : ''}`;
   const xstar = `<g class="mm-xstar" role="slider" tabindex="0" aria-label="x*, the point the calculation looks at" aria-valuemin="${BOUNDS[0]}" aria-valuemax="${BOUNDS[1]}" aria-valuenow="${ml1(xStar)}" aria-valuetext="${esc(readout)}">` +
     `<line class="mm-xstar-line" x1="${f1(xs)}" x2="${f1(xs)}" y1="${TOP}" y2="${BOTTOM}"/><rect class="mm-xstar-handle" x="${f1(xs - 14)}" y="${BOTTOM - 26}" width="28" height="22" rx="4"/><text class="mm-xstar-text" x="${f1(xs)}" y="${BOTTOM - 10}" text-anchor="middle">x*</text></g>` +
-    `<text class="mm-readout" x="${L + 6}" y="${TOP + 14}" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">${esc(readout)}</text>`;
+    `<text class="mm-readout" x="${R - 6}" y="${TOP + 14}" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">${esc(readout)}</text>`;
   const hintText = hint ? `<text class="mm-hint" x="${(L + R) / 2}" y="${TOP + 34}" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">${esc(hint)}</text>` : '';
   const aria = model
     ? `The model fitted to ${tests.length} tests: mean and band (mean ± 2σ) over 0.1 to 29 ml of water, with the tests and x* at ${ml1(xStar)} ml.`

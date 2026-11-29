@@ -21,4 +21,6 @@ separate matter and are not covered here.
 | Surrogate and acquisition canvases | lessons/surrogate-acquisition.html | inline script, `sx = x / WMAX` | **Linear** in ml (the model uses log1p inside) | own | **No** (open issue; the lesson is self-contained) |
 | Mapping table | ax/dilution.html | — | — | — | Text "Water (ml), 0 to 30", no figure |
 | Robot scene, vial strip | index.html, problems.html | src/site/home-scene.js, src/site/vial-strip.js | Vials, no axis | — | Not an axis |
-| Model page | model.html | — | — | — | No figure yet. Its figures must use water-axis.js (open issue). |
+| Sandbox (model, band, tests, x*) | model.html | src/site/model-figure.js | log1p (water-axis.js) | WATER_TICKS | Yes, note once under the plot |
+| Prior samples, length scale panels, noise panels | model.html | src/site/model-figure.js | log1p (water-axis.js) | WATER_TICKS | Yes |
+| Similarity against distance | model.html | src/site/model-figure.js | distance on the u axis, 0 to 1 (not water) | 0, 0.25, 0.5, 0.75, 1 | Not a water axis |
