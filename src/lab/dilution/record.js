@@ -1,7 +1,6 @@
 // The dilution run record kept by the Compare tab (docs/lab-spec.md, Compare tab):
 // { id, slot, source: 'lab' | 'quick', settings: { surrogate, acquisition, params, design: 'fixed', budget },
 //   waters[10], ys[10], dyeUsed, waterUsed, refills: { dye, water }, savedAt }
-// N2 added settings.equipment and settings.range.
 // id, slot and savedAt are added by the run store when the record is saved.
 import { DILUTION_LAB } from './config.js';
 
@@ -18,8 +17,6 @@ export function toRecord(summary, source) {
       params: { ...s.params },
       design: s.sameStart === false ? 'seeded' : 'fixed',
       budget: DILUTION_LAB.budget,
-      ...(s.equipment ? { equipment: { ...s.equipment } } : {}),
-      ...(summary.bounds ? { range: [...summary.bounds[0]] } : {}),
       // N4: noise (only when there was some) and the seed that drew it, so the run can be repeated.
       ...(s.noise > 0 ? { noise: s.noise, noiseTold: s.noiseTold !== false, seed: summary.seed } : {}),
     },

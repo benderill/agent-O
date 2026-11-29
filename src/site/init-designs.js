@@ -1,15 +1,14 @@
 // The four ways to pick the first tests, as shown on initialize.html. Pure functions, no DOM.
 // Fixed and Latin hypercube are what the lab offers; Random and Sobol exist only as pictures on this page (they are
 // not added to the lab). Positions are chosen on the unit axis and mapped to ml with the site's water axis
-// (src/site/water-axis.js, the lab's log1p scale), then kept inside the equipment's range.
+// (src/site/water-axis.js, the lab's log1p scale), then kept inside the sandbox range (BOUNDS).
 import { mulberry32 } from '../core/rng.js';
 import { latinHypercube } from '../optimizer.js';
 import { DILUTION_LAB } from '../lab/dilution/config.js';
-import { DEFAULT_EQUIPMENT, hardwareRange } from '../lab/dilution/equipment.js';
 import { waterToU, uToWater } from './water-axis.js';
 
-/** The equipment's water range, [0.1, 29] ml by default. */
-export const BOUNDS = hardwareRange(DEFAULT_EQUIPMENT, DILUTION_LAB.dyePerTest);
+/** The water amounts the site's sandboxes accept (Initialize and Model pages): 0.1 to 29 ml. */
+export const BOUNDS = Object.freeze([0.1, 29]);
 export const N_MIN = 2;
 export const N_MAX = 6;
 

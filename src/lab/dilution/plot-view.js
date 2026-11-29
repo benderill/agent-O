@@ -18,7 +18,7 @@ export function mountPlots(lab, { surPlot, acqPlot, acqSection, showAnswer }) {
     const a = opt && !random && h.length >= 2 ? opt.analyze(GRID.map((u) => [u])) : null;
     const done = lab.state === 'done' || (lab.state === 'idle' && h.length === lab.config.budget);
     const showTarget = showAnswer.checked || done;
-    // The drawn run's water range; before any run, the next run's (it follows the equipment and the search range).
+    // The drawn run's water range (the problem's own, 0 to 30 ml).
     const input = (opt ? opt.problem : lab.problem).inputs[0];
     const pick = a && opt.incumbentRule === 'mean' ? opt.modelPick() : null;
     const nextU = next != null && !done ? waterToU(next, input) : null;

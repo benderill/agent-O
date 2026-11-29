@@ -67,28 +67,27 @@ test('S2: the vial strip: five vials (1, 3, 7, 15, 30 ml), labels, the target vi
 test('S3: seven Define tiles and three Initialize tiles, with the values of the lab configuration', async () => {
   const { defineTiles, initTiles, tilesHtml, DEFAULT_NOISE } = await import('../src/site/problem-tiles.js');
   const { DILUTION_LAB } = await import('../src/lab/dilution/config.js');
-  const { DEFAULT_EQUIPMENT } = await import('../src/lab/dilution/equipment.js');
   const { makeDilutionProblem, createDilutionLab } = await import('../src/lab/dilution/lab.js');
   const { NOISE_MAX } = await import('../src/lab/dilution/noise-controls.js');
   const d = defineTiles();
   assert.deepEqual(d.map((t) => [t.label, t.value, t.hint]), [
     ['Input', 'Water', 'ml, one number'],
-    ['Lower bound', '0.1 ml', 'pipette minimum'],
-    ['Upper bound', '29 ml', 'vial minus 1 ml of dye'],
+    ['Lower bound', '0 ml', 'no water at all'],
+    ['Upper bound', '30 ml', 'searched in full'],
     ['Measured', 'ΔE', 'color distance'],
     ['Objective', 'Minimize', 'lowest ΔE wins'],
     ['Budget', '10 tests', 'one vial each'],
     ['Noise', 'Off', 'optional, sd 0 to 3'],
   ]);
   // The same numbers as the lab's own defaults.
-  const input = makeDilutionProblem({ equipment: DEFAULT_EQUIPMENT }).inputs[0];
+  const input = makeDilutionProblem().inputs[0];
   assert.equal(d[1].value, `${input.min} ml`);
   assert.equal(d[2].value, `${input.max} ml`);
   assert.equal(d[5].value, `${DILUTION_LAB.budget} tests`);
   assert.equal(createDilutionLab().settings.noise, DEFAULT_NOISE);
   assert.equal(NOISE_MAX, 3);
   // A different configuration changes the tiles (nothing is hard-coded).
-  const other = defineTiles({ ...DILUTION_LAB, budget: 12, dyePerTest: 2 }, { vialSize: 20, pipetteMin: 0.5 });
+  const other = defineTiles({ ...DILUTION_LAB, budget: 12 }, { min: 0.5, max: 18 });
   assert.deepEqual(other.slice(1, 3).map((t) => t.value).concat(other[5].value), ['0.5 ml', '18 ml', '12 tests']);
   const i = initTiles();
   assert.deepEqual(i.map((t) => [t.label, t.value, t.hint]), [

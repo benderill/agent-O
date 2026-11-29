@@ -4,7 +4,7 @@
 import { uToWater } from './water-axis.js';
 import { clampMl } from './init-designs.js';
 
-const tidy = (ml) => Math.round(clampMl(ml) * 10) / 10; // inside the equipment range, to 0.1 ml like the inputs
+const tidy = (ml) => Math.round(clampMl(ml) * 10) / 10; // inside the sandbox range, to 0.1 ml like the inputs
 const ml = (v) => `${String(v)} ml`;
 
 /** A click at u (0 to 1 on the water axis): a new test at uToWater(u), unless N tests are placed already. */

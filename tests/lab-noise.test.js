@@ -26,7 +26,7 @@ function run(settings, seed) {
 
 test('noise 0 reproduces the runs recorded before N2 exactly (no draws)', () => {
   for (const b of baseline.runs) {
-    const r = runCampaign({ ...b.settings, bounds: [[0, 30]], noise: 0 });
+    const r = runCampaign({ ...b.settings, noise: 0 });
     assert.deepEqual(r.ys, b.ys);
     assert.deepEqual(r.waters, b.waters);
     assert.equal(r.settings.noise, undefined, 'no noise field in the record without noise');
@@ -163,6 +163,6 @@ test('N4 report: 20 seeds at noise 1.5, the told model picks closer to 11 ml tha
   const { noiseReport } = await import('../scripts/noise-report.mjs');
   const r = noiseReport({ noise: 1.5, seeds: 20 });
   assert.ok(r.told.medianPickOffMl < r.notTold.medianPickOffMl, JSON.stringify(r));
-  assert.equal(Number(r.told.medianPickOffMl.toFixed(2)), 0.4);
-  assert.equal(Number(r.notTold.medianPickOffMl.toFixed(2)), 0.78);
+  assert.equal(Number(r.told.medianPickOffMl.toFixed(2)), 0.31); // on the lab's fixed 0 to 30 ml (0.40 on the old 0.1 to 29 ml default)
+  assert.equal(Number(r.notTold.medianPickOffMl.toFixed(2)), 0.74); // (0.78 before)
 });

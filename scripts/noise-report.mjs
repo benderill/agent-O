@@ -34,6 +34,6 @@ export function noiseReport({ noise: sd = noise, seeds: n = seeds } = {}) {
 
 if (process.argv[1] && process.argv[1].endsWith('noise-report.mjs')) {
   const r = noiseReport();
-  console.log(`noise sd ${noise}, ${seeds} seeds, GP RBF + EI, default equipment`);
+  console.log(`noise sd ${noise}, ${seeds} seeds, GP RBF + EI, water 0 to 30 ml`);
   for (const [k, v] of Object.entries(r)) console.log(`${k.padEnd(8)} median |pick - 11| = ${v.medianPickOffMl.toFixed(2)} ml, median true distance at pick = ${v.medianPickTrueDistance.toFixed(2)}, median |best seen - 11| = ${v.medianBestSeenOffMl.toFixed(2)} ml, worst |pick - 11| = ${v.worstPickOffMl.toFixed(2)} ml`);
 }

@@ -42,19 +42,6 @@ export function scriptNeeds(script) {
   return need;
 }
 
-/**
- * The fixed starting design scaled into the run's bounds with the same relative positions: lo + frac * (hi - lo),
- * where frac is each point's position in the range it was written for (config.startBase), rounded to 2 decimals.
- */
-export function scaleStart(points, base, inputs) {
-  return points.map((x) => x.map((v, i) => {
-    const [b0, b1] = base[i];
-    const { min, max } = inputs[i];
-    const frac = (v - b0) / (b1 - b0);
-    return Math.round((min + frac * (max - min)) * 100) / 100;
-  }));
-}
-
 export function createLab({ makeProblem, config, buildScript, camera }) {
   // The problem is rebuilt from the settings when a run starts (an experiment can tie bounds to its settings).
   let problem = makeProblem({});
@@ -100,7 +87,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     problem = makeProblem(settings);
     const n0 = config.startPoints.length;
     startX = settings.sameStart
-      ? (config.startBase ? scaleStart(config.startPoints, config.startBase, problem.inputs) : config.startPoints.map((x) => [...x]))
+      ? config.startPoints.map((x) => [...x])
       : latinHypercube(n0, problem.inputs.length, mulberry32(seed)).map((u) => fromUnit(problem, u));
     noiseRng = mulberry32((Math.imul(seed, 2654435761) ^ 0x5bd1e995) >>> 0);
     opt = new Optimizer({ problem, initX: startX, modelNoise: modelNoise(), incumbent: settings.noise > 0 ? 'mean' : 'observed', budget: config.budget, seed, surrogate: settings.surrogate, acquisition: settings.acquisition, params: settings.params });

@@ -23,15 +23,15 @@ length scale setting (Auto or Manual); a new Run tab layout. Design: `docs/desig
 `docs/design/lab-tabs-board.png`. One commit per step ("lab: S<n> <title>"), wip commits ("lab: S<n> wip") when a
 step is half done; push when `npm test` and `npm run check` pass.
 
-**Now:** S3 (remove the search range and the equipment) is next. Half-finished work: none.
+**Now:** S4 (tabs for the model and the acquisition function) is next. Half-finished work: none.
 
 | Step | What | State | Commit |
 | --- | --- | --- | --- |
 | S0 | Design images and this table | done | b02a057 |
 | S1 | Remove batch (tests per round) | done | 56b6d7c |
-| S2 | Remove start from earlier tests (warm start) | done | (next commit) |
-| S3 | Remove the search range and the equipment | next | |
-| S4 | Tabs for the model and the acquisition function | | |
+| S2 | Remove start from earlier tests (warm start) | done | 68b0fe3 |
+| S3 | Remove the search range and the equipment | done | (next commit) |
+| S4 | Tabs for the model and the acquisition function | next | |
 | S5 | The length scale ℓ as a hyperparameter | | |
 | S6 | Layout of the Run tab | | |
 | S7 | Saved runs, Code tab, docs, report | | |
@@ -45,6 +45,10 @@ step is half done; push when `npm test` and `npm run check` pass.
 5. **S2 by hand.** Reverting dcec082 conflicted in five code files with the noise work (N4), so warm start was removed by hand: the engine's reuse path and [reuse] terminal line, reuse-controls.js and its fieldset, the reused field of records and summaries, the R column, hollow dots and reused rows in Compare, Run now's "Start from earlier tests", the checks and the lab-reuse tests. The range parts of N3.3 stay until S3.
 6. **initData stays in the Optimizer** because the Acquisition, Problems and Model pages use it; its points are now tagged source "prior" (was "reused"), and its test moved to tests/optimizer-initx.test.js.
 7. **The Problems and Initialize tile "Earlier tests: None"** now reads "each run starts fresh" instead of "reuse after a run", since the lab no longer reuses tests.
+8. **S3 by hand**, for the same reason as S2 (the N2 and N3.1 commits overlap the noise work). Gone: equipment.js, equipment-controls.js, range.js, range-controls.js, the validate and setup-line hooks of the dilution lab, startBase and scaleStart (the start is [2, 25, 5, 18] as written), the `bounds` setting that pinned "today's" range, Run now's Lowest/Highest water, the Compare "Search range" row and the "Range … ml" note, and the tests lab-bounds, lab-equipment and lab-range. The run's range is the problem's own, 0 to 30 ml on the log1p axis; DILUTION_LAB.capacity stays { dye: 20, water: 120 }.
+9. **Saved-run fields after S1 to S3**: `settings.batch` (S1), `reused` (S2), `settings.equipment` and `settings.range` (S3) are no longer written; the rest of the record is unchanged. Older records that carry them are dealt with in S7 (a new storage key).
+10. **Baselines**: with the range back at 0 to 30 ml and the start unscaled, the lab again reproduces the runs recorded before N2 exactly: the remaining baseline test (lab-noise, "noise 0 reproduces the runs recorded before N2 exactly") passes without pinning any range. The N4 noise report moved with the range (median distance of the pick from 11 ml: told 0.31 ml, not told 0.74 ml, was 0.40 and 0.78 on 0.1 to 29 ml); its test now pins the new values, and the told model is still clearly better.
+11. **The site pages keep their own sandbox range** (BOUNDS = 0.1 to 29 ml in src/site/init-designs.js, used by the Initialize and Model pages), so those pages' numbers do not change; they no longer import the lab's equipment. The Problems page's Define tiles now show the lab's range from the problem itself: Lower bound "0 ml, no water at all", Upper bound "30 ml, searched in full".
 
 ## Status (N2 to N5, finished)
 - Last completed step: Report.

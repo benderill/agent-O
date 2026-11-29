@@ -11,7 +11,7 @@ test('water to x: log1p scale, the same as the optimizer, from the left edge (0 
   close(waterToX(30), 312);
   close(waterToU(3), Math.log(4) / Math.log(31));
   close(waterToX(3), 34 + (Math.log(4) / Math.log(31)) * 278);
-  const p = makeDilutionProblem({ bounds: [[0, 30]] }); // today's axis
+  const p = makeDilutionProblem(); // today's axis
   for (const w of [0, 0.5, 2, 11, 25, 30]) close(waterToU(w), toUnit(p, [w])[0]);
   for (const w of [0, 1, 7.3, 30]) close(uToWater(waterToU(w)), w);
   assert.deepEqual(X_TICKS, [0, 1, 3, 10, 30]);

@@ -8,7 +8,8 @@ import { getSurrogate } from '../../surrogates/index.js';
 import { describeSettings } from '../ui/slots.js';
 import { progressSvg, HEIGHT } from '../compare-chart.js';
 import { stripSvg, surrogateSvg, waterToU } from './plots.js';
-import { refitRun, runInput } from './refit.js';
+import { refitRun } from './refit.js';
+import { WATER_INPUT } from './plots.js';
 import { PRESETS } from './presets.js';
 import { slotExtra, campaignSettings } from './slot-extra.js';
 import { makeDilutionProblem } from './lab.js';
@@ -30,14 +31,13 @@ function answerOf(run) {
   return { water, value, text: `${water.toFixed(1)} ml (true distance ${value.toFixed(2)})` };
 }
 const noiseText = (r) => (r.settings.noise > 0 ? `sd ${fmt(r.settings.noise)}, model ${r.settings.noiseTold === false ? 'not told' : 'told'}, seed ${r.settings.seed}` : 'none');
-/** Runs share the starting design only when all used the fixed start on the same range. */
+/** Runs share the starting design only when all used the fixed start. */
 const shareStart = (runs) => sharedStart(runs, N_START) && runs.every((r) => r.settings.design === 'fixed');
 const meta = (run) => {
   const best = Math.min(...run.ys);
   const f = firstBelow(run.ys);
-  const range = run.settings.range ? ` Range ${fmt(run.settings.range[0])} to ${fmt(run.settings.range[1])} ml.` : '';
   const noise = run.settings.noise > 0 ? ` Noise ${noiseText(run)}; model's pick ${answerOf(run).text}.` : '';
-  return `${run.ys.length} of ${N} tests.${range}${noise} Best color distance ${best.toFixed(2)}${f ? `, below 2 from test ${f}` : ', never below 2'}.`;
+  return `${run.ys.length} of ${N} tests.${noise} Best color distance ${best.toFixed(2)}${f ? `, below 2 from test ${f}` : ', never below 2'}.`;
 };
 
 /** The median best-so-far of 20 seeded random-search runs from the same fixed start. Computed once. */
@@ -78,7 +78,6 @@ function drawSummary(runs, shared) {
     water: (r) => `${r.waterUsed.toFixed(1)} ml`,
     dye: (r) => `${r.dyeUsed.toFixed(1)} ml`,
     refills: (r) => Object.entries(r.refills).filter(([, v]) => v > 0).map(([k, v]) => `${v} ${k}`).join(', ') || 'none',
-    range: (r) => { const i = runInput(r); return `${fmt(i.min)} to ${fmt(i.max)} ml`; },
     noise: noiseText,
     answer: (r) => answerOf(r).text,
   });
@@ -91,7 +90,7 @@ const TARGET = DILUTION_LAB.targetVial.water;
 
 function drawStrips(runs) {
   $('strips').innerHTML = runs.map((r) => {
-    const { svg, height } = stripSvg({ waters: r.waters, targetWater: TARGET, input: runInput(r) });
+    const { svg, height } = stripSvg({ waters: r.waters, targetWater: TARGET, input: WATER_INPUT });
     const order = r.waters.map((w, i) => `${i + 1}: ${w.toFixed(1)} ml`).join(', ');
     return `<div class="strip strip-${r.slot}"><h3>Run ${r.slot}</h3><svg viewBox="0 0 320 ${height}" role="img" aria-label="Run ${r.slot} tested, in order: ${order}. The target is ${TARGET} ml.">${svg}</svg></div>`;
   }).join('') + `<p class="note">The dotted line is the target, ${TARGET} ml of water.</p>`;
@@ -124,7 +123,7 @@ function refresh() {
   }
 }
 
-// Run now: the slot's settings, its search range, and optionally the tests of another slot's run.
+// Run now: the slot's settings.
 const runNow = (settings) => runCampaign(campaignSettings(settings, (slot) => store.get(slot)));
 const slots = mountSlots($('slots'), { store, runNow, meta, onChange: refresh, extra: slotExtra });
 

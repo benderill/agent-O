@@ -1,7 +1,7 @@
 // The read-only tiles of "1 Define" and "2 Initialize" on problems.html. Values come from the lab's configuration
-// (DILUTION_LAB, the default equipment and the noise slider's range), not from the page.
+// (DILUTION_LAB, the problem's water range and the noise slider's range), not from the page.
 import { DILUTION_LAB } from '../lab/dilution/config.js';
-import { DEFAULT_EQUIPMENT, hardwareRange } from '../lab/dilution/equipment.js';
+import { getProblem, instantiate } from '../problems/index.js';
 import { NOISE_MAX } from '../lab/dilution/noise-controls.js';
 
 /** The engine's default measurement noise (src/lab/engine.js; tests/site-problems-page.test.js checks it). */
@@ -11,12 +11,12 @@ const fmt = (v) => String(Number(v.toFixed(2)));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 /** The seven Define tiles for the dilution problem: [{ label, value, hint }]. */
-export function defineTiles(cfg = DILUTION_LAB, equipment = DEFAULT_EQUIPMENT) {
-  const [lo, hi] = hardwareRange(equipment, cfg.dyePerTest);
+export function defineTiles(cfg = DILUTION_LAB, input = instantiate(getProblem(cfg.problemId)).inputs[0]) {
+  const [lo, hi] = [input.min, input.max];
   return [
     { label: 'Input', value: 'Water', hint: 'ml, one number' },
-    { label: 'Lower bound', value: `${fmt(lo)} ml`, hint: 'pipette minimum' },
-    { label: 'Upper bound', value: `${fmt(hi)} ml`, hint: `vial minus ${fmt(cfg.dyePerTest)} ml of dye` },
+    { label: 'Lower bound', value: `${fmt(lo)} ml`, hint: 'no water at all' },
+    { label: 'Upper bound', value: `${fmt(hi)} ml`, hint: 'searched in full' },
     { label: 'Measured', value: 'ΔE', hint: 'color distance' },
     { label: 'Objective', value: 'Minimize', hint: 'lowest ΔE wins' },
     { label: 'Budget', value: `${cfg.budget} tests`, hint: 'one vial each' },

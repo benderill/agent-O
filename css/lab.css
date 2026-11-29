@@ -187,10 +187,8 @@ table.summary tr.lead th, table.summary tr.lead td { font-weight: 600; color: va
 .locked-why { font-size: 13px; color: var(--warn); }
 .group .param { max-width: none; margin-top: 0; }
 
-/* N3.1 Search range */
+/* Number fields and stacked sub-groups */
 .sub + .sub { margin-top: 8px; padding-top: 12px; border-top: 1px dashed var(--dove); }
 .field input[type=number] { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); color: var(--slate); font: inherit; font-size: 14px; width: 100%; box-sizing: border-box; }
 .field input[type=number]:disabled { background: var(--field); opacity: 0.75; }
 .field input[aria-invalid=true] { border-color: var(--danger); }
-.suggest { display: flex; flex-wrap: wrap; gap: 8px; }
-.suggest .btn { min-height: 44px; }

@@ -12,8 +12,6 @@ import { mountPlots } from './plot-view.js';
 import { createScene, describeAction } from './scene.js';
 import { mountTerminal } from '../ui/terminal.js';
 import { mountReadouts } from '../ui/readouts.js';
-import { mountEquipment } from './equipment-controls.js';
-import { mountSearchRange } from './range-controls.js';
 import { mountNoise, mountNoiseTold } from './noise-controls.js';
 
 const $ = (id) => document.getElementById(id);
@@ -78,12 +76,9 @@ mountOptimizerControls(lab, runner, {
   compareHref: 'dilution-compare.html',
 });
 
-// Changing the equipment resets the search range to the new full range; both redraw the plots' axis.
-const searchRange = mountSearchRange(lab, $('searchRange'), { onChange: () => plots.draw() });
 const told = mountNoiseTold(lab, $('toldField'));
 mountNoise(lab, $('noiseSet'), { onChange: () => told.render() });
 $('surrogate').addEventListener('change', () => told.render());
-mountEquipment(lab, $('equipment'), { onChange: () => { searchRange.reset(); plots.draw(); } });
 
 mountBenchControls(lab, { gauges: $('gauges'), buttons: $('benchButtons'), banner: $('supplyBanner') }, {
   onStep: standIn ? null : () => scene.step(),

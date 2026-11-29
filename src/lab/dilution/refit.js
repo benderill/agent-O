@@ -5,13 +5,10 @@ import { waterToU, WATER_INPUT } from './plots.js';
 
 export const GRID = Array.from({ length: 121 }, (_, i) => i / 120);
 
-/** The water input of a saved run (its range, or today's 0 to 30 ml for older records). */
-export const runInput = (run) => (run.settings.range ? { min: run.settings.range[0], max: run.settings.range[1], scale: 'log1p' } : WATER_INPUT);
-
-/** run: { settings: { surrogate, range? }, waters, ys }. Returns the data surrogateSvg draws. */
+/** run: { settings: { surrogate }, waters, ys }. Returns the data surrogateSvg draws. */
 export function refitRun(run) {
   const sur = getSurrogate(run.settings.surrogate);
-  const input = runInput(run);
+  const input = WATER_INPUT;
   const points = [...run.waters.map((w, i) => ({ u: waterToU(w, input), y: run.ys[i], n: i + 1, water: w }))];
   if (sur.random) return { us: GRID, random: true, points, input };
   // Under noise, refit the way the run did: told about the noise (noiseSd) or not (jitter only).

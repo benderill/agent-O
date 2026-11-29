@@ -67,5 +67,5 @@ export function uncertaintyState(um, n) {
   return { percent: Math.round(um * 100), reached, line: reached ? `Reached 90% with ${n} tests` : `tests used ${n}` };
 }
 
-/** x*: kept inside the equipment range, to 0.1 ml. */
+/** x*: kept inside the sandbox range, to 0.1 ml. */
 export const clampXStar = (ml) => tidy(ml);

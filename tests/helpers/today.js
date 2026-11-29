@@ -1,12 +1,10 @@
-// The lab as it behaved before N2 (water range 0 to 30 ml, so the fixed start is exactly [2, 25, 5, 18]).
-// Tests of engine mechanics pin this so they keep checking the same numbers; new behavior has its own tests.
+// The lab with its fixed water range, 0 to 30 ml (the problem's own), so the fixed start is exactly [2, 25, 5, 18].
+// Kept as a helper so the engine tests read as they did before the lab was simplified.
 import { createDilutionLab } from '../../src/lab/dilution/lab.js';
 
-export const TODAY = Object.freeze({ bounds: [[0, 30]] });
+export const TODAY = Object.freeze({});
 
-/** A dilution lab with today's water range. */
+/** A dilution lab (its range is always 0 to 30 ml). */
 export function todayLab(overrides) {
-  const lab = createDilutionLab(overrides);
-  lab.setSettings({ bounds: [[0, 30]] });
-  return lab;
+  return createDilutionLab(overrides);
 }

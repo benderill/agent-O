@@ -16,9 +16,6 @@ export function runHeadless(makeLab, settings, { seed } = {}) {
     acquisition: settings.acquisition,
     ...(settings.params ? { params: { ...settings.params } } : {}),
     sameStart: settings.design !== 'seeded',
-    ...(settings.equipment ? { equipment: { ...settings.equipment } } : {}),
-    ...(settings.bounds ? { bounds: settings.bounds.map((b) => [...b]) } : {}),
-    ...(settings.searchRange ? { searchRange: [...settings.searchRange] } : {}),
     ...(settings.noise ? { noise: settings.noise, noiseTold: settings.noiseTold !== false } : {}),
   });
   lab.start(seed == null ? {} : { seed });

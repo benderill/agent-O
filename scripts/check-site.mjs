@@ -599,45 +599,6 @@ async function actLab(page, url) {
   await page.click('[data-act="start"]');
   const err = await page.locator('#runLine [role="alert"]').innerText().catch(() => '');
   if (!err.includes('Empty vials')) bad.push(`starting with full vials should point to Empty vials, got "${err}"`);
-  // N2.1: equipment controls, the range they allow, the refusal message, and locking.
-  await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
-  if ((await page.locator('#rangeLine').innerText()) !== 'Water range: 0.1 to 29 ml') bad.push(`default range: ${await page.locator('#rangeLine').innerText()}`);
-  await page.selectOption('#vialSize', '5');
-  if ((await page.locator('#rangeLine').innerText()) !== 'Water range: 0.1 to 4 ml') bad.push(`vial 5 range: ${await page.locator('#rangeLine').innerText()}`);
-  if (!(await page.locator('#eqProblem').innerText()).startsWith('The target needs 11 ml of water, but a 5 ml vial holds at most 4 ml')) bad.push('vial 5 should explain why it cannot reach the target');
-  await page.selectOption('#vialSize', '20');
-  await page.selectOption('#pipetteMin', '1');
-  if ((await page.locator('#rangeLine').innerText()) !== 'Water range: 1 to 19 ml' || (await page.locator('#eqProblem').isVisible())) bad.push('vial 20 with a 1 ml pipette should allow 1 to 19 ml');
-  await page.selectOption('#vialSize', '30');
-  await page.selectOption('#pipetteMin', '0.1');
-  await page.click('[data-act="start"]');
-  await page.waitForFunction(() => window.__lab.state === 'done' || window.__lab.state === 'waiting', null, { timeout: 20000 });
-  await page.evaluate(() => window.__lab.state === 'waiting' && window.__lab.wait.short.forEach((k) => window.__lab.addSupply(k)));
-  await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 20000 });
-  if (!(await page.locator('#vialSize').isDisabled()) || !(await page.locator('#eqLocked').innerText()).includes('Empty vials')) bad.push('equipment should lock until the vials are emptied, with the reason');
-  await page.click('[data-act="empty"]');
-  if (await page.locator('#vialSize').isDisabled()) bad.push('equipment should unlock once idle with empty vials');
-  // N3.1: search range. After the finished run above: the suggestion, applying it, an invalid range, and the reset
-  // when the equipment changes.
-  if ((await page.locator('#rangeLo').inputValue()) !== '0.1' || (await page.locator('#rangeHi').inputValue()) !== '29') bad.push('search range should default to the full hardware range');
-  if (await page.locator('#suggestBtn').isDisabled()) bad.push('Suggest from my tests should be active after a run');
-  await page.click('#suggestBtn');
-  const sugg = await page.locator('#suggestText').innerText();
-  if (!/had a color distance below 10, .* to [\d.]+ ml\.$/.test(sugg)) bad.push(`suggestion text: "${sugg}"`);
-  await page.click('#useSuggest');
-  const applied = await page.evaluate(() => window.__lab.settings.searchRange);
-  if (!applied || !sugg.endsWith(`${applied[0]} to ${applied[1]} ml.`)) bad.push(`the suggestion should be applied as the search range, got ${JSON.stringify(applied)}`);
-  if ((await page.locator('#rangeLo').inputValue()) !== String(applied && applied[0])) bad.push('the fields should show the applied range');
-  await page.fill('#rangeLo', '12');
-  await page.fill('#rangeHi', '13');
-  await page.locator('#rangeHi').press('Enter');
-  await page.locator('#rangeLo').focus();
-  if (!(await page.locator('#rangeProblem').innerText()).includes('at least 2 ml apart')) bad.push('a 1 ml range should be refused with a message');
-  if (await page.locator('[data-act="new"]').count()) await page.click('[data-act="new"]');
-  await page.click('[data-act="start"]');
-  if (!(await page.locator('#runLine [role="alert"]').innerText().catch(() => '')).includes('at least 2 ml apart')) bad.push('Start run should refuse the invalid range');
-  await page.selectOption('#vialSize', '20');
-  if ((await page.locator('#rangeLo').inputValue()) !== '0.1' || (await page.locator('#rangeHi').inputValue()) !== '19' || (await page.locator('#rangeProblem').isVisible())) bad.push('changing the equipment should reset the search range to the new full range');
   // N4.1: the noise slider, 0 to 3 in steps of 0.25, shown as "noise sd 0.75", reaches the settings.
   await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
   if ((await page.locator('#noiseVal').innerText()) !== 'no noise') bad.push(`noise default: ${await page.locator('#noiseVal').innerText()}`);
@@ -697,10 +658,10 @@ async function actLab(page, url) {
   await page.waitForFunction(() => window.__lab.state === 'waiting', null, { timeout: 20000 });
   if ((await tests()) !== 0) bad.push(`no test should run before the starting tests are covered, ${await tests()} ran`);
   // The default range [0.1, 29] scales the start to 2.03, 24.18, 4.92 and 17.44 ml: 48.57 ml together.
-  if ((await banner()) !== 'Out of water. The four starting tests need 48.6 ml and the reservoir has 30.0 ml.') bad.push(`starting-tests banner: "${await banner()}"`);
+  if ((await banner()) !== 'Out of water. The four starting tests need 50.0 ml and the reservoir has 30.0 ml.') bad.push(`starting-tests banner: "${await banner()}"`);
   if (!(await gText('water')).endsWith('[empty] Too little for the starting tests')) bad.push(`water gauge before test 1: ${await gText('water')}`);
   if (!(await page.locator('[data-add="water"]').getAttribute('class')).includes('alert')) bad.push('Add water should be outlined in red before test 1');
-  if (!(await page.locator('#term').innerText()).includes('[bench]  water reservoir has 30.0 ml, the four starting tests need 48.570 ml')) bad.push('the starting-tests stop should be logged');
+  if (!(await page.locator('#term').innerText()).includes('[bench]  water reservoir has 30.0 ml, the four starting tests need 50.000 ml')) bad.push('the starting-tests stop should be logged');
   if (await page.locator('[data-act="pause"]').isDisabled()) bad.push('Pause should work during a wait');
   await page.click('[data-add="water"]');
   await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 20000 });
@@ -799,7 +760,7 @@ async function actCompare(page, url) {
   if (!(await filled('A'))) bad.push('Run now should fill slot A');
   if ((await slot('A').locator('.src').innerText()).toLowerCase() !== 'run now') bad.push('slot A source should be Run now');
   if ((await slot('A').locator('.set').innerText()) !== 'Gaussian process (RBF) + Expected improvement (ξ = 0.01)') bad.push(`slot A settings: ${await slot('A').locator('.set').innerText()}`);
-  if ((await slot('A').locator('.meta').innerText()) !== '10 of 10 tests. Range 0.1 to 29 ml. Best color distance 0.06, below 2 from test 5.') bad.push(`slot A result: ${await slot('A').locator('.meta').innerText()}`);
+  if ((await slot('A').locator('.meta').innerText()) !== '10 of 10 tests. Best color distance 0.21, below 2 from test 5.') bad.push(`slot A result: ${await slot('A').locator('.meta').innerText()}`);
   await slot('B').locator('select[data-k="surrogate"]').selectOption('gp-matern');
   await slot('B').locator('[data-act="run"]').click();
   if (!(await slot('B').locator('.meta').innerText()).includes('Best color distance 0.06, below 2 from test 5.')) bad.push(`slot B result: ${await slot('B').locator('.meta').innerText()}`);
@@ -834,7 +795,7 @@ async function actCompare(page, url) {
   const take = await page.locator('#takeaway').innerText();
   if (take !== 'Both got below 2 at test 8. Both started from the same four tests.') bad.push(`takeaway: "${take}"`);
   const heads = await page.locator('#summary tbody th').allInnerTexts();
-  if (heads.join('|') !== 'First test below 2|Best color distance|Test where the best was found|Surrogate|Acquisition|Search range|Water used|Dye used|Refills needed') bad.push(`summary rows: ${heads.join(' | ')}`);
+  if (heads.join('|') !== 'First test below 2|Best color distance|Test where the best was found|Surrogate|Acquisition|Water used|Dye used|Refills needed') bad.push(`summary rows: ${heads.join(' | ')}`);
   if ((await page.locator('#summary tr.lead td').allInnerTexts()).join('|') !== '8|8') bad.push('summary lead row should read 8 and 8');
   // D7: a strip and a final surrogate plot per run; random search shows points only.
   if ((await page.locator('#strips .strip').count()) !== 2) bad.push('expected a test strip per run');
@@ -899,23 +860,6 @@ async function actCompare(page, url) {
   if (!(await page.evaluate(() => document.activeElement?.matches('#presetConfirm [data-yes]')))) bad.push('keyboard: the preset confirmation should take focus');
   await page.keyboard.press('Enter');
   if ((await page.locator('[data-slot][data-filled="yes"]').count()) !== 3) bad.push('keyboard: the preset should fill three slots');
-  // N3.3: Run now with a narrowed range; the table shows it.
-  await page.evaluate(() => window.__store.clear());
-  await page.reload({ waitUntil: 'networkidle' });
-  await slot('A').locator('[data-act="run"]').click();
-  await slot('B').locator('input[data-k="x-lo"]').fill('7');
-  await slot('B').locator('input[data-k="x-hi"]').fill('16');
-  await slot('B').locator('input[data-k="x-hi"]').press('Tab');
-  await slot('B').locator('[data-act="run"]').click();
-  const metaB = await slot('B').locator('.meta').innerText();
-  if (!metaB.startsWith('10 of 10 tests. Range 7 to 16 ml.')) bad.push(`N3.3 slot B result: "${metaB}"`);
-  const cells = async (label) => page.locator('#summary tbody tr', { has: page.locator('th', { hasText: label }) }).locator('td').allInnerTexts();
-  if ((await cells('Search range')).join('|') !== '0.1 to 29 ml|7 to 16 ml') bad.push(`N3.3 range row: ${(await cells('Search range')).join('|')}`);
-  await slot('C').locator('input[data-k="x-lo"]').fill('10');
-  await slot('C').locator('input[data-k="x-hi"]').fill('11');
-  await slot('C').locator('input[data-k="x-hi"]').press('Tab');
-  await slot('C').locator('[data-act="run"]').click();
-  if (!(await slot('C').locator('[role="alert"]').innerText().catch(() => '')).includes('at least 2 ml apart')) bad.push('N3.3 an invalid range in Run now should be refused with a message');
   await page.evaluate(() => window.__store.clear());
   await page.evaluate(() => window.__store.clear());
   await page.reload({ waitUntil: 'networkidle' });
