@@ -77,26 +77,57 @@ export function flowBoxes({ xStar, mu, sd }) {
   ];
 }
 
-/** The flowchart as one SVG: a "New test" pill, then seven numbered boxes top to bottom (no arrows). */
-export function flowchartSvg({ newTest = null, xStar, mu = null, sd = null }) {
-  const W = 440;
-  const boxH = 58;
-  const gap = 10;
-  const top = 50;
+/** The flowchart's geometry (viewBox units; the column is 440 px wide, so one unit is one pixel there). */
+export const FLOW = Object.freeze({ W: 440, X: 10, BOX_W: 356, BOX_H: 58, GAP: 26, RETURN_X: 422, MIN_GAP: 18 });
+
+/** Box tops spread evenly (the default, and the fallback when the code blocks are too close to align with). */
+export function evenLayout() {
+  const ys = Array.from({ length: 7 }, (_, i) => 10 + i * (FLOW.BOX_H + FLOW.GAP));
+  return { ys, height: ys[6] + FLOW.BOX_H + 12 };
+}
+
+/** A layout with each box level with the start of its code block, or the even one if the blocks are too close. */
+export function alignedLayout(blockTops, height) {
+  const ok = blockTops.length === 7 && blockTops.every((y, i) => y >= 4 && (i === 0 || y - blockTops[i - 1] >= FLOW.BOX_H + FLOW.MIN_GAP)) && blockTops[6] + FLOW.BOX_H + 8 <= height;
+  return ok ? { ys: blockTops.map((y) => Math.round(y)), height: Math.round(height) } : evenLayout();
+}
+
+/**
+ * The flowchart as one SVG: seven numbered boxes top to bottom with an arrow from each to the next, and a return arrow
+ * from box 7 up the right side into box 2 ("add a test"), carrying the "A new test is added" pill.
+ * layout: { ys, height } from alignedLayout or evenLayout.
+ */
+export function flowchartSvg({ newTest = null, xStar, mu = null, sd = null, layout = evenLayout() }) {
+  const { W, X, BOX_W, BOX_H, RETURN_X } = FLOW;
+  const { ys, height } = layout;
   const boxes = flowBoxes({ xStar, mu, sd });
-  const pill = newTest ? `A new test is added: ${n1(newTest.ml)} ml gives ΔE ${n2(newTest.y)}, so u and y each grow by one` : 'A new test is added: u and y each grow by one';
-  let s = `<rect class="fl-pill" x="10" y="8" width="${W - 20}" height="30" rx="15"/><text class="fl-pill-text" x="${W / 2}" y="28" text-anchor="middle">${esc(pill)}</text>`;
+  const cx = X + BOX_W / 2;
+  const right = X + BOX_W;
+  const pill = 'A new test is added: u and y each grow by one';
+  let s = '<defs><marker id="flHead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fl-head" d="M0 0 L10 5 L0 10 Z"/></marker></defs>';
   boxes.forEach(([eq, cap, result], i) => {
-    const y = top + i * (boxH + gap);
-    s += `<g class="fl-box${i === 6 ? ' fl-last' : ''}"><rect x="10" y="${y}" width="${W - 20}" height="${boxH}" rx="6"/>` +
-      `<circle class="fl-num" cx="34" cy="${y + boxH / 2}" r="13"/><text class="fl-num-text" x="34" y="${y + boxH / 2 + 5}" text-anchor="middle">${i + 1}</text>` +
-      `<text class="fl-eq" x="58" y="${y + 24}">${esc(eq)}</text><text class="fl-cap" x="58" y="${y + 45}">${esc(cap)}</text>` +
-      (result ? `<text class="fl-result" x="${W - 20}" y="${y + 24}" text-anchor="end">${esc(result)}</text>` : '') + '</g>';
+    const y = ys[i];
+    s += `<g class="fl-box${i === 6 ? ' fl-last' : ''}"><rect x="${X}" y="${y}" width="${BOX_W}" height="${BOX_H}" rx="6"/>` +
+      `<circle class="fl-num" cx="${X + 24}" cy="${y + BOX_H / 2}" r="13"/><text class="fl-num-text" x="${X + 24}" y="${y + BOX_H / 2 + 5}" text-anchor="middle">${i + 1}</text>` +
+      `<text class="fl-eq" x="${X + 48}" y="${y + 24}">${esc(eq)}</text><text class="fl-cap" x="${X + 48}" y="${y + 45}">${esc(cap)}</text>` +
+      (result ? `<text class="fl-result" x="${right - 10}" y="${y + 45}" text-anchor="end">${esc(result)}</text>` : '') + '</g>';
   });
-  const H = top + 7 * (boxH + gap);
+  // Six forward arrows, box i to box i + 1.
+  for (let i = 0; i < 6; i++) s += `<line class="fl-arrow" x1="${cx}" y1="${ys[i] + BOX_H}" x2="${cx}" y2="${ys[i + 1] - 2}" marker-end="url(#flHead)"/>`;
+  // The return arrow: out of box 7 to the right, up the side, into box 2.
+  const y7 = ys[6] + BOX_H / 2;
+  const y2 = ys[1] + BOX_H / 2;
+  s += `<path class="fl-return" d="M${right} ${y7} H${RETURN_X} V${y2} H${right + 2}" marker-end="url(#flHead)"/>`;
+  s += `<text class="fl-loop-label" x="${right + 4}" y="${y7 + 18}">add a test</text>`;
+  const mid = (y2 + y7) / 2;
+  s += `<g transform="rotate(-90 ${RETURN_X} ${mid})"><rect class="fl-pill" x="${RETURN_X - 140}" y="${mid - 11}" width="280" height="22" rx="11"/>` +
+    `<text class="fl-pill-text" x="${RETURN_X}" y="${mid + 4}" text-anchor="middle">${esc(pill)}</text></g>`;
+  const loop = 'Seven steps in order. After step 7, a new test sends you back to step 2.';
+  const arrows = Array.from({ length: 6 }, (_, i) => `Step ${i + 1} leads to step ${i + 2}.`).join(' ');
+  const last = newTest ? ` The last test added: ${n1(newTest.ml)} ml gives ΔE ${n2(newTest.y)}, so u and y each grow by one.` : '';
   const words = boxes.map(([eq, cap, result], i) => `${i + 1}: ${eq}, ${cap}${result ? `, ${result}` : ''}.`).join(' ');
-  const aria = 'The seven steps of the Gaussian process posterior, from standardizing the measurements to the mean and spread in ΔE units.';
-  return `<svg class="flow-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">${s}</svg><p class="visually-hidden">${esc(`${pill}. ${words}`)}</p>`;
+  return `<svg class="flow-svg" viewBox="0 0 ${W} ${height}" role="img" aria-label="${esc(loop)}"><desc>${esc(`${loop} ${arrows}`)}</desc>${s}</svg>` +
+    `<p class="visually-hidden">${esc(`${loop} ${arrows} ${words} The return arrow from step 7 to step 2 is labelled "add a test": ${pill}.${last}`)}</p>`;
 }
 
 /** The printed block: w, mu_hat and (mu, sd) at x*, before -> after the last test. Needs three tests. */

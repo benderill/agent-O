@@ -191,7 +191,7 @@ test('M5: the printed block and box 7: the worked example, before -> after addin
   assert.ok(p.text.includes('(mu, sd) = (5.58, 6.47)  ->  (3.23, 2.94)'));
   const flow = flowchartSvg({ newTest: { ml: 12, y: trueDeltaE(12) }, xStar: 9, mu: p.after.mu, sd: p.after.sd });
   assert.ok(flow.includes('>μ 3.23 · σ 2.94</text>'), 'box 7 shows the printed (mu, sd)');
-  assert.ok(flow.includes('A new test is added: 12.0 ml gives ΔE 1.24, so u and y each grow by one'));
+  assert.ok(flow.includes('The last test added: 12.0 ml gives ΔE 1.24, so u and y each grow by one.'));
   assert.equal((flow.match(/class="fl-box/g) || []).length, 7);
   assert.ok(flow.includes('how close x* (9.0 ml) is to each test'));
   assert.equal(printedBlock({ ml: [1, 2], y: [3, 4], xStarMl: 9, lengthscale: 0.25, noiseSd: 0, kernel: 'matern52' }).text, 'Add tests to see the printed numbers');
@@ -260,4 +260,25 @@ test('F1: captions: "It is stiff"; the pill text', async () => {
   assert.equal(`It ${long.text}.`, 'It is stiff: it misses the bends.');
   const { flowchartSvg } = await import('../src/site/model-flow.js');
   assert.ok(flowchartSvg({ xStar: 9 }).includes('A new test is added: u and y each grow by one'));
+});
+
+test('F3: the flowchart has six forward arrows and one return arrow into step 2, and says so in words', async () => {
+  const { flowchartSvg, alignedLayout, evenLayout, FLOW } = await import('../src/site/model-flow.js');
+  const svg = flowchartSvg({ xStar: 9, mu: 3.23, sd: 2.94 });
+  assert.equal((svg.match(/<line class="fl-arrow"[^>]*marker-end="url\(#flHead\)"/g) || []).length, 6);
+  assert.equal((svg.match(/<path class="fl-return"[^>]*marker-end="url\(#flHead\)"/g) || []).length, 1);
+  assert.ok(svg.includes('<marker id="flHead"'), 'arrowheads drawn in the SVG');
+  assert.ok(svg.includes('>add a test</text>') && svg.includes('A new test is added: u and y each grow by one'));
+  const loop = 'Seven steps in order. After step 7, a new test sends you back to step 2.';
+  assert.ok(svg.includes(`aria-label="${loop}"`) && svg.includes(`<desc>${loop} Step 1 leads to step 2.`));
+  for (let i = 1; i <= 6; i++) assert.ok(svg.includes(`Step ${i} leads to step ${i + 1}.`));
+  assert.match(svg, /<\/svg><p class="visually-hidden">Seven steps in order\. After step 7, a new test sends you back to step 2\./);
+  // The return arrow ends at box 2's level.
+  const ys = evenLayout().ys;
+  assert.ok(svg.includes(`V${ys[1] + FLOW.BOX_H / 2} H`));
+  // Aligned layout: boxes at the code blocks when they are far enough apart, else the even layout.
+  const tops = [200, 300, 400, 480, 560, 660, 760];
+  assert.deepEqual(alignedLayout(tops, 900).ys, tops);
+  assert.deepEqual(alignedLayout([200, 230, 400, 480, 560, 660, 760], 900), evenLayout(), 'too close: even');
+  assert.deepEqual(alignedLayout(tops, 700), evenLayout(), 'too short: even');
 });

@@ -1,7 +1,7 @@
 // model.html, section 2: the flowchart, the code window and the printed numbers, redrawn on every change of the
 // tests, ℓ, kernel, noise and x* (the sandbox's onChange).
 import { onChange, state, render, undoLast } from './model-page.js';
-import { flowchartSvg, codeHtml, printedBlock } from './model-flow.js';
+import { flowchartSvg, codeHtml, printedBlock, alignedLayout, evenLayout } from './model-flow.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -17,12 +17,28 @@ function draw(s, c) {
   $('mechLead').textContent = latest
     ? `You clicked at ${latest.ml.toFixed(1)} ml, which is test ${latest.n}. The model runs the same seven steps again, in this order: equations on the left, the code that does them on the right. Drag x* to see its numbers change.`
     : 'Add a test and the seven steps run again.';
-  $('flowFig').innerHTML = flowchartSvg({ newTest: latest, xStar: s.xStar, mu: c.stats ? c.stats.mu : null, sd: c.stats ? c.stats.sd : null });
   $('codeText').innerHTML = codeHtml({ lengthscale: s.lengthscale, noiseSd: s.noiseSd });
   $('printedText').textContent = printedBlock({ ml: c.tests.map((t) => t.ml), y: c.tests.map((t) => t.y), xStarMl: s.xStar, lengthscale: s.lengthscale, noiseSd: s.noiseSd, kernel: s.kernel }).text;
+  $('flowFig').innerHTML = flowchartSvg({ newTest: latest, xStar: s.xStar, mu: c.stats ? c.stats.mu : null, sd: c.stats ? c.stats.sd : null, layout: measureLayout() });
   $('undoLast').disabled = !s.prev;
 }
 
+/**
+ * Side by side (two columns), each box sits level with the start of its code block and the flowchart is as tall as
+ * the code column; stacked, the boxes are spread evenly.
+ */
+function measureLayout() {
+  const cols = getComputedStyle(document.querySelector('.mech-cols')).gridTemplateColumns.split(' ').length;
+  if (cols < 2) return evenLayout();
+  const win = document.querySelector('.code-window').getBoundingClientRect();
+  const tops = [...document.querySelectorAll('#codeText .code-comment')].map((el) => el.getBoundingClientRect().top - win.top);
+  const codeCol = document.querySelector('.mech-code').getBoundingClientRect().height;
+  const below = [...document.querySelectorAll('.mech-flow > :not(#flowFig)')].reduce((t, el) => t + el.getBoundingClientRect().height + 8, 0);
+  return alignedLayout(tops, Math.max(codeCol - below, 0));
+}
+
 onChange(draw);
+let resizeTimer = 0;
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 150); });
 $('undoLast').addEventListener('click', undoLast);
 render();

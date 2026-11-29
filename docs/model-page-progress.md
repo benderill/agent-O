@@ -28,8 +28,8 @@ in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are lef
 | Step | What | Commit | Left over |
 | --- | --- | --- | --- |
 | F1 | One step numbering, and small text fixes | 24df906 | None. |
-| F2 | Section 1: the plot on top, the controls below it | (next commit) | Screenshots in F6. |
-| F3 | Section 2: arrows between the steps, and a loop back to step 2 | | |
+| F2 | Section 1: the plot on top, the controls below it | 5c64ef6 | None (screenshots in F6). |
+| F3 | Section 2: arrows between the steps, and a loop back to step 2 | (next commit) | None. |
 | F4 | Section 3: the k-against-distance plot replaces the prior samples | | |
 | F5 | Section 4: the quiz becomes a slider | | |
 | F6 | Checks, screenshots and report | | |
@@ -82,3 +82,5 @@ Decisions made while building:
 38. **F1: the "New test" pill** reads "A new test is added: u and y each grow by one"; after a test the student added it reads "A new test is added: 12.0 ml gives ΔE 1.24, so u and y each grow by one". The "too long" caption reads "It is stiff: it misses the bends." The plain-text copies of the two kernel formulas in section 3 are visually hidden (screen readers still get them); the Acquisition page keeps its visible copies.
 39. **F2: the sandbox gets a wide drawing.** At full content width the 520-unit plot would scale its text to about 26 px, so from 601 px the sandbox is drawn 900 units wide (same height, ΔE axis and water mapping; `SANDBOX_WIDE` in model-figure.js) and under 601 px with the shared 520-unit geometry. The page redraws when the media query changes, and clicks map through the geometry in use. The other plots on the page keep the shared geometry.
 40. **F2: the controls card has three columns** (Your tests, Doubt removed, The model) separated by hairlines, one column under 800 px. "Doubt removed 78%" is now the middle column's heading (the percentage keeps its id). Every id, label, role, key and announcement is unchanged; the "Tests used" line has a fixed minimum height, so "Reached 90% with n tests" does not move anything.
+41. **F3: the boxes line up with the code.** Side by side (over 1000 px), the page measures where each "# Step n" comment starts in the code window and puts box n level with it; the flowchart is as tall as the code column minus its two notes. If the blocks were ever closer than a box plus 18 px, or the column too short, it falls back to boxes spread evenly. Stacked (and in the 440 px scroll box under 480 px) the boxes are spread evenly. The layout is recomputed after every change and on resize.
+42. **F3: the return arrow carries a shorter pill.** Turned along the arrow, the pill reads "A new test is added: u and y each grow by one" (the one with the ml and ΔE of the last test was too long to fit); those numbers are in the figure's text equivalent ("The last test added: 12.0 ml gives ΔE 1.24 ...") and in the lead sentence. "add a test" labels the arrow where it leaves box 7. Box outlines, arrows and arrowheads are navy, 2 px arrows with heads drawn in the SVG; the SVG's label and desc say "Seven steps in order. After step 7, a new test sends you back to step 2." and "Step 1 leads to step 2" and so on. Box 7's live μ and σ moved to its caption line so they do not touch the longer equation.

@@ -417,10 +417,14 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 .mech-cols { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 28px; align-items: start; }
 @media (max-width: 1000px) { .mech-cols { grid-template-columns: minmax(0, 1fr); } .mech-flow { max-width: 520px; } }
 .flow-svg { display: block; width: 100%; height: auto; font-family: var(--sans); }
-.flow-svg .fl-pill { fill: var(--white); stroke: var(--steel); stroke-width: 1.5; }
+.flow-svg .fl-pill { fill: var(--white); stroke: var(--navy); stroke-width: 1.5; }
 .flow-svg .fl-pill-text { font-size: 12px; fill: var(--navy); }
-.flow-svg .fl-box rect { fill: var(--white); stroke: var(--line); }
-.flow-svg .fl-last rect { fill: var(--mist-blue); stroke: var(--steel); }
+.flow-svg .fl-box rect { fill: var(--white); stroke: var(--navy); stroke-width: 1.5; }
+.flow-svg .fl-last rect { fill: var(--mist-blue); stroke: var(--navy); }
+.flow-svg .fl-arrow, .flow-svg .fl-return { fill: none; stroke: var(--navy); stroke-width: 2; }
+.flow-svg .fl-head { fill: var(--navy); }
+.flow-svg .fl-loop-label { font-size: 12px; font-weight: 600; fill: var(--navy); }
+.mech-flow .note + .note { margin-top: 6px; }
 .flow-svg .fl-num { fill: var(--navy); }
 .flow-svg .fl-num-text { font-size: 13px; font-weight: 600; fill: var(--white); }
 .flow-svg .fl-eq { font-size: 15px; fill: var(--navy); font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", var(--sans); }
