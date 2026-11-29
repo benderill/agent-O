@@ -28,9 +28,8 @@ export function mountNoise(lab, fieldset, { onChange = () => {} } = {}) {
   fieldset.insertAdjacentHTML('beforeend', `
     <div class="param field">
       <label for="noise"><span>Noise on each reading</span><output id="noiseVal" for="noise"></output></label>
-      <input id="noise" type="range" min="0" max="${NOISE_MAX}" step="${NOISE_STEP}" aria-describedby="noiseHint">
-    </div>
-    <p class="hint" id="noiseHint">Real cameras do not read the same color twice. Each reading gets random noise of this size (in color distance); the same run number gives the same noise.</p>`);
+      <input id="noise" type="range" min="0" max="${NOISE_MAX}" step="${NOISE_STEP}">
+    </div>`);
   const input = fieldset.querySelector('#noise');
   const out = fieldset.querySelector('#noiseVal');
   function render() {

@@ -38,8 +38,10 @@ export function mountReadouts(lab, el, { actionStatus = true } = {}) {
     }
     mixSw.style.background = last && visual ? visual.colorOf(last.x) : '';
     mixSw.setAttribute('aria-label', last ? `Mixed color of test ${last.iter}` : 'No mix yet');
-    testOf.textContent = lab.state === 'done' || (lab.state === 'idle' && h.length === budget) ? `Finished, ${budget} of ${budget}`
+    const of = lab.state === 'done' || (lab.state === 'idle' && h.length === budget) ? `Finished, ${budget} of ${budget}`
       : current ? `Test ${current} of ${budget}` : 'No run yet';
+    for (const t of [testOf, el.testOfRow].filter(Boolean)) t.textContent = of;
+    if (el.bestSub) el.bestSub.textContent = noisy ? 'lowest reading' : 'lowest color distance';
   }
 
   const choose = (d) => {

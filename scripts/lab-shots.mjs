@@ -1,5 +1,5 @@
 // Screenshots of the lab's Run page in named states, for the quality loop and checkpoint reports.
-//   node scripts/lab-shots.mjs                 all states, 1280 px and 400 px
+//   node scripts/lab-shots.mjs                 all states, at 1280, 1024, 768 and 390 px
 //   node scripts/lab-shots.mjs confirm waiting  only these states
 // Writes docs/screenshots/lab-state-<state>-<width>.png. Needs Playwright (dev only).
 // The page plays the real robot scene at Instant speed; the mid-test states run briefly at 1x and pause.
@@ -97,7 +97,7 @@ const server = await serve({ port: PORT, base: '/agent-O/' });
 const browser = await chromium.launch();
 await mkdir(out, { recursive: true });
 for (const name of wanted) {
-  for (const width of [1280, 400]) {
+  for (const width of [1280, 1024, 768, 390]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
     const page = await ctx.newPage();
     const errors = [];

@@ -40,9 +40,8 @@
 </nav>
 
 <main id="main" class="inner lab-main">
-  <div class="row2">
     <section class="optimizer" aria-labelledby="hOpt">
-      <div class="sec-head"><h2 id="hOpt">Optimizer controls</h2><span class="aside" id="lockNote">Settings for the next run</span></div>
+      <div class="sec-head"><h2 id="hOpt">Optimizer controls</h2><span class="aside">Settings for the next run</span></div>
       <div class="opt-grid" id="optFields">
         <section class="opt-col" aria-labelledby="hModel">
           <div class="col-head"><h3 id="hModel">Model</h3><span class="aside">How it guesses</span></div>
@@ -59,35 +58,34 @@
           <div class="ls-control" id="lsControl"></div>
         </section>
       </div>
-      <div class="run-line" id="runLine">
-        <button type="button" class="btn primary" id="startBtn">Start run</button>
-        <span class="status" id="runStatus">Budget 10 tests. The first 4 are the starting design.</span>
-      </div>
-      <p class="note" id="saveNote" style="margin-top:10px">When the run finishes, press Save to Compare to keep it for side-by-side viewing.</p>
     </section>
 
     <section class="bench" aria-labelledby="hBench">
       <div class="sec-head pine"><h2 id="hBench">Bench controls</h2><span class="aside">Physical tasks</span></div>
-      <div class="gauges" id="gauges"></div>
-      <div class="bench-buttons" id="benchButtons"></div>
+      <div class="bench-row">
+        <div class="gauges" id="gauges"></div>
+        <div class="bench-buttons" id="benchButtons"></div>
+      </div>
       <p class="banner" id="supplyBanner" role="status" hidden></p>
-      <p class="caption">Volumes are scaled for teaching. Real vials hold much less.</p>
+      <div class="run-line" id="runLine"></div>
+      <p class="bench-fixed"><strong>Fixed by the bench.</strong> 1 ml of dye per test, 0 to 30 ml of water, searched in full automatically.</p>
     </section>
-  </div>
 
   <div class="stage">
     <section class="lab" aria-labelledby="hLab">
-      <div class="sec-head pine"><h2 id="hLab">Lab</h2><span class="aside" id="testOf">No run yet</span></div>
+      <div class="sec-head pine"><h2 id="hLab">Lab</h2><span class="lab-head-right"><span class="speed-box" id="speedBox"></span><span class="aside" id="testOf">No run yet</span></span></div>
       <div class="scene-box" id="sceneBox"><svg id="scene" class="scene" role="img" aria-label="The lab bench"></svg></div>
       <div class="readouts">
-        <span class="status-line" id="statusLine">Ready. Choose settings and press Start run.</span>
+        <div class="status-row"><span class="status-line" id="statusLine">Ready. Choose settings and press Start run.</span>
+          <ol class="dots" id="dots" aria-label="Progress: 0 of 10 tests done"></ol><span class="test-of" id="testOfRow">No run yet</span></div>
         <span class="skip" id="liveNews" aria-live="polite"></span>
-        <ol class="dots" id="dots" aria-label="Progress: 0 of 10 tests done"></ol>
-        <span>Mixed <span class="swatch" id="mixSw" role="img" aria-label="No mix yet"></span></span>
-        <span>Target <span class="swatch" id="targetSw" role="img" aria-label="Target color"></span></span>
-        <span>Color distance <b id="dE">-</b></span>
-        <span><span id="bestLabel">Best so far</span> <b id="best">-</b></span>
-        <span id="pickWrap" hidden>Model's pick <b id="pick">-</b></span>
+        <div class="cards">
+          <div class="card"><span class="k">Mixed</span><span class="swatch big" id="mixSw" role="img" aria-label="No mix yet"></span></div>
+          <div class="card"><span class="k">Target</span><span class="swatch big" id="targetSw" role="img" aria-label="Target color"></span></div>
+          <div class="card"><span class="k">Color distance</span><b class="num" id="dE">-</b><span class="sub">lower is better</span></div>
+          <div class="card"><span class="k" id="bestLabel">Best so far</span><b class="num" id="best">-</b><span class="sub" id="bestSub">lowest color distance</span></div>
+          <div class="card" id="pickWrap" hidden><span class="k">Model's pick</span><b class="pick" id="pick">-</b><span class="sub">its answer under noise</span></div>
+        </div>
       </div>
     </section>
 

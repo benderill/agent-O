@@ -603,7 +603,6 @@ async function actLab(page, url) {
   await page.goto(url + '?speed=120', { waitUntil: 'networkidle' });
   await page.click('[data-act="start"]');
   if ((await page.locator('#model-tab-gp-matern').getAttribute('aria-disabled')) !== 'true' || !(await page.locator('#param').isDisabled())) bad.push('tabs and slider should lock during a run');
-  if ((await page.locator('#lockNote').innerText()) !== 'Locked during a run') bad.push('lock note missing');
   await page.waitForFunction(() => window.__lab.optimizer.history.length >= 2, null, { timeout: 20000 });
   await page.click('[data-act="cancel"]');
   const n = await tests();
@@ -752,7 +751,6 @@ async function actLab(page, url) {
   if ((await page.locator('#compareTab').innerText()) !== 'Compare') bad.push('damaged storage should show no saved runs');
   await finish();
   if (!(await page.locator('[data-act="save"]').isVisible())) bad.push('Save to Compare should show when a run finishes');
-  if (!(await page.locator('#saveNote').isVisible())) bad.push('the note about Save to Compare should be back');
   await page.click('[data-act="save"]');
   const savedText = await page.locator('#runLine [role="status"]').innerText();
   if (savedText !== 'Saved as Run A. Open Compare.') bad.push(`after saving: "${savedText}"`);

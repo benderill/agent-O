@@ -23,7 +23,7 @@ length scale setting (Auto or Manual); a new Run tab layout. Design: `docs/desig
 `docs/design/lab-tabs-board.png`. One commit per step ("lab: S<n> <title>"), wip commits ("lab: S<n> wip") when a
 step is half done; push when `npm test` and `npm run check` pass.
 
-**Now:** S6 (the Run tab layout) is next. Half-finished work: none.
+**Now:** S7 (saved runs, Code tab, docs, report) is next. Half-finished work: none.
 
 | Step | What | State | Commit |
 | --- | --- | --- | --- |
@@ -32,9 +32,9 @@ step is half done; push when `npm test` and `npm run check` pass.
 | S2 | Remove start from earlier tests (warm start) | done | 68b0fe3 |
 | S3 | Remove the search range and the equipment | done | 83063f2 |
 | S4 | Tabs for the model and the acquisition function | done | 639a32d |
-| S5 | The length scale ℓ as a hyperparameter | done | (next commit) |
-| S6 | Layout of the Run tab | next | |
-| S7 | Saved runs, Code tab, docs, report | | |
+| S5 | The length scale ℓ as a hyperparameter | done | ff96086 |
+| S6 | Layout of the Run tab | done | (next commit) |
+| S7 | Saved runs, Code tab, docs, report | next | |
 
 ### Simplify decisions
 
@@ -54,6 +54,10 @@ step is half done; push when `npm test` and `npm run check` pass.
 14. **S5: `lengthscale` is an engine setting**, 'auto' (default) or a positive number; anything else is refused. The Optimizer takes `lengthscale` and, when set, passes it to the GP's fit (which then skips its grid search); 'auto' is exactly the old behavior, so every recorded run reproduces (tested against the baselines). Random search never fits, so it ignores the setting. `runCampaign` passes it through, so Run now could use it later; Run now itself has no ℓ field (the brief adds none).
 15. **S5: the control** sits in the Run column under the noise slider: "Hyperparameter: length scale ℓ", Auto | Manual as two pressed/unpressed buttons, the hint line, and in Manual a slider (0.05 to 1, step 0.05, default 0.25) with its value. With random search the buttons and slider are disabled and the hint says why ("Random search has no model, so it has no length scale."); during a run they are locked. The surrogate plot gets a caption after each fit ("ℓ = 0.31, chosen by the data" or "ℓ = 0.25, set by you"), cleared when a run starts or is cancelled.
 16. **S5: record and Compare**: a saved run stores `settings.lengthscale` ('auto' or the number) and, for a GP, `fittedLengthscale` (the last fit's ℓ). Compare's table has a "Length scale ℓ" row after Acquisition: "auto (0.31)", the value set ("0.25"), or "none (no model)" for random search. Records without the field read as auto. Also fixed: a duplicate id (the S4 column heading and the acquisition plot both used hAcq; the column's is now hAcqCol).
+17. **S6: page order** follows the board: Optimizer controls (full width, three columns 1.15 : 1.15 : 0.9, one column under 800 px), Bench controls (full width), then the stage, the terminal and the band. The bench row has the gauges (flex 1 1 340 px) and the buttons (flex 2 1 640 px) in the order Add dye, Add water, Empty vials, Start run (primary), Pause, Cancel run (danger outline). Under it: the run line ("Budget 10 tests. The first 4 are the starting design.", "Run in progress. Budget 10 tests.", "Run finished: n of 10 tests." with Save to Compare and Start a new run, and Cancel run's inline confirmation), then the note "Fixed by the bench. 1 ml of dye per test, 0 to 30 ml of water, searched in full automatically." in every state. The old run line, the lock note and the save note under the optimizer are gone; locking shows only on the greyed, aria-disabled tabs and controls.
+18. **S6: Start run after a finished run** first clears the finished run (as Start a new run does) and then starts; with full vials it shows the existing "Press Empty vials first" message.
+19. **S6: Step and Speed stay** (they belong to the robot scene, which is kept): Step appears in the bench row only while paused; the Speed select moved to the Lab heading, next to "Test n of 10", so the bench row matches the board.
+20. **S6: readouts** are larger: the status line at 17 px with 14 px progress dots and "Test n of 10" at its end, then cards for Mixed and Target (76 px swatches, role=img as before), Color distance and Best so far (44 px serif numbers with "lower is better" and "lowest color distance"; "lowest reading" under noise). Under noise a fifth card shows the model's pick (a 2 by 2 grid under 600 px). The noise slider's explanatory paragraph was removed (the Run column holds only the slider and the length scale control). Screenshots: `node scripts/lab-shots.mjs` now writes every state at 1280, 1024, 768 and 390 px (lab-state-<state>-<width>.png); the old 400 px files are gone.
 
 ## Status (N2 to N5, finished)
 - Last completed step: Report.

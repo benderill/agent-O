@@ -66,8 +66,8 @@ const tabLabel = () => {
   $('compareTab').textContent = n ? `Compare (${n} saved run${n === 1 ? '' : 's'})` : 'Compare';
 };
 tabLabel();
-mountOptimizerControls(lab, runner, {
-  runLine: $('runLine'), lockNote: $('lockNote'), optFields: $('optFields'),
+const runControls = mountOptimizerControls(lab, runner, {
+  runLine: $('runLine'), optFields: $('optFields'),
 }, {
   save: () => {
     const r = store.save(toRecord(lab.summary(), 'lab'));
@@ -88,7 +88,9 @@ lab.on('fit', (d) => ($('lsCaption').textContent = lsCaption(d)));
 for (const ev of ['started', 'cancelled']) lab.on(ev, () => ($('lsCaption').textContent = ''));
 for (const ev of ['started', 'cancelled', 'done']) lab.on(ev, () => tabs.render());
 
-mountBenchControls(lab, { gauges: $('gauges'), buttons: $('benchButtons'), banner: $('supplyBanner') }, {
+mountBenchControls(lab, { gauges: $('gauges'), buttons: $('benchButtons'), banner: $('supplyBanner'), speedBox: $('speedBox') }, {
+  onStart: () => runControls.start(),
+  onCancel: () => runControls.askCancel(),
   onStep: standIn ? null : () => scene.step(),
   speed: standIn ? null : {
     options: [{ value: '1x', label: '1x' }, { value: '4x', label: '4x' }, { value: 'instant', label: 'Instant' }],
@@ -110,7 +112,7 @@ plots.draw();
 tabs.onChange(plots.draw);
 
 mountTerminal(lab, $('term'));
-mountReadouts(lab, { status: $('statusLine'), live: $('liveNews'), dots: $('dots'), testOf: $('testOf'), mixSw: $('mixSw'), targetSw: $('targetSw'), dE: $('dE'), best: $('best'), bestLabel: $('bestLabel'), pick: $('pick'), pickWrap: $('pickWrap') }, {
+mountReadouts(lab, { status: $('statusLine'), live: $('liveNews'), dots: $('dots'), testOf: $('testOf'), testOfRow: $('testOfRow'), bestSub: $('bestSub'), mixSw: $('mixSw'), targetSw: $('targetSw'), dE: $('dE'), best: $('best'), bestLabel: $('bestLabel'), pick: $('pick'), pickWrap: $('pickWrap') }, {
   actionStatus: standIn, // with the scene, the scene says what the robot is doing
 });
 // The visible status line follows the robot action by action (not announced; test-level news is, in liveNews).

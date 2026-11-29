@@ -2,9 +2,6 @@
    Desktop: controls row (optimizer | bench), then Lab on the left and Surrogate over Acquisition on the right,
    then the terminal. Phone (below 880px): optimizer, bench, surrogate, acquisition, lab, terminal. */
 .lab-main { padding-top: 32px; }
-.row2 { display: flex; flex-wrap: wrap; gap: 32px 40px; }
-.row2 > * { flex: 1 1 420px; min-width: 0; }
-.row2 > .bench { flex-basis: 480px; }
 
 /* Optimizer controls */
 .opt-fields { display: flex; flex-direction: column; gap: 0; }
@@ -44,9 +41,11 @@
 }
 .scene-box { width: 100%; background: transparent; }
 .scene { display: block; width: 100%; height: auto; aspect-ratio: 600 / 392; }
-.readouts { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; font-size: 14px; }
+.readouts { margin-top: 14px; }
 .readouts b { color: var(--navy); font-weight: 600; }
-.status-line { flex: 1 1 100%; color: var(--navy); }
+.status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.status-line { font-size: 17px; color: var(--navy); }
+.status-row .test-of { font-size: 14px; color: var(--slate); }
 .dots { display: inline-flex; gap: 5px; list-style: none; margin: 0; padding: 0; }
 .dots li { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--steel); }
 .dots li[data-s="done"] { background: var(--steel); }
@@ -225,3 +224,27 @@ table.summary tr.lead th, table.summary tr.lead td { font-weight: 600; color: va
 .ls-control .hint { margin-top: 6px; }
 .ls-control.off .ls-modes { opacity: 0.6; }
 .ls-caption { margin-top: 2px; min-height: 1.5em; }
+
+/* S6: the Run tab layout. Optimizer controls, then Bench controls, each a full-width block. */
+.lab-main > .optimizer { margin-top: 8px; }
+.lab-main > .bench { margin-top: 32px; }
+.bench-row { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; }
+.bench-row .gauges { flex: 1 1 340px; min-width: 0; }
+.bench-row .bench-buttons { flex: 2 1 640px; min-width: 0; margin-top: 0; }
+.bench .run-line { margin-top: 12px; }
+.bench-fixed { margin-top: 12px; border-left: 3px solid var(--pine); background: var(--sage); padding: 10px 14px; font-size: 14px; line-height: 1.5; color: var(--navy); }
+.dots li { width: 14px; height: 14px; }
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.cards .card[hidden] { display: none; }
+.cards:has(#pickWrap:not([hidden])) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 600px) { .cards, .cards:has(#pickWrap:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card { display: flex; flex-direction: column; gap: 6px; background: var(--white); border: 1px solid var(--dove); padding: 12px; min-width: 0; }
+.card .k { font-size: 13px; color: var(--slate); }
+.card .num { font-family: var(--serif); font-weight: 400; font-size: 44px; line-height: 1; color: var(--navy); }
+.card .pick { font-size: 16px; color: var(--navy); }
+.card .sub { font-size: 12px; color: var(--slate); }
+.swatch.big { display: block; width: 100%; height: 76px; border-radius: 4px; }
+.bench-row .gauge b { white-space: nowrap; }
+.lab-head-right { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.speed-box .speed { display: inline-flex; flex-direction: row; align-items: center; gap: 8px; font-size: 13px; }
+.speed-box .speed select { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); color: var(--slate); font: inherit; }
