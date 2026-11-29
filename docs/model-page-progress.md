@@ -14,8 +14,8 @@ in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are lef
 | --- | --- | --- | --- |
 | M1 | posterior-steps.js and tests | 242ba3b | None. |
 | M2 | downloads/gp_posterior.py | 3b0b146 | The page links it in M5 (the link check then fetches it). |
-| M3 | model-figure.js | (next commit) | Styles come with the page (M4). |
-| M4 | Shell and sandbox | | |
+| M3 | model-figure.js | 557fae3 | Styles come with the page (M4). |
+| M4 | Shell and sandbox | (next commit) | Sections 2 to 4 come in M5 to M7. |
 | M5 | Calculation panel | | |
 | M6 | Hyperparameters | | |
 | M7 | Check yourself | | |
@@ -46,3 +46,8 @@ Decisions made while building:
 16. **M3: init-figure.js now exports `GEOM`** (its viewBox geometry) so the Model plots share it; the Initialize page is unchanged. The figure builders return the SVG followed by a visually hidden paragraph (the text equivalent), and reuse the Initialize CSS classes (if-tick, if-band, ...) so both pages look alike.
 17. **M3: markers and x* carry their keyboard roles in the SVG** (tests: role=button with a label naming the test, its kind, ml and ΔE; x*: role=slider with aria-valuenow and aria-valuetext); the page wires the keys in M4. x* has a handle labelled "x*" on the axis and a readout "x* = 9.0 ml: μ 5.6, σ 6.5" in the plot.
 18. **M3: the axis source scan now also rejects `Math.log(31`**, after a first draft of the true curve had its own log mapping.
+19. **M4: measured values never go below 0** (`max(0, trueDeltaE + sd · draw)`), as the lab's camera (noise floor 0). The draws are one fixed standard normal per test position (seed 2026), so the noise slider rescales the same draws.
+20. **M4: clicking a marker removes it**, as on the Initialize page; the keyboard does the same with Delete or Backspace, and the arrow keys move a test by 0.1 ml (focus stays on it). After a removal, focus moves to the next marker, or to the "Add a test at" field when none is left. A click on x* never adds a test; x* can be dragged, moved with the arrow keys (0.5 ml), Home and End, or typed.
+21. **M4: the design buttons use firstSeed(4)** (seed 1) for random and Latin hypercube, so "Start with 4 random" always gives the same four, like the Initialize page's first view.
+22. **M4: the doubt meter is a role=meter bar** with a dashed goal mark at 90% and its value in words; reaching 90% is announced once, and "Tests used: n" becomes "Reached 90% with n tests" while it stays at or above 90%. The announcement after an added test reads "Added test 5 at 12.0 ml, doubt removed 83%".
+23. **M4: model.html drops the old placeholder outline**; the P6 test of it in tests/site-problems.test.js is replaced by the Model page tests.

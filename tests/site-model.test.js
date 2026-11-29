@@ -115,3 +115,50 @@ test('M3: every Model page plot has role="img", an aria-label and a hidden text 
   assert.deepEqual(m.SAMPLE_LENGTHSCALES, [0.08, 0.25, 0.6]);
   assert.equal(m.priorSamplesSvg(), m.priorSamplesSvg(), 'seeded');
 });
+
+test('M4: the sandbox state: add, move, remove, design, clear, undo, the 12-test limit, noise per position', async () => {
+  const s = await import('../src/site/model-state.js');
+  let r = s.add([], 12.04);
+  assert.deepEqual(r.tests, [{ ml: 12, kind: 'added' }]);
+  assert.equal(r.message, 'Added test 1 at 12.0 ml');
+  assert.deepEqual(r.prev, []);
+  r = s.add(r.tests, 40);
+  assert.equal(r.tests[1].ml, 29, 'clamped to 29 ml');
+  assert.equal(s.add(r.tests, 0).tests[2].ml, 0.1, 'clamped to 0.1 ml');
+  let twelve = [];
+  for (let i = 0; i < 12; i++) twelve = s.add(twelve, i + 1).tests;
+  const full = s.add(twelve, 5);
+  assert.equal(full.tests, twelve);
+  assert.equal(full.message, '12 tests is the most. Remove one first.');
+  assert.deepEqual(s.move(r.tests, 0, 12.1).tests[0], { ml: 12.1, kind: 'added' });
+  assert.equal(s.move(r.tests, 0, 12.1).message, 'Moved test 1 to 12.1 ml');
+  assert.equal(s.remove(r.tests, 1).message, 'Removed test 2');
+  const d = s.replaceWith([1, 2, 3, 4], 'Sobol');
+  assert.ok(d.tests.every((t) => t.kind === 'design') && d.message === 'Started with 4 Sobol tests');
+  assert.deepEqual(s.clear().tests, []);
+  assert.deepEqual(s.undo([{ ml: 3, kind: 'added' }]).tests, [{ ml: 3, kind: 'added' }]);
+  assert.equal(s.undo(null), null);
+  // Noise: a fixed draw per position, scaled by the sd; never below 0.
+  assert.equal(s.measure(9, 0, 0), trueDeltaE(9));
+  near(s.measure(9, 2, 2) - trueDeltaE(9), 2 * s.NOISE_DRAWS[2], 1e-12, 'scaled draw');
+  assert.ok(s.measure(11, 0, 5) >= 0);
+  assert.deepEqual(s.doubtState(0.912, 5), { percent: 91, reached: true, line: 'Reached 90% with 5 tests' });
+  assert.deepEqual(s.doubtState(0.5, 3), { percent: 50, reached: false, line: 'Tests used: 3' });
+  assert.equal(s.MAX_TESTS, 12);
+});
+
+test('M4: the page: hero, sandbox section, controls, live region, bridge, nav; no placeholders', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../model.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('<p class="step-label">Step 3</p>') && html.includes('<h1>Choose your model</h1>'));
+  assert.ok(html.includes('A model starts with high-uncertainty, and as more tests are performed, uncertainty decreases.'));
+  assert.equal((html.match(/<h1/g) || []).length, 1);
+  assert.ok(html.includes('<h2 id="hSandbox">1 More tests, less uncertainty</h2>'));
+  for (const t of ['Start with 4 Sobol', 'Start with 4 Latin hypercube', 'Start with 4 random', 'Clear tests', 'Or click the plot to add a test of your own.', 'Challenge: reach 90% with as few tests as you can.', 'Show the true curve (spoiler)', 'Band: mean ± 2σ.']) assert.ok(html.includes(t), t);
+  assert.ok(html.includes('id="lengthscale" min="0.05" max="1" step="0.05" value="0.25"') && html.includes('id="noiseSd" min="0" max="5" step="0.5" value="0"'));
+  assert.ok(html.includes('id="modelStatus" aria-live="polite"'));
+  assert.ok(!html.includes('Content to come') && !html.includes('placeholder'));
+  assert.ok(html.includes('<a href="model.html" aria-current="page">Model</a>'));
+  assert.ok(html.includes('The model knows where it is unsure.') && html.includes('So where should we test next? That is the job of the acquisition function.'));
+  assert.ok(html.includes('<p id="nextStep">Next: <a href="acquisition.html">4 Choose your acquisition function</a></p>\n      <p><a href="./">Back to the main page</a></p>'));
+});

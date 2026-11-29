@@ -39,7 +39,7 @@ const PAGES = [
   { name: 'initialize', path: 'initialize.html', act: actInitialize },
   { name: 'design', path: 'design.html', act: actDesign },
   { name: 'water-ticks', path: 'problems.html', act: actTicks },
-  { name: 'model', path: 'model.html' },
+  { name: 'model', path: 'model.html', act: actModel },
   { name: 'acquisition', path: 'acquisition.html', act: actAcquisition },
   { name: 'lesson', path: 'lessons/surrogate-acquisition.html', layoutKnown: true }, // see docs/open-issues.md
   { name: 'ax-dilution', path: 'ax/dilution.html', act: actAx },
@@ -367,6 +367,84 @@ async function actTicks(page, url) {
     const notes = await page.locator('.axis-note').count();
     if (notes !== 1) bad.push(`${path}: the log-axis note should show once (${notes})`);
   }
+  return bad;
+}
+
+/** model.html: the sandbox (designs, click and typed adds, keyboard markers, x*, controls, doubt meter, 390 px). */
+async function actModel(page, url) {
+  const bad = [];
+  const st = () => page.evaluate(() => ({ n: window.__model.state.tests.length, xs: window.__model.state.xStar, tests: window.__model.state.tests.map((t) => t.ml) }));
+  const say = () => page.locator('#modelStatus').innerText();
+  const pct = async () => Number((await page.locator('#doubtPct').innerText()).replace('%', ''));
+  if ((await page.locator('#sandboxFig .if-mean-label').count()) !== 1 || (await pct()) !== 0) bad.push('no tests: the prior and 0%');
+  await page.click('[data-design="sobol"]');
+  if ((await st()).n !== 4 || (await pct()) !== 78) bad.push(`Sobol: ${(await st()).n} tests, ${await pct()}%`);
+  if ((await page.locator('#sandboxFig circle.mm-design').count()) !== 4) bad.push('design tests are circles');
+  // Click the plot to add a test.
+  await page.locator('#sandboxFig svg').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  const box = await page.locator('#sandboxFig svg').boundingBox();
+  await page.mouse.click(box.x + ((62 + 0.75 * 444) / 520) * box.width, box.y + 0.3 * box.height);
+  if ((await st()).n !== 5 || !/^Added test 5 at [\d.]+ ml, doubt removed \d+%$/.test(await say())) bad.push(`click add: ${(await st()).n} / ${await say()}`);
+  if ((await page.locator('#sandboxFig polygon.mm-added').count()) !== 1) bad.push('an added test is a diamond');
+  // Typed add.
+  await page.fill('#addMl', '12');
+  await page.press('#addMl', 'Enter');
+  if ((await st()).tests.at(-1) !== 12) bad.push(`typed add: ${(await st()).tests}`);
+  // Keyboard on a marker: move, then delete.
+  await page.focus('#sandboxFig .mm-test[data-i="5"]');
+  await page.keyboard.press('ArrowRight');
+  if ((await st()).tests[5] !== 12.1 || (await say()) !== 'Moved test 6 to 12.1 ml') bad.push(`arrow move: ${(await st()).tests} / ${await say()}`);
+  if ((await page.evaluate(() => document.activeElement.getAttribute('data-i'))) !== '5') bad.push('focus should stay on the moved marker');
+  await page.keyboard.press('Delete');
+  if ((await st()).n !== 5 || (await say()) !== 'Removed test 6') bad.push(`Delete: ${(await st()).n} / ${await say()}`);
+  // x*: keys and the number field.
+  await page.focus('#sandboxFig .mm-xstar');
+  await page.keyboard.press('ArrowRight');
+  if ((await st()).xs !== 9.5 || (await say()) !== 'x* moved to 9.5 ml') bad.push(`x* arrow: ${(await st()).xs} / ${await say()}`);
+  await page.keyboard.press('End');
+  if ((await st()).xs !== 29) bad.push('x* End');
+  await page.fill('#xStarIn', '9');
+  await page.locator('#xStarIn').dispatchEvent('change');
+  if ((await st()).xs !== 9 || !(await page.locator('#sandboxFig .mm-readout').textContent()).startsWith('x* = 9.0 ml: μ')) bad.push('x* field and readout');
+  // Controls change the model.
+  const before = await page.locator('#sandboxFig .if-mean').getAttribute('points');
+  await page.locator('#lengthscale').fill('0.5');
+  if ((await page.locator('#sandboxFig .if-mean').getAttribute('points')) === before || (await page.locator('#lengthscaleVal').innerText()) !== '0.50') bad.push('ℓ slider');
+  await page.check('input[name="kernel"][value="rbf"]');
+  await page.check('input[name="kernel"][value="matern52"]');
+  await page.locator('#lengthscale').fill('0.25');
+  if (await page.locator('#sandboxFig .mm-truth').count()) bad.push('spoiler off: no true curve');
+  await page.check('#showTruth');
+  if (!(await page.locator('#sandboxFig .mm-truth').count())) bad.push('spoiler on: the true curve');
+  await page.uncheck('#showTruth');
+  // Reach 90%.
+  for (const v of ['0.5', '3', '20', '29', '1.5']) { await page.fill('#addMl', v); await page.press('#addMl', 'Enter'); }
+  if ((await pct()) < 90 || !/^Reached 90% with \d+ tests$/.test(await page.locator('#testsUsed').innerText())) bad.push(`90%: ${await pct()}% / ${await page.locator('#testsUsed').innerText()}`);
+  // One test: the prior with a hint.
+  await page.click('#clearTests');
+  await page.fill('#addMl', '6.8');
+  await page.press('#addMl', 'Enter');
+  if (!(await page.locator('#sandboxFig').innerText()).includes('One test cannot show how much the values vary. Place one more.') || (await pct()) !== 0) bad.push('one test: the prior and the hint');
+  await page.click('#clearTests');
+  // 390 px: no sideways scroll, nothing under 11 px.
+  await page.click('[data-design="lhs"]');
+  await page.setViewportSize({ width: 390, height: 860 });
+  const narrow = await page.evaluate(() => {
+    const small = [];
+    for (const el of document.querySelectorAll('main *')) {
+      if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+      if (el.closest('.visually-hidden, noscript') || !el.getClientRects().length) continue;
+      let px = parseFloat(getComputedStyle(el).fontSize);
+      const svg = el.closest('svg');
+      if (svg) px *= svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      if (px < 10.95) small.push(`${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 18)}" ${px.toFixed(1)}px`);
+    }
+    return { side: document.documentElement.scrollWidth - document.documentElement.clientWidth, small: [...new Set(small)].slice(0, 6) };
+  });
+  if (narrow.side > 1) bad.push(`390 px: sideways ${narrow.side}px`);
+  if (narrow.small.length) bad.push(`390 px: text under 11 px: ${narrow.small.join('; ')}`);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.click('#clearTests');
   return bad;
 }
 

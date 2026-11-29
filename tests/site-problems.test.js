@@ -52,12 +52,4 @@ test('the Design page: "All problems", Next and Back to the main page', () => {
   assert.ok(d.includes('<a href="./">Back to the main page</a>') && d.includes('id="nextStep"'));
 });
 
-test('P6: the Model page has its outline, marked placeholders and the Next line of step 3', async () => {
-  const html = readFileSync(new URL('model.html', root), 'utf8');
-  assert.ok(html.includes('<h1>Choose your model</h1>') && html.includes('<p class="step-label">Step 3</p>'));
-  const h2 = [...html.matchAll(/<h2 id="\w+">([^<]+)<\/h2>/g)].map((m) => m[1]);
-  assert.deepEqual(h2, ['Why a Gaussian kernel', 'Where the posterior comes from']);
-  assert.equal((html.match(/class="figure-ph"/g) || []).length, 2);
-  assert.ok((html.match(/Content to come/g) || []).length >= 5, 'every placeholder carries the tag');
-  assert.ok(html.includes(`<p id="nextStep">${nextStepHtml(3)}</p>`), 'Next line matches step 4\'s state');
-});
+// P6 (the Model page outline with placeholders) was replaced by the real page: tests/site-model.test.js.

@@ -39,8 +39,8 @@ function marker(t, i, interactive) {
   const x = xOf(t.ml);
   const y = yOf(t.y);
   const shape = t.kind === 'added'
-    ? `<polygon class="mm-added" points="${f1(x)},${f1(y - 10)} ${f1(x + 10)},${f1(y)} ${f1(x)},${f1(y + 10)} ${f1(x - 10)},${f1(y)}"/>`
-    : `<circle class="mm-design" cx="${f1(x)}" cy="${f1(y)}" r="9"/>`;
+    ? `<polygon class="mm-added" points="${f1(x)},${f1(y - 13)} ${f1(x + 13)},${f1(y)} ${f1(x)},${f1(y + 13)} ${f1(x - 13)},${f1(y)}"/>`
+    : `<circle class="mm-design" cx="${f1(x)}" cy="${f1(y)}" r="12"/>`;
   const what = t.kind === 'added' ? 'your test' : 'design test';
   const attrs = interactive ? ` role="button" tabindex="0" aria-label="Test ${i + 1} (${what}) at ${ml1(t.ml)} ml, ΔE ${ml1(t.y)}. Delete removes it, arrow keys move it."` : '';
   return `<g class="mm-test" data-i="${i}" data-kind="${t.kind}"${attrs}>${shape}<text class="mm-num" x="${f1(x)}" y="${f1(y + 4)}" text-anchor="middle">${i + 1}</text></g>`;

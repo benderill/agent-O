@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Choose your model · Optimization Live</title>
-<meta name="description" content="Step 3: the surrogate model that stands in for the process you optimize.">
+<meta name="description" content="Step 3: the surrogate model. Add tests and watch the doubt shrink, see the calculation, and try the length scale and noise.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f5f85'/%3E%3Cpath d='M5 24 L12 10 L18 19 L27 6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,29 +32,64 @@
     <div class="inner">
       <p class="step-label">Step 3</p>
       <h1>Choose your model</h1>
-      <p><span class="tag-todo">Content to come</span>Placeholder: one paragraph on what a surrogate model is and why BO needs one.</p>
+      <p class="hero-line">A model starts with high-uncertainty, and as more tests are performed, uncertainty decreases.</p>
     </div>
   </section>
 
-  <article class="inner prose">
-    <section aria-labelledby="hKernel">
-      <h2 id="hKernel">Why a Gaussian kernel</h2>
-      <p><span class="tag-todo">Content to come</span>Placeholder: what the kernel says about how close settings behave alike, and what its length-scale does.</p>
-      <figure class="figure-ph">
-        <p><span class="tag-todo">Content to come</span></p>
-        <p>Figure placeholder: samples from the prior with a short and a long length-scale.</p>
-      </figure>
+  <div class="inner model-main">
+    <section class="model-section" aria-labelledby="hSandbox">
+      <h2 id="hSandbox">1 More tests, less uncertainty</h2>
+      <div class="sandbox-cols">
+        <div class="sandbox-plot">
+          <div class="init-fig click-fig" id="sandboxFig"></div>
+          <p class="note">Band: mean ± 2σ. <span id="axisNote"></span></p>
+        </div>
+        <section class="init-card tests-card" aria-labelledby="hYourTests">
+          <h3 id="hYourTests">Your tests</h3>
+          <div class="design-buttons">
+            <button type="button" class="btn" data-design="sobol">Start with 4 Sobol</button>
+            <button type="button" class="btn" data-design="lhs">Start with 4 Latin hypercube</button>
+            <button type="button" class="btn" data-design="random">Start with 4 random</button>
+            <button type="button" class="btn" id="clearTests">Clear tests</button>
+          </div>
+          <p class="card-line">Or click the plot to add a test of your own.</p>
+          <form class="add-form" id="addForm">
+            <label for="addMl">Add a test at</label>
+            <input type="number" id="addMl" min="0.1" max="29" step="0.1" inputmode="decimal"><span>ml</span>
+            <button type="submit" class="btn">Add</button>
+          </form>
+          <div class="doubt">
+            <p class="doubt-label">Doubt removed <strong id="doubtPct">0%</strong></p>
+            <div class="doubt-bar" role="meter" id="doubtBar" aria-label="Doubt removed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%, goal 90%">
+              <div class="doubt-fill" id="doubtFill"></div><div class="doubt-goal" title="Goal: 90%"></div>
+            </div>
+            <p class="doubt-scale" aria-hidden="true"><span>0%</span><span>goal 90%</span></p>
+            <p class="card-line">Challenge: reach 90% with as few tests as you can.</p>
+            <p class="card-line strong" id="testsUsed">Tests used: 0</p>
+          </div>
+          <div class="model-controls">
+            <div class="field"><label for="lengthscale">Length scale ℓ: <output id="lengthscaleVal" for="lengthscale">0.25</output></label><input type="range" id="lengthscale" min="0.05" max="1" step="0.05" value="0.25"></div>
+            <fieldset class="segmented"><legend>Kernel</legend>
+              <label><input type="radio" name="kernel" value="matern52" checked><span>Matérn 5/2</span></label>
+              <label><input type="radio" name="kernel" value="rbf"><span>Gaussian</span></label>
+            </fieldset>
+            <div class="field"><label for="noiseSd">Noise sd: <output id="noiseSdVal" for="noiseSd">0</output></label><input type="range" id="noiseSd" min="0" max="5" step="0.5" value="0"></div>
+            <label class="check"><input type="checkbox" id="showTruth"> Show the true curve (spoiler)</label>
+            <div class="field xstar-field"><label for="xStarIn">x* (ml)</label><input type="number" id="xStarIn" min="0.1" max="29" step="0.5" value="9" inputmode="decimal"></div>
+          </div>
+        </section>
+      </div>
     </section>
-    <section aria-labelledby="hPosterior">
-      <h2 id="hPosterior">Where the posterior comes from</h2>
-      <p><span class="tag-todo">Content to come</span>Placeholder: how the measured tests turn the prior into the posterior mean and band.</p>
-      <figure class="figure-ph">
-        <p><span class="tag-todo">Content to come</span></p>
-        <p>Figure placeholder: the prior band, then the posterior band after four tests.</p>
-      </figure>
-    </section>
-  </article>
+  </div>
 
+  <p class="visually-hidden" id="modelStatus" aria-live="polite"></p>
+
+  <section class="bridge-band" aria-label="Next">
+    <div class="inner">
+      <p class="bridge-big">The model knows where it is unsure.</p>
+      <p>So where should we test next? That is the job of the acquisition function.</p>
+    </div>
+  </section>
   <nav class="page-end" aria-label="Next step">
     <div class="inner">
       <p id="nextStep">Next: <a href="acquisition.html">4 Choose your acquisition function</a></p>
@@ -71,5 +106,6 @@
     <a href="ax/dilution.html">Credits: Honegumi, Ax, BoTorch</a>
   </div>
 </footer>
+<script type="module" src="src/site/model-page.js"></script>
 </body>
 </html>
