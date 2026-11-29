@@ -16,7 +16,7 @@ follow-up commit).
 | S3 | Define and Initialize tiles from DILUTION_LAB | 3429df0 | None. |
 | S4 | Method figure (src/site/method-figure.js), chips, spoiler | 141a9d5 | Only the prior is wired on the page; the posterior path is tested but not shown. |
 | S5 | Planned-problem band, bottom links, ?step=, narrow screens | 0282d93 | None. |
-| S6 | design.html check, screenshots, report | (follow-up commit) | Decisions 6 and 13 are for you to confirm. |
+| S6 | design.html check, screenshots, report | c2a4b88 | Decisions 6 and 13 are for you to confirm. |
 
 ## Decisions
 
