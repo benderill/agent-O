@@ -196,3 +196,42 @@ test('M5: the printed block and box 7: the worked example, before -> after addin
   assert.ok(flow.includes('how close x* (9.0 ml) is to each test'));
   assert.equal(printedBlock({ ml: [1, 2], y: [3, 4], xStarMl: 9, lengthscale: 0.25, noiseSd: 0, kernel: 'matern52' }).text, 'Add tests to see the printed numbers');
 });
+
+test('M6: the length scale panels: too short at 0.05, the engine\'s choice at 0.0, too long at 0.9; example tests', async () => {
+  const h = await import('../src/site/model-hyper.js');
+  const lt = h.lengthTests([{ ml: 1, y: 50 }, { ml: 5, y: 10 }]);
+  assert.ok(lt.example);
+  assert.deepEqual(lt.tests.map((t) => t.ml), [0.4, 2.3, 6.8, 17.5, 12]);
+  assert.equal(h.lengthTests([{ ml: 1, y: 50 }, { ml: 5, y: 10 }, { ml: 9, y: 3 }]).example, false);
+  const panels = h.lengthPanels(lt.tests);
+  const { best } = logLikelihoods({ ml: lt.tests.map((t) => t.ml), y: lt.tests.map((t) => t.y) });
+  assert.deepEqual(panels.map((p) => p.lengthscale), [0.05, best, 0.9]);
+  assert.equal(h.relText(panels[1].rel), 'log-likelihood 0.0');
+  assert.ok(panels[0].rel <= 0 && panels[2].rel <= 0, 'the chosen ℓ scores best');
+  assert.equal(h.relText(-2.44), 'log-likelihood −2.4');
+});
+
+test('M6: the noise panels use the five example tests with seeded readings (sd 4)', async () => {
+  const h = await import('../src/site/model-hyper.js');
+  const n = h.noisyExample();
+  assert.deepEqual(n.map((t) => t.ml), [0.4, 2.3, 6.8, 17.5, 12]);
+  assert.deepEqual(n, h.noisyExample(), 'seeded');
+  near(n[2].y, 4.44, 0.005, 'reading at 6.8 ml');
+  near(n[4].y, 1.46, 0.005, 'reading at 12 ml');
+  const { fitPanelSvg } = await import('../src/site/model-figure.js');
+  const ignored = posteriorGrid({ ml: n.map((t) => t.ml), y: n.map((t) => t.y), lengthscale: 0.25, noiseSd: 0 });
+  const told = posteriorGrid({ ml: n.map((t) => t.ml), y: n.map((t) => t.y), lengthscale: 0.25, noiseSd: 4 });
+  const at = (g, ml) => g.sd[GRID_U.findIndex(([u]) => u >= waterToU(ml))];
+  assert.ok(at(told, 6.8) > 3 * at(ignored, 6.8), 'told: the band does not pinch at a reading');
+  assert.ok(fitPanelSvg({ tests: n, lengthscale: 0.25, noiseSd: 4 }).includes('role="img"'));
+});
+
+test('M6: the page section: MathML kernels, headings, two Compare links', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../model.html', import.meta.url), 'utf8');
+  for (const id of ['hHyper', 'hLength', 'hNoise']) assert.ok(html.includes(`id="${id}"`), id);
+  assert.equal((html.match(/<math display="block" aria-label="/g) || []).length, 2);
+  assert.ok(html.includes('Length scale defines how much each measurement impacts the overall model') && html.includes('Noise increases uncertainty'));
+  assert.equal((html.match(/<a class="btn" href="lab\/dilution-compare.html">/g) || []).length, 2);
+  assert.ok(html.includes('Try your own ℓ in Compare →') && html.includes('Try noise on and off in Compare →'));
+});

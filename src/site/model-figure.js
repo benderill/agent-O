@@ -86,13 +86,12 @@ export function kernelPlotSvg(lengthscale) {
     [0, 0.5, 1].map((t) => `<line class="if-grid" x1="${L}" x2="${R}" y1="${f1(y(t))}" y2="${f1(y(t))}"/><text class="if-tick" x="${L - 8}" y="${f1(y(t) + 4)}" text-anchor="end">${t}</text>`).join('');
   const at = (kind, r) => KERNELS[kind](r * r, lengthscale);
   const aria = `Similarity k against distance for ℓ = ${lengthscale}: both kernels start at 1 and fall toward 0; at a distance of ℓ the Gaussian kernel is ${at('rbf', lengthscale).toFixed(2)} and Matérn 5/2 is ${at('matern52', lengthscale).toFixed(2)}.`;
-  const lx = Math.min(0.95, lengthscale * 1.1);
   return `<svg class="init-svg model-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">${ticks}` +
     `<line class="if-axis" x1="${L}" x2="${R}" y1="${B}" y2="${B}"/>` +
     `<line class="mm-l-mark" x1="${f1(x(lengthscale))}" x2="${f1(x(lengthscale))}" y1="${TOP}" y2="${B}"/><text class="if-tick" x="${f1(x(lengthscale) + 4)}" y="${TOP + 10}">ℓ = ${lengthscale}</text>` +
     `<polyline class="mm-k-m52" points="${curve('matern52')}"/><polyline class="mm-k-rbf" points="${curve('rbf')}"/>` +
-    `<text class="mm-k-label" x="${f1(x(lx) + 6)}" y="${f1(y(at('matern52', lx)) - 6)}">Matérn 5/2 (solid)</text>` +
-    `<text class="mm-k-label" x="${f1(x(lx) + 6)}" y="${f1(y(at('rbf', lx)) + 16)}">Gaussian (dashed)</text>` +
+    `<line class="mm-k-m52" x1="${R - 190}" x2="${R - 160}" y1="${TOP + 30}" y2="${TOP + 30}"/><text class="mm-k-label" x="${R - 152}" y="${TOP + 34}">Matérn 5/2 (solid)</text>` +
+    `<line class="mm-k-rbf" x1="${R - 190}" x2="${R - 160}" y1="${TOP + 52}" y2="${TOP + 52}"/><text class="mm-k-label" x="${R - 152}" y="${TOP + 56}">Gaussian (dashed)</text>` +
     `<text class="if-axis-title" x="${(L + R) / 2}" y="${B + 38}" text-anchor="middle">distance between two settings (u axis)</text>` +
     `<text class="if-axis-title" x="16" y="${(TOP + B) / 2}" text-anchor="middle" transform="rotate(-90 16 ${(TOP + B) / 2})">similarity k</text>` +
     `</svg>${hidden(aria)}`;
@@ -106,8 +105,9 @@ export function priorSamplesSvg() {
   const styles = ['mm-s-short', 'mm-s-mid', 'mm-s-long'];
   const curves = SAMPLE_LENGTHSCALES.map((l, i) => {
     const s = priorSamples({ ...PRIOR, lengthscale: l, seeds: [PRIOR.seeds[0]] })[0];
-    const last = s.at(-1);
-    return `<polyline class="${styles[i]}" points="${line(s)}"/><text class="mm-s-label" x="${R - 4}" y="${f1(yOf(last) - 6)}" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4">ℓ ${l}</text>`;
+    const ly = TOP + 16 + i * 20;
+    return `<polyline class="${styles[i]}" points="${line(s)}"/>` +
+      `<line class="${styles[i]}" x1="${L + 10}" x2="${L + 40}" y1="${ly - 4}" y2="${ly - 4}"/><text class="mm-s-label" x="${L + 46}" y="${ly}" paint-order="stroke" stroke="#ffffff" stroke-width="4">ℓ = ${l}</text>`;
   }).join('');
   const aria = 'Three curves the model finds plausible before any test: with ℓ 0.08 the curve wiggles quickly, with ℓ 0.25 it bends a few times, with ℓ 0.6 it is smooth.';
   return `<svg class="init-svg model-svg" viewBox="0 0 ${W} ${height}" role="img" aria-label="${esc(aria)}">${axes(height)}` +
@@ -115,9 +115,9 @@ export function priorSamplesSvg() {
 }
 
 /** A fitted model for section 3: tests [{ ml, y }], a fixed ℓ and the noise told to the model. */
-export function fitPanelSvg({ tests, lengthscale, noiseSd = 0, label }) {
+export function fitPanelSvg({ tests, lengthscale, noiseSd = 0, kernel = 'matern52', label }) {
   const height = BOTTOM + 48;
-  const g = posteriorGrid({ ml: tests.map((t) => t.ml), y: tests.map((t) => t.y), lengthscale, noiseSd });
+  const g = posteriorGrid({ ml: tests.map((t) => t.ml), y: tests.map((t) => t.y), lengthscale, noiseSd, kernel });
   const aria = label || `The model fitted with ℓ ${lengthscale}${noiseSd ? ` and noise sd ${noiseSd}` : ''} to ${tests.length} tests.`;
   const text = `${aria} Tests: ${tests.map((t) => `${ml1(t.ml)} ml, ΔE ${ml1(t.y)}`).join('; ')}. Widest band: ±${ml1(2 * Math.max(...g.sd))} ΔE.`;
   return `<svg class="init-svg model-svg" viewBox="0 0 ${W} ${height}" role="img" aria-label="${esc(aria)}">${axes(height)}` +

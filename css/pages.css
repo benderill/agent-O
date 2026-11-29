@@ -440,3 +440,21 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 .flow-scroll { overflow-x: auto; }
 .flow-scroll:focus-visible { outline: 2px solid var(--steel); outline-offset: 2px; }
 .flow-scroll .flow-svg { min-width: 440px; }
+/* Model page, section 3. */
+.hyper-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+@media (max-width: 800px) { .hyper-top { grid-template-columns: minmax(0, 1fr); } }
+.hyper-top .formula { margin: 8px 0 10px; }
+.hyper-top p { font-size: 15px; }
+.fig-title { font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--navy); margin: 14px 0 4px; }
+.hyper-sub { margin-top: 32px; }
+.hyper-sub h3 { font-size: 21px; margin: 0 0 8px; }
+.three-plots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 10px; }
+.two-plots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 10px; }
+@media (max-width: 800px) { .three-plots, .two-plots { grid-template-columns: minmax(0, 1fr); } }
+.hyper-fig { margin: 0; background: var(--white); border: 1px solid var(--dove); padding: 8px; }
+.hyper-fig figcaption { font-size: 14px; line-height: 1.5; margin-top: 6px; color: var(--navy); }
+.hyper-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; margin-top: 14px; }
+.hyper-controls .field { min-width: 220px; font-size: 14px; color: var(--navy); }
+.hyper-controls input[type=range] { min-height: 44px; }
+.compare-link { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; font-size: 14px; }
+@media (min-width: 801px) { .three-plots .init-svg .if-tick, .three-plots .init-svg .if-axis-title, .three-plots .init-svg .mm-num { font-size: 18px; } }

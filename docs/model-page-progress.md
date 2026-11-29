@@ -16,8 +16,8 @@ in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are lef
 | M2 | downloads/gp_posterior.py | 3b0b146 | The page links it in M5 (the link check then fetches it). |
 | M3 | model-figure.js | 557fae3 | Styles come with the page (M4). |
 | M4 | Shell and sandbox | e202d49 | Sections 2 to 4 come in M5 to M7. |
-| M5 | Calculation panel | (next commit) | None. |
-| M6 | Hyperparameters | | |
+| M5 | Calculation panel | fa83230 | None. |
+| M6 | Hyperparameters | (next commit) | None. |
 | M7 | Check yourself | | |
 | M8 | Narrow screens, checks, report | | |
 
@@ -56,3 +56,7 @@ Decisions made while building:
 26. **M5: equations in the flowchart use a math font** (Cambria Math, STIX Two Math or Latin Modern Math, else the sans font) because the serif font drew the hats of μ̂ and σ̂ apart from the letters; boxes 6 and 7 join their two equations with "and" because SVG collapses spaces.
 27. **M5: under 480 px the flowchart keeps its 440 px width and scrolls sideways** in a focusable region (scaled down, its captions fell to 10.6 px); the code and printed blocks scroll sideways and never wrap.
 28. **M5: "Undo last test"** is enabled only right after a test was added (click or typed) and restores the list before it; a removal, a design or Clear ends the undo.
+29. **M6: the length scale panels use the sandbox's noise and kernel** with its tests (or the example tests), so "chosen by the data" is what the engine would pick for that data. With the example tests the engine picks ℓ = 0.35; too short (0.05) scores −2.4 and too long (0.9) −12.3 relative to it.
+30. **M6: "Let the data choose" sets the sandbox's ℓ to the engine's choice**, which is on gp.js's grid (0.04, 0.07, 0.1, 0.15, 0.22, 0.35, 0.6, 1.0) and so not always on the slider's 0.05 steps: the read-outs show the exact value (for example 0.35) while the slider thumb sits at the nearest step. Section 3 has its own "Length scale ℓ" slider, kept in step with the sandbox's.
+31. **M6: the noisy example readings** come from seed 44 (sd 4, never below 0): 75.44, 37.48, 4.44, 2.58 and 1.46 ΔE at 0.4, 2.3, 6.8, 17.5 and 12 ml; both noise panels use ℓ 0.25. The test pins the readings at 6.8 and 12 ml and checks the told model's band at 6.8 ml is more than three times wider.
+32. **M6: the kernel and prior-sample plots carry small legends** (line sample and name) instead of labels on the curves, which overlapped.

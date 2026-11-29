@@ -103,6 +103,51 @@
         </div>
       </div>
     </section>
+
+    <section class="model-section" aria-labelledby="hHyper">
+      <h2 id="hHyper">3 The hyperparameters</h2>
+      <div class="hyper-top">
+        <section class="init-card" aria-labelledby="hRule">
+          <h3 id="hRule">The rule</h3>
+          <div class="formula">
+            <math display="block" aria-label="Gaussian kernel: k equals exp of minus r squared over 2 l squared">
+              <mrow><mtext>Gaussian:</mtext><mspace width="0.5em"/><mi>k</mi><mo>=</mo><mi>exp</mi><mo>(</mo><mo>−</mo><mfrac><msup><mi>r</mi><mn>2</mn></msup><mrow><mn>2</mn><msup><mi>ℓ</mi><mn>2</mn></msup></mrow></mfrac><mo>)</mo></mrow>
+            </math>
+            <p class="formula-text"><code>Gaussian: k = exp(−r² / (2ℓ²))</code></p>
+          </div>
+          <div class="formula">
+            <math display="block" aria-label="Matern 5 halves kernel: k equals 1 plus root 5 r over l plus 5 r squared over 3 l squared, times exp of minus root 5 r over l">
+              <mrow><mtext>Matérn 5/2:</mtext><mspace width="0.5em"/><mi>k</mi><mo>=</mo><mo>(</mo><mn>1</mn><mo>+</mo><mfrac><mrow><msqrt><mn>5</mn></msqrt><mi>r</mi></mrow><mi>ℓ</mi></mfrac><mo>+</mo><mfrac><mrow><mn>5</mn><msup><mi>r</mi><mn>2</mn></msup></mrow><mrow><mn>3</mn><msup><mi>ℓ</mi><mn>2</mn></msup></mrow></mfrac><mo>)</mo><mo>·</mo><mi>exp</mi><mo>(</mo><mo>−</mo><mfrac><mrow><msqrt><mn>5</mn></msqrt><mi>r</mi></mrow><mi>ℓ</mi></mfrac><mo>)</mo></mrow>
+            </math>
+            <p class="formula-text"><code>Matérn 5/2: k = (1 + √5·r/ℓ + 5r²/(3ℓ²))·exp(−√5·r/ℓ)</code></p>
+          </div>
+          <p>k is 1 for two identical settings and falls to 0 as they move apart. The length scale ℓ says how fast. The Gaussian kernel makes very smooth curves. Matérn 5/2 allows rougher ones and is the usual default in BO. The lab offers both.</p>
+          <h4 class="fig-title">Similarity against distance</h4>
+          <div class="init-fig" id="kernelFig"></div>
+        </section>
+        <section class="init-card" aria-labelledby="hSamples">
+          <h3 id="hSamples">Curves the model finds plausible before any test</h3>
+          <div class="init-fig" id="samplesFig"></div>
+        </section>
+      </div>
+
+      <section class="hyper-sub" aria-labelledby="hLength">
+        <h3 id="hLength">Length scale defines how much each measurement impacts the overall model</h3>
+        <p class="note" id="lengthNote"></p>
+        <div class="three-plots" id="lengthPlots"></div>
+        <div class="hyper-controls">
+          <div class="field"><label for="lengthscale2">Length scale ℓ: <output id="lengthscale2Val" for="lengthscale2">0.25</output></label><input type="range" id="lengthscale2" min="0.05" max="1" step="0.05" value="0.25"></div>
+          <button type="button" class="btn" id="letDataChoose">Let the data choose</button>
+        </div>
+        <p class="compare-link"><a class="btn" href="lab/dilution-compare.html">Try your own ℓ in Compare →</a> <span>Save runs with different length scales and see them side by side.</span></p>
+      </section>
+
+      <section class="hyper-sub" aria-labelledby="hNoise">
+        <h3 id="hNoise">Noise increases uncertainty</h3>
+        <div class="two-plots" id="noisePlots"></div>
+        <p class="compare-link"><a class="btn" href="lab/dilution-compare.html">Try noise on and off in Compare →</a> <span>Save one run that ignores the noise and one that is told about it.</span></p>
+      </section>
+    </section>
   </div>
 
   <p class="visually-hidden" id="modelStatus" aria-live="polite"></p>
@@ -131,5 +176,6 @@
 </footer>
 <script type="module" src="src/site/model-page.js"></script>
 <script type="module" src="src/site/model-mechanics.js"></script>
+<script type="module" src="src/site/model-hyper-page.js"></script>
 </body>
 </html>

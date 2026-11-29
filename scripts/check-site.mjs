@@ -446,6 +446,16 @@ async function actModel(page, url) {
   await page.click('#undoLast');
   if ((await st()).n !== 4 || (await say()) !== 'Undid the last test' || !(await page.locator('#undoLast').isDisabled())) bad.push(`Undo: ${(await st()).n} / ${await say()}`);
   if ((await page.locator('.code-badge').count()) !== 7) bad.push('seven badges in the code');
+  // M6: section 3 follows the sandbox; "Let the data choose" sets the sandbox's ℓ.
+  if ((await page.locator('#lengthPlots .hyper-fig').count()) !== 3 || (await page.locator('#noisePlots .hyper-fig').count()) !== 2) bad.push('three ℓ panels and two noise panels');
+  if (!(await page.locator('#lengthPlots [data-panel="chosen"] figcaption').innerText()).includes('log-likelihood 0.0')) bad.push('the chosen panel reads 0.0');
+  if ((await page.locator('#lengthNote').innerText()) !== 'These panels use your 4 tests from the sandbox.') bad.push(`length note: ${await page.locator('#lengthNote').innerText()}`);
+  await page.click('#letDataChoose');
+  const chosen = Number(/ℓ = ([\d.]+)/.exec(await page.locator('#lengthPlots [data-panel="chosen"] figcaption').innerText())[1]);
+  if ((await page.evaluate(() => window.__model.state.lengthscale)) !== chosen || (await say()) !== `The data chose ℓ = ${chosen}. The sandbox now uses it.`) bad.push(`Let the data choose: ${await say()}`);
+  if ((await page.locator('#lengthscaleVal').innerText()) !== chosen.toFixed(2)) bad.push('the sandbox ℓ read-out follows');
+  await page.locator('#lengthscale2').fill('0.25');
+  if ((await page.evaluate(() => window.__model.state.lengthscale)) !== 0.25) bad.push('the section 3 slider sets the sandbox ℓ');
   // 390 px: no sideways scroll, nothing under 11 px.
   await page.click('[data-design="lhs"]');
   await page.setViewportSize({ width: 390, height: 860 });
