@@ -151,8 +151,11 @@
 
     <section class="model-section" aria-labelledby="hCheck">
       <h2 id="hCheck">4 Check yourself</h2>
-      <div class="quiz" id="quiz"></div>
-      <div class="quiz-end"><p class="quiz-score" id="quizScore" aria-live="polite"></p><button type="button" class="btn" id="quizAgain" hidden>Try again</button></div>
+      <div class="quiz-carousel">
+        <div class="quiz-top"><p class="quiz-pos" id="quizPos">Question 1 of 5</p><ol class="quiz-dots" id="quizDots" aria-label="Progress"></ol></div>
+        <div class="quiz-viewport" id="quiz"></div>
+        <div class="quiz-nav"><button type="button" class="btn" id="quizBack">Back</button><button type="button" class="btn primary" id="quizNext">Next</button></div>
+      </div>
     </section>
   </div>
 

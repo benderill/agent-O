@@ -457,31 +457,44 @@ async function actModel(page, url) {
   if ((await page.locator('#lengthscaleVal').innerText()) !== chosen.toFixed(2)) bad.push('the sandbox ℓ read-out follows');
   await page.locator('#lengthscale2').fill('0.25');
   if ((await page.evaluate(() => window.__model.state.lengthscale)) !== 0.25) bad.push('the section 3 slider sets the sandbox ℓ');
-  // M7: the quiz, keyboard only: pick with the arrow keys and Space, check with the button.
-  const cards = page.locator('#quiz .quiz-card');
-  if ((await cards.count()) !== 5) bad.push('five question cards');
-  if (!(await cards.nth(0).locator('button').isDisabled())) bad.push('Check answer is disabled until an option is chosen');
+  // F5: the quiz carousel, keyboard only: pick with the arrow keys and Space, check, then Next.
+  const visible = () => page.locator('#quiz .quiz-slide:not([hidden])');
+  if ((await page.locator('#quiz .quiz-slide:not([hidden])').count()) !== 1) bad.push('one slide at a time');
+  if ((await page.locator('#quizPos').innerText()) !== 'Question 1 of 5' || !(await page.locator('#quizBack').isDisabled())) bad.push('starts at question 1 with Back disabled');
+  if (!(await visible().locator('button[type="submit"]').isDisabled())) bad.push('Check answer is disabled until an option is chosen');
   const picks = [0, 0, 2, 0, 1]; // Q2 wrong (A), the rest right
   for (const [i, k] of picks.entries()) {
-    await cards.nth(i).locator('input').nth(0).focus();
+    if ((await page.locator('#quizPos').innerText()) !== `Question ${i + 1} of 5`) bad.push(`position ${i + 1}: ${await page.locator('#quizPos').innerText()}`);
+    if (i > 0 && (await page.evaluate(() => document.activeElement.className)) !== 'quiz-q') bad.push(`after Next the focus should be on question ${i + 1}'s text`);
+    await visible().locator('input').nth(0).focus();
     for (let j = 0; j < k; j++) await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Space');
-    await cards.nth(i).locator('button').focus();
+    await visible().locator('button[type="submit"]').focus();
     await page.keyboard.press('Enter');
+    if (i === 1) {
+      const r2 = await visible().locator('.quiz-result').innerText();
+      if (!r2.startsWith('Not quite.') || !(await visible().locator('.quiz-result a[href="#hNoise"]').count())) bad.push(`Q2 wrong: ${r2.slice(0, 40)}`);
+    }
+    if ((await page.locator('#quizDots .quiz-dot.answered').count()) !== i + 1) bad.push(`answered dots after question ${i + 1}`);
+    await page.click('#quizNext');
   }
-  const r2 = await cards.nth(1).locator('.quiz-result').innerText();
-  if (!r2.startsWith('Not quite.') || !(await cards.nth(1).locator('.quiz-result a[href="#hNoise"]').count())) bad.push(`Q2 wrong: ${r2.slice(0, 40)}`);
-  if (!(await cards.nth(0).locator('.quiz-result').innerText()).startsWith('Right.')) bad.push('Q1 right');
-  if ((await page.locator('#quizScore').innerText()) !== 'You got 4 of 5.' || !(await page.locator('#quizAgain').isVisible())) bad.push(`score: ${await page.locator('#quizScore').innerText()}`);
+  if ((await page.locator('#quizPos').innerText()) !== 'Your score' || (await page.locator('#quizScore').innerText()) !== 'You got 4 of 5.') bad.push(`score: ${await page.locator('#quizScore').innerText()}`);
+  if ((await page.locator('#quizFinal .quiz-dot.right').count()) !== 4 || (await page.locator('#quizFinal .quiz-dot.wrong').count()) !== 1) bad.push('five result dots: 4 right, 1 wrong');
+  // Back keeps the answer and its result.
+  await page.click('#quizBack');
+  const back = await page.evaluate(() => { const s = document.querySelector('#quiz .quiz-slide:not([hidden])'); return { q: s.dataset.q, checked: s.querySelector('input:checked')?.value, result: s.querySelector('.quiz-result').textContent }; });
+  if (back.q !== 'q5' || back.checked !== '1' || !back.result.startsWith('Right.')) bad.push(`Back should keep Q5's answer: ${JSON.stringify(back)}`);
+  await page.click('#quizNext');
   await page.click('#quizAgain');
-  if ((await page.locator('#quiz input:checked').count()) || (await page.locator('#quizScore').innerText()) || (await page.locator('#quizAgain').isVisible())) bad.push('Try again clears');
+  const after = await page.evaluate(() => ({ checked: document.querySelectorAll('#quiz input:checked').length, pos: document.getElementById('quizPos').textContent, focus: document.activeElement.name }));
+  if (after.checked || after.pos !== 'Question 1 of 5' || after.focus !== 'q1') bad.push(`Try again clears and returns to question 1: ${JSON.stringify(after)}`);
   // M8: 1280, 1024, 768 and 390 px: nothing scrolls sideways; under 800 px the two-column blocks stack.
   await page.click('[data-design="sobol"]');
   for (const w of [1280, 1024, 768, 390]) {
     await page.setViewportSize({ width: w, height: 900 });
     const o = await page.evaluate(() => {
       const cols = (sel) => getComputedStyle(document.querySelector(sel)).gridTemplateColumns.split(' ').length;
-      return { side: document.documentElement.scrollWidth - document.documentElement.clientWidth, sandbox: cols('.controls-card'), mech: cols('.mech-cols'), top: cols('.hyper-top'), three: cols('.three-plots'), two: cols('.two-plots'), quiz: cols('.quiz') };
+      return { side: document.documentElement.scrollWidth - document.documentElement.clientWidth, sandbox: cols('.controls-card'), mech: cols('.mech-cols'), top: cols('.hyper-top'), three: cols('.three-plots'), two: cols('.two-plots'), quiz: cols('.quiz-top') };
     });
     if (o.side > 1) bad.push(`${w} px: the page scrolls sideways by ${o.side}px`);
     const stacked = [o.sandbox, o.mech, o.top, o.three, o.two, o.quiz].every((c) => c === 1);
