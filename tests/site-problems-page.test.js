@@ -43,3 +43,23 @@ test('S1: the hero and the selected problem header', () => {
   assert.ok(h.includes('<h2 id="problemTitle">1D dilution problem</h2>'));
   assert.ok(h.includes('<p class="problem-desc">Match a target shade by adding water to 1 ml of dye.</p>'));
 });
+
+test('S2: the vial strip: five vials (1, 3, 7, 15, 30 ml), labels, the target vial, colors from the lab, no NaN', async () => {
+  const { vialStripSvg, STRIP_WATERS } = await import('../src/site/vial-strip.js');
+  const { dilutionRGB, rgbCss } = await import('../src/problems/color-model.js');
+  const svg = vialStripSvg();
+  assert.deepEqual(STRIP_WATERS, [1, 3, 7, 15, 30]);
+  assert.equal((svg.match(/class="vial-glass"/g) || []).length, 6, 'five vials and the target');
+  const labels = [...svg.matchAll(/<text class="vial-label"[^>]*>([^<]+)<\/text>/g)].map((m) => m[1]);
+  assert.deepEqual(labels, ['1 ml', '3 ml', '7 ml', '15 ml', '30 ml', 'target']);
+  const fills = [...svg.matchAll(/class="vial-liquid"[^>]*fill="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(fills, [...STRIP_WATERS, 11].map((w) => rgbCss(dilutionRGB(w))));
+  assert.ok(!svg.includes('NaN') && !svg.includes('undefined'));
+  assert.ok(svg.includes('role="img"') && svg.includes('aria-label="Vials of 1 ml of dye with 1, 3, 7, 15 and 30 ml of water, and the target shade"'));
+  // Fuller vials with more water; the target sits between 7 and 15 ml.
+  const heights = [...svg.matchAll(/class="vial-liquid"[^>]*height="([\d.]+)"/g)].map((m) => Number(m[1]));
+  for (let i = 1; i < 5; i++) assert.ok(heights[i] > heights[i - 1]);
+  assert.ok(heights[5] > heights[2] && heights[5] < heights[3]);
+  assert.ok(headerHtml(PROBLEMS[0]).includes('<svg class="vial-strip"'));
+  assert.ok(headerHtml(PROBLEMS[1]).includes('Visual placeholder: Mixing materials') && !headerHtml(PROBLEMS[1]).includes('vial-strip'));
+});

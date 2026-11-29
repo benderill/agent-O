@@ -11,8 +11,8 @@ follow-up commit).
 
 | Step | What | Commit | Left over |
 | --- | --- | --- | --- |
-| S1 | Page shell: hero, tablist with keyboard and ?problem=, selected problem header | (next commit) | The visual is still the placeholder for every problem (S2). |
-| S2 | Vial strip (src/site/vial-strip.js) | | |
+| S1 | Page shell: hero, tablist with keyboard and ?problem=, selected problem header | 02d79d5 | None. |
+| S2 | Vial strip (src/site/vial-strip.js) | (next commit) | None. |
 | S3 | Define and Initialize tiles from DILUTION_LAB | | |
 | S4 | Method figure (src/site/method-figure.js), chips, spoiler | | |
 | S5 | Planned-problem band, bottom links, ?step=, narrow screens | | |
@@ -24,3 +24,4 @@ follow-up commit).
 2. **One-line descriptions live in `PROBLEMS`** (`description` in src/site/site.js); the planned problems got short ones of their own.
 3. **The panel is drawn by JavaScript** into one `role="tabpanel"`, labelled by the selected tab. Without JavaScript the page points to the Design page.
 4. **The old step band and the list of buttons are gone from problems.html.** `src/site/problem-list.js` stays: design.html uses it ("open" mode) and the Problems page reuses its `problemFromQuery` and `visualHtml`.
+5. **Vial colors and liquid heights come from the lab**: `dilutionRGB` (the color model the scene paints with) and the scene's `volH`, so the strip matches the lab rack. The target is `DILUTION_LAB.targetVial.water` (11 ml). The page therefore loads scene.js (about 22 KB, cached from the main page).

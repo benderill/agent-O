@@ -193,3 +193,8 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 .problem-head h2 { margin: 0 0 4px; font-size: 30px; }
 .problem-desc { font-size: 16px; }
 .problem-visual-ph { max-width: 640px; margin-top: 14px; }
+.vial-strip-wrap { width: 640px; max-width: 100%; margin-top: 14px; }
+.vial-strip { display: block; width: 100%; height: auto; font-family: var(--sans); }
+.vial-strip .vial-glass { fill: var(--white); stroke: var(--slate); stroke-width: 1; }
+.vial-strip .vial-label { font-size: 11px; fill: var(--slate); }
+.vial-strip .vial-arrow { font-size: 20px; fill: var(--slate); }
