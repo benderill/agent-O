@@ -198,3 +198,21 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 .vial-strip .vial-glass { fill: var(--white); stroke: var(--slate); stroke-width: 1; }
 .vial-strip .vial-label { font-size: 11px; fill: var(--slate); }
 .vial-strip .vial-arrow { font-size: 20px; fill: var(--slate); }
+.tile-row { margin-top: 28px; }
+.row-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 10px; }
+.row-head h3 { margin: 0; font-size: 22px; }
+.row-sub { font-size: 14px; color: var(--slate); }
+.tile-scroll { overflow-x: auto; }
+.tile-scroll:focus-visible { outline: 2px solid var(--steel); outline-offset: 2px; }
+.tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.tiles-7, .tiles-3 { grid-template-columns: repeat(7, minmax(0, 1fr)); } /* the three Initialize tiles sit in the same columns */
+.tile { display: flex; flex-direction: column; background: var(--white); border: 1px solid var(--dove); padding: 12px; min-height: 104px; min-width: 0; }
+.tile-label { font-size: 12px; color: var(--slate); }
+.tile-value { font-size: 18px; font-weight: 500; line-height: 26px; color: var(--navy); margin: 2px 0; }
+.tile-value.todo { font-weight: 400; color: var(--slate); font-style: italic; }
+.tile-hint { font-size: 13px; color: var(--slate); }
+@media (max-width: 1000px) {
+  .tiles-7 { grid-template-columns: repeat(7, minmax(150px, 1fr)); }
+  .tiles-3 { grid-template-columns: repeat(3, minmax(150px, 1fr)); }
+}
+@media (max-width: 560px) { .vial-strip .vial-label { font-size: 14px; } }
