@@ -23,13 +23,13 @@ length scale setting (Auto or Manual); a new Run tab layout. Design: `docs/desig
 `docs/design/lab-tabs-board.png`. One commit per step ("lab: S<n> <title>"), wip commits ("lab: S<n> wip") when a
 step is half done; push when `npm test` and `npm run check` pass.
 
-**Now:** S1 (remove batch) is next. Half-finished work: none.
+**Now:** S2 (remove warm start) is next. Half-finished work: none.
 
 | Step | What | State | Commit |
 | --- | --- | --- | --- |
-| S0 | Design images and this table | done | (next commit) |
-| S1 | Remove batch (tests per round) | next | |
-| S2 | Remove start from earlier tests (warm start) | | |
+| S0 | Design images and this table | done | b02a057 |
+| S1 | Remove batch (tests per round) | done | (next commit) |
+| S2 | Remove start from earlier tests (warm start) | next | |
 | S3 | Remove the search range and the equipment | | |
 | S4 | Tabs for the model and the acquisition function | | |
 | S5 | The length scale ℓ as a hyperparameter | | |
@@ -40,6 +40,8 @@ step is half done; push when `npm test` and `npm run check` pass.
 
 1. **The two board images were not attached to the brief**, so they were rendered from the mockup canvas: the boards "Lab: dilution" (Dilution.dc.html) and "Lab: optimizer controls, every tab" (DilutionTabs.dc.html) were opened in headless Chromium at 1280 px (their styles are all inline) and saved full-page as `docs/design/lab-run-board.png` and `docs/design/lab-tabs-board.png`.
 2. **Text and image agree** on the structure and wording checked so far (column titles and subtitles, tab labels, Margin ξ and Uncertainty weight κ, Auto | Manual, the bench buttons in the order Add dye, Add water, Empty vials, Start run, Pause, Cancel run, the readout cards, and "Fixed by the bench. 1 ml of dye per test, 0 to 30 ml of water, searched in full automatically."). The tabs board's random-search panel words the bench note differently ("1 ml of dye per test, and 0 to 30 ml of water. The whole water range is searched, automatically."); the Run board and the brief agree on the shorter wording, which is used.
+3. **S1 by revert**: git revert --no-commit of eaf1ccc, bd342f1, 3bb7637 and ebe405c (newest first). Code conflicts: none. The docs that conflicted (this file, quality-log, open-issues) were kept as they are and are updated by hand in S7. Kept from HEAD on purpose: `src/surrogates/gp.js` (N5.2 added the `lengthscale` option to fit, which the Model and Initialize pages use and S5 needs) and the noise screenshots compare-told-*.png, which N5.4 had added but belong to the noise preset. Gone: src/lab/rounds.js, src/lab/ui/batch-controls.js, Optimizer.proposeBatch, BATCH_SPACING, fits and modelLimit, the engine's round planning and deferred refit, the batch preset, row and chart marks in Compare, tests lab-batch, lab-believer and lab-rounds. Nothing outside the lab used them (grep).
+4. **Docs and the grep rule**: the names of the removed features stay in history documents (next-build.md, next-build-report.md, this file's history, quality-log, open-issues entries that say they were taken back), as the brief itself asks for a note in next-build.md; they are removed from every document that describes the current lab (lab-spec, README, the Ax page) in S7.
 
 ## Status (N2 to N5, finished)
 - Last completed step: Report.

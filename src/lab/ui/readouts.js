@@ -47,16 +47,9 @@ export function mountReadouts(lab, el, { actionStatus = true } = {}) {
     say(`Test ${current}: ${d.i ? `starting point ${d.i} of ${d.of}` : d.random ? 'random pick' : 'the optimizer chose'} ${pt(d.x)}`, true);
     render();
   };
-  // In a round (N5) the proposals are announced together when it starts; each test is then named by 'round-test'.
-  lab.on('start-point', (d) => !lab.round || (lab.settings.batch || 1) === 1 ? choose(d) : null);
-  lab.on('acq', (d) => (d.round ? null : choose(d)));
-  lab.on('random', (d) => (d.round ? null : choose({ x: d.x, random: true })));
-  lab.on('round-test', (d) => {
-    current = d.test;
-    const what = d.kind === 'start' ? 'starting point' : d.believer ? 'chosen with the round (believer)' : 'the optimizer chose';
-    say(`Test ${d.test} (round ${d.round}, ${d.index} of ${d.size}): ${what} ${pt(d.x)}`, true);
-    render();
-  });
+  lab.on('start-point', choose);
+  lab.on('acq', choose);
+  lab.on('random', (d) => choose({ x: d.x, random: true }));
   if (actionStatus) {
     lab.on('aspirate', (d) => say(`Taking ${f1(d.ml)} ml of ${d.liquid}`));
     lab.on('dispense', (d) => say(`Adding ${f1(d.ml)} ml of ${d.liquid} to vial ${d.vial}`));

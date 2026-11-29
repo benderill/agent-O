@@ -34,12 +34,6 @@ export const PRESETS = [
     label: 'Compare noise: none, small, large',
     runs: [0, 0.75, 2].map((v) => ({ surrogate: 'gp-rbf', acquisition: 'ei', params: xi(0.01), noise: v, noiseTold: true, seed: 1 })),
   },
-  // N5.4: tests per round, otherwise the same settings.
-  {
-    id: 'batch',
-    label: 'Compare tests per round: 1, 2, 3',
-    runs: [1, 2, 3].map((batch) => ({ surrogate: 'gp-rbf', acquisition: 'ei', params: xi(0.01), batch })),
-  },
   // Noise 1.5: the model told, not told, and (for reference) the same run without noise.
   {
     id: 'told',

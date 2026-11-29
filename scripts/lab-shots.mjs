@@ -78,17 +78,6 @@ const STATES = {
   finished: async (page) => {
     await startAndPauseAfter(page, null);
   },
-  // N5: three tests per round, paused while round 3 waits for its second test.
-  round: async (page) => {
-    await page.selectOption('#batch', '3');
-    await page.evaluate(() => {
-      const l = window.__lab;
-      l.on('round-test', (d) => d.round === 3 && d.index === 2 && l.pause());
-      l.on('short', (d) => setTimeout(() => l.state === 'waiting' && d.short.forEach((k) => l.addSupply(k)), 0));
-    });
-    await page.click('[data-act="start"]');
-    await page.waitForFunction(() => window.__lab.state === 'paused', null, { timeout: 30000 });
-  },
   // N4: a finished run with noise sd 1.5, the model told, and the answer shown (true curve, the model's pick).
   noise: async (page) => {
     await page.locator('#noise').fill('1.5');

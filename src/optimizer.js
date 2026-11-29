@@ -51,9 +51,6 @@ export function candidateSet(d, rng, bestU) {
   return out;
 }
 
-/** N5: the smallest distance (unit cube) between two tests proposed in the same round. */
-export const BATCH_SPACING = 0.02;
-
 export class Optimizer {
   /**
    * initX: optional starting points in real units, such as [[2], [25], [5], [18]]. When given, they replace the
@@ -73,8 +70,6 @@ export class Optimizer {
     this.noise = noise;
     this.modelNoise = modelNoise ?? noise;
     this.incumbentRule = incumbent;
-    this.fits = 0; // how often the model was fitted to real data (believer fits in proposeBatch are not counted)
-    this.modelLimit = null; // while set, the model sees only the first modelLimit data points (a round in progress)
     this.budget = budget;
     this.history = [];
     this.prior = (initData || []).map((d) => {
@@ -175,12 +170,10 @@ export class Optimizer {
 
   /** Evaluates one more point. Returns the record, or null once the budget is spent. { y }: a measurement made
    *  outside (for example a lab reading with noise) to record instead of evaluating the problem. */
-  step({ y, x } = {}) {
+  step({ y } = {}) {
     if (this.done) return null;
     const n = this.history.length;
     if (n < this.nInit) return this._observe(this._initU[n], 'init', this._initX && this._initX[n], y);
-    // x: a point chosen earlier (a round's proposal, N5) to evaluate instead of proposing now.
-    if (x) return this._observe(toUnit(this.problem, x), 'batch', x, y);
     const { u } = this.propose();
     return this._observe(u, this.surrogate.random ? 'random' : 'model', null, y);
   }
@@ -191,7 +184,7 @@ export class Optimizer {
 
   /** The surrogate fitted to the current history, or null when there is no model or too little data. */
   model() {
-    const data = this.modelLimit == null ? this.data : this.data.slice(0, this.modelLimit);
+    const data = this.data;
     if (this.surrogate.random || data.length < 2) return null;
     if (this._modelN !== data.length) {
       this._model = this.surrogate.fit(
@@ -200,7 +193,6 @@ export class Optimizer {
         { noiseSd: this.modelNoise },
       );
       this._modelN = data.length;
-      this.fits++;
     }
     return this._model;
   }
@@ -232,58 +224,6 @@ export class Optimizer {
     }
     if (pick < 0) return { u: cand[0], score: null };
     return { u: cand[pick], score: a.score[pick] };
-  }
-
-  /**
-   * N5: k proposals for one round with the "kriging believer". The model is fitted once on the real data (its length
-   * scale too); after each pick the point is added with the model's predicted mean as a fake measurement, the GP is
-   * refit with the same length scale and noise, and the next point is chosen; the acquisition's reference value also
-   * includes the believed values. The fake points are dropped afterwards.
-   * Returns [{ u, score, believer }] (believer: true from the 2nd pick on). Without a model the picks are random.
-   */
-  proposeBatch(k) {
-    const n = this.history.length;
-    const base = this.surrogate.random ? null : this.model();
-    if (!base) {
-      return Array.from({ length: k }, (_, i) => {
-        const rng = mulberry32((this.seed * 1000003 + (n + i) * 7919) >>> 0);
-        return { u: Array.from({ length: this.d }, () => rng()), score: null, believer: i > 0 };
-      });
-    }
-    const data = this.modelLimit == null ? this.data : this.data.slice(0, this.modelLimit);
-    const realY = data.map((h) => h.y);
-    let scale = std(realY);
-    if (!(scale > 1e-9)) scale = 1;
-    const best = this.incumbentValue();
-    const fakes = [];
-    const out = [];
-    let model = base;
-    for (let i = 0; i < k; i++) {
-      const rng = mulberry32((this.seed * 1000003 + (n + i) * 7919) >>> 0);
-      const inc = this.incumbent;
-      const cand = candidateSet(this.d, rng, inc ? inc.u : null);
-      const { mean, std: sd } = model.predict(cand);
-      // The believed values count as data, so the reference value also drops to the lowest of them.
-      const bestNow = Math.min(best, ...fakes.map((f) => f.y));
-      const score = this.acquisition.score({ mean, std: sd, best: bestNow, scale, params: this.params });
-      const taken = data.map((h) => h.u);
-      const d2 = (a, b) => a.reduce((s, v, m) => s + (v - b[m]) ** 2, 0);
-      let pick = -1;
-      for (let j = 0; j < cand.length; j++) {
-        if (taken.some((u) => d2(u, cand[j]) < 1e-6)) continue;
-        // Keep a round's picks apart: a believed point rules out its close neighbours (BATCH_SPACING in the unit
-        // cube), because when the model is confident EI can still peak right next to it.
-        if (fakes.some((f) => d2(f.u, cand[j]) < BATCH_SPACING ** 2)) continue;
-        if (pick < 0 || score[j] > score[pick]) pick = j;
-      }
-      if (pick < 0) pick = 0;
-      out.push({ u: cand[pick], score: score[pick], believer: i > 0 });
-      if (i === k - 1) break;
-      // The believer: pretend the pick measured what the model predicts there.
-      fakes.push({ u: cand[pick], y: mean[pick] });
-      model = this.surrogate.fit([...data.map((h) => h.u), ...fakes.map((f) => f.u)], [...realY, ...fakes.map((f) => f.y)], { noiseSd: this.modelNoise, lengthscale: base.lengthscale });
-    }
-    return out;
   }
 
   _tooClose(u) {

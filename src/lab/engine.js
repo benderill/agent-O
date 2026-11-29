@@ -19,7 +19,7 @@
 // States: idle -> running -> done; running <-> paused; running -> waiting -> running; waiting <-> paused;
 //         running | paused | waiting -> cancelled -> idle. finish() returns done -> idle for a new run.
 // Supplies are checked per proposal before its first test starts: all starting tests before test 1, then one test
-// at a time (a batch round later). If short, nothing starts and the run waits.
+// at a time. If short, nothing starts and the run waits.
 import { Optimizer, latinHypercube } from '../optimizer.js';
 import { mulberry32, randn } from '../core/rng.js';
 import { fromUnit } from '../core/space.js';
@@ -27,7 +27,6 @@ import { getSurrogate } from '../surrogates/index.js';
 import { getAcquisition, defaultParams } from '../acquisition/index.js';
 import { createSupplies } from './supplies.js';
 import { GP_JITTER } from './config.js';
-import { planRounds } from './rounds.js';
 
 const KERNEL = { 'gp-rbf': 'RBF', 'gp-matern': 'Matern52' };
 const r1 = (v) => v.toFixed(1);
@@ -64,7 +63,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
   const emit = (ev, data = {}) => (listeners[ev] || []).forEach((cb) => cb(data));
   const supplies = createSupplies(config.capacity, { lowFraction: config.lowFraction });
   const vials = [{ ...config.targetVial }, ...Array.from({ length: config.testVials }, () => ({}))];
-  let settings = { surrogate: 'gp-rbf', acquisition: 'ei', params: defaultParams(getAcquisition('ei')), sameStart: true, noise: 0, noiseTold: true, batch: 1 };
+  let settings = { surrogate: 'gp-rbf', acquisition: 'ei', params: defaultParams(getAcquisition('ei')), sameStart: true, noise: 0, noiseTold: true };
   let state = 'idle';
   let opt = null;
   let pending = null; // the prepared test: { n, vial, x, script, needs, done }
@@ -76,12 +75,6 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
   let wait = null; // while waiting: { reason: 'short', short, have, need, message, proposal }
   let pausedFrom = null; // 'running' or 'waiting'
   let noiseRng = null; // the run's measurement-noise stream
-  // N5 rounds (settings.batch > 1): the plan, the current round, and its queued tests, chosen when the round starts.
-  let rounds = [];
-  let roundIdx = 0;
-  let queue = []; // [{ x, kind: 'start' | 'proposal', believer?, score? }]
-  let roundCheck = null; // the round's tests, checked for supplies together before its first test
-  let roundDone = 0; // tests of the current round already measured
 
   const must = (ok, what) => {
     if (!ok) throw new Error(`Cannot ${what} while ${state}`);
@@ -95,55 +88,6 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
   };
   /** The noise sd the model is told about: the noise level when "tell the model" is on, else 0 (jitter only). */
   const modelNoise = () => (settings.noise > 0 && settings.noiseTold !== false ? settings.noise : 0);
-  const batchSize = () => Math.max(1, Math.round(settings.batch || 1));
-  const needsOf = (x, vialIndex) => scriptNeeds(buildScript({ vialIndex, x: [...x] }));
-
-  /**
-   * N5: starts a round of k tests. Starting points still to make come first; the rest are proposed together with the
-   * kriging believer from one model fit on the real data. The model is then frozen until the round ends, so plots and
-   * proposals do not change between its tests. A round that needs more than a full reservoir holds is cut to the
-   * tests that fit (they move to later rounds), with a notice.
-   */
-  function buildRound() {
-    let size = rounds[roundIdx];
-    const n = opt.history.length;
-    const starts = n < opt.nInit ? startX.slice(n, Math.min(opt.nInit, n + size)) : [];
-    const need = size - starts.length;
-    opt.modelLimit = null;
-    let props = [];
-    let model = null;
-    if (need > 0) {
-      model = opt.surrogate.random ? null : opt.model();
-      props = opt.proposeBatch(need).map((p) => ({ ...p, x: fromUnit(problem, p.u) }));
-    }
-    queue = [...starts.map((x) => ({ x, kind: 'start' })), ...props.map((p) => ({ x: p.x, kind: 'proposal', believer: p.believer, score: p.score }))];
-    // The cap: drop tests from the end of the round until a full reservoir covers it.
-    const fits = (q) => Object.entries(q.reduce((acc, t, i) => {
-      for (const [k, v] of Object.entries(needsOf(t.x, n + 1 + i))) acc[k] = (acc[k] || 0) + v;
-      return acc;
-    }, {})).every(([k, v]) => v <= (config.capacity[k] ?? Infinity) + 1e-7);
-    if (queue.length > 1 && !fits(queue)) {
-      const was = queue.length;
-      while (queue.length > 1 && !fits(queue)) queue.pop();
-      size = queue.length;
-      rounds = [...rounds.slice(0, roundIdx), size, ...planRounds(config.budget - n - size, batchSize())];
-      emit('notice', { message: `Round ${roundIdx + 1} cut to ${size} test${size === 1 ? '' : 's'}: all ${was} would need more than a full reservoir holds. The rest move to the next rounds.` });
-    }
-    const nProps = queue.filter((t) => t.kind === 'proposal').length;
-    emit('round', { round: roundIdx + 1, of: rounds.length, size, starts: size - nProps, proposals: nProps, first: n + 1 });
-    if (model && nProps) emit('fit', { surrogate: settings.surrogate, kernel: KERNEL[settings.surrogate] || opt.surrogate.label, lengthscale: model.lengthscale, jitter: GP_JITTER, noise: opt.modelNoise, n: opt.data.length });
-    for (const t of queue) {
-      if (t.kind !== 'proposal') continue;
-      if (t.score == null) emit('random', { ...point(t.x), round: roundIdx + 1, believer: t.believer });
-      else {
-        emit('acq', { acquisition: settings.acquisition, label: opt.acquisition.id.toUpperCase(), best: opt.incumbentValue(), ...point(t.x), value: t.score, round: roundIdx + 1, believer: t.believer });
-        for (const b of bounds(t.x)) emit('bound', { ...b, acquisitionLabel: opt.acquisition.label, dims: problem.inputs.length });
-      }
-    }
-    roundCheck = queue.map((t, i) => needsOf(t.x, n + 1 + i));
-    roundDone = 0;
-    opt.modelLimit = opt.data.length; // frozen until the round ends
-  }
 
   /** Starts a run. Seeds count up (1, 2, 3, ...) unless `seed` is given, as headless campaigns do. */
   function start({ seed: fixedSeed } = {}) {
@@ -172,11 +116,6 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     pending = null;
     startCleared = false;
     wait = null;
-    rounds = planRounds(config.budget, batchSize());
-    roundIdx = 0;
-    queue = [];
-    roundCheck = null;
-    roundDone = 0;
     state = 'running';
     const bounds = problem.inputs.map((inp) => [inp.min, inp.max]);
     emit('started', { settings: { ...settings }, seed, initX: startX.map((x) => [...x]), units, bounds, setup: config.describeSetup ? config.describeSetup(settings, bounds) : '', reused: reused.length });
@@ -197,15 +136,6 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
   function next() {
     // Allowed while paused too: Pause stops only the animation clock, so the scene can Step into the next test.
     must(state === 'running' || state === 'waiting' || state === 'paused', 'prepare a test');
-    if (!pending && batchSize() > 1) {
-      const n = opt.history.length;
-      if (!queue.length) buildRound();
-      const t = queue.shift();
-      if (t.kind === 'start') emit('start-point', { i: n + 1, of: opt.nInit, ...point(t.x), ...(n === 0 ? { seed, sameStart: settings.sameStart } : {}) });
-      emit('round-test', { test: n + 1, round: roundIdx + 1, index: roundDone + 1, size: rounds[roundIdx], ...point(t.x), kind: t.kind, believer: Boolean(t.believer) });
-      const script = buildScript({ vialIndex: n + 1, x: [...t.x] });
-      pending = { n, vial: n + 1, x: t.x, script, needs: scriptNeeds(script), done: 0, batch: t.kind === 'proposal' };
-    }
     if (!pending) {
       const n = opt.history.length;
       let x;
@@ -243,12 +173,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     const test = pending.n + 1;
     let proposal = { kind: 'test', test, count: 1 };
     let check = { ok: true };
-    if (roundCheck) {
-      // N5: the whole round before its first test.
-      proposal = { kind: 'round', test, round: roundIdx + 1, count: roundCheck.length };
-      check = supplies.canRun(roundCheck);
-      if (check.ok) roundCheck = null;
-    } else if (pending.n === 0 && !startCleared && startX.length && batchSize() === 1) {
+    if (pending.n === 0 && !startCleared && startX.length) {
       const all = startX.map((x, i) => scriptNeeds(buildScript({ vialIndex: i + 1, x: [...x] })));
       proposal = { kind: 'start', test, count: all.length };
       check = supplies.canRun(all);
@@ -270,8 +195,7 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
   function shortMessage(check, proposal) {
     const kinds = check.short;
     const many = proposal.kind === 'start';
-    const who = proposal.kind === 'round' ? `round ${proposal.round} (${proposal.count} test${proposal.count === 1 ? '' : 's'}) needs`
-      : many ? `the ${numberWord(proposal.count)} starting tests need` : `test ${proposal.test} needs`;
+    const who = many ? `the ${numberWord(proposal.count)} starting tests need` : `test ${proposal.test} needs`;
     if (kinds.length === 1) {
       const k = kinds[0];
       return `Out of ${k}. ${who[0].toUpperCase()}${who.slice(1)} ${r1(check.need[k])} ml and the reservoir has ${r1(check.have[k])} ml.`;
@@ -309,21 +233,11 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     must(state === 'running' || state === 'paused', 'complete a test');
     if (!pending) throw new Error('No test is prepared: call next() first');
     while (pending.done < pending.script.length) perform(pending.script[pending.done]);
-    const rec = opt.step({ ...(pending.measured != null ? { y: pending.measured } : {}), ...(pending.batch ? { x: pending.x } : {}) });
+    const rec = opt.step(pending.measured != null ? { y: pending.measured } : {});
     if (rec.x.some((v, i) => Math.abs(v - pending.x[i]) > 1e-9)) throw new Error(`Optimizer evaluated ${rec.x} instead of ${pending.x}`);
     pending = null;
     const remaining = config.budget - opt.history.length;
     emit('tell', { test: rec.iter, ...point(rec.x), y: rec.y, best: opt.best.y, remaining });
-    if (batchSize() > 1) {
-      roundDone++;
-      if (!queue.length) {
-        // The round is over: the model may now learn from it (refit lazily, on the next use).
-        opt.modelLimit = null;
-        emit('round-done', { round: roundIdx + 1, of: rounds.length, tests: roundDone });
-        roundIdx++;
-        roundDone = 0;
-      }
-    }
     if (opt.done) {
       state = 'done';
       emit('done', summary());
@@ -427,8 +341,6 @@ export function createLab({ makeProblem, config, buildScript, camera }) {
     get pending() { return pending && { ...pending, x: [...pending.x] }; },
     /** While the run waits for supplies: { reason: 'short', short, have, need, message, proposal }; otherwise null. */
     get wait() { return wait && { ...wait, short: [...wait.short] }; },
-    /** N5: the round plan and where the run is: { plan, round (1-based), size, done } while a run is on, else null. */
-    get round() { return opt && rounds.length ? { plan: [...rounds], round: Math.min(roundIdx + 1, rounds.length), size: rounds[Math.min(roundIdx, rounds.length - 1)], done: roundDone } : null; },
     vials: () => vials.map((v) => ({ ...v })),
     freeVials,
     supplies,

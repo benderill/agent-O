@@ -23,8 +23,6 @@ export function toRecord(summary, source) {
       ...(summary.bounds ? { range: [...summary.bounds[0]] } : {}),
       // N4: noise (only when there was some) and the seed that drew it, so the run can be repeated.
       ...(s.noise > 0 ? { noise: s.noise, noiseTold: s.noiseTold !== false, seed: summary.seed } : {}),
-      // N5: tests per round, when more than 1.
-      ...(s.batch > 1 ? { batch: s.batch } : {}),
     },
     // N4.3: under noise, the model's pick (lowest model mean) is the run's answer.
     ...(summary.modelPick ? { modelPick: { water: summary.modelPick.x[0], mean: summary.modelPick.mean, sd: summary.modelPick.sd } } : {}),
