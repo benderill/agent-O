@@ -22,7 +22,7 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 | C2 | Acquisition figure on the log axis | dcb3a39 | None. |
 | C3 | Method figure on the shared axis | deba3cf | None. |
 | C4 | Axis audit (docs/axis-audit.md) and the source-scan test | 3c34542 | Lab, older workspace and lesson axes listed in open-issues (decision 24). |
-| Final | Every page shows the same ticks | (follow-up commit) | None. |
+| Final | Every page shows the same ticks | eb9c854 | None. |
 
 ## Decisions
 
