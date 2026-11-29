@@ -189,3 +189,15 @@ test('S6: design.html still lists the problems with the shared list and links th
   assert.ok(html.includes('href="lab/dilution.html"'));
   assert.ok(read('design.html').includes('src="src/site/design-page.js"'));
 });
+
+test('A1: every Problems panel ends with the page-end nav: Next, then Back to the main page', async () => {
+  const { panelHtml } = await import('../src/site/problem-panel.js');
+  for (const p of PROBLEMS) {
+    for (const step of [null, 'define', 'initialize']) {
+      const html = panelHtml(p, step);
+      const nav = html.slice(html.indexOf('<nav class="page-end" aria-label="Next step">'));
+      assert.ok(nav.length < html.length, `${p.id} ${step}: page-end nav`);
+      assert.match(nav, /<p id="nextStep">Next: [^\n]*<\/p>\s*<p><a href="\.\/">Back to the main page<\/a><\/p>/, `${p.id} ${step}`);
+    }
+  }
+});

@@ -194,7 +194,7 @@ async function actProblems(page, url) {
   const s = await page.evaluate(() => ({ here: document.querySelector('.row-head.here h3')?.id, tag: !document.querySelector('.row-head.here .here-tag')?.hidden, top: Math.round(document.getElementById('hInitialize').getBoundingClientRect().top) }));
   if (s.here !== 'hInitialize' || !s.tag) bad.push(`?step=initialize should highlight 2 Initialize (${JSON.stringify(s)})`);
   if (s.top < 0 || s.top > 120) bad.push(`?step=initialize should scroll to 2 Initialize (top ${s.top})`);
-  if (!(await page.locator('.problem-links .next-line').innerText()).startsWith('Next: 3 Choose your model')) bad.push('Next line for step 2');
+  if (!(await page.locator('#problemPanel #nextStep').innerText()).startsWith('Next: 3 Choose your model')) bad.push('Next line for step 2');
   await page.goto(url, { waitUntil: 'networkidle' });
   if ((await page.evaluate(() => document.querySelector('.row-head.here h3')?.id)) !== 'hDefine') bad.push('?step=define should highlight 1 Define');
   if ((await page.locator('.problem-links a.btn.primary').getAttribute('href')) !== 'lab/dilution.html') bad.push('Open the lab should link to lab/dilution.html');

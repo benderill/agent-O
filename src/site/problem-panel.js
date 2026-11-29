@@ -65,15 +65,21 @@ export function plannedHtml(p) {
   </section>`;
 }
 
-/** The bottom links: "Open the lab" for a built problem, and the next step. */
+/** The bottom: "Open the lab" for a built problem, then the page-end nav every site page has: the next step and
+ *  "Back to the main page" (the same markup as design.html, model.html and acquisition.html). */
 export function linksHtml(p, step) {
   const n = STEP_TARGETS[step] ? STEP_TARGETS[step].n : 1;
-  const lab = p.status === 'built' && p.lab ? `<a class="btn primary" href="${p.lab}">Open the lab</a>` : '';
-  return `<nav class="problem-links" aria-label="Next">${lab}<p class="next-line">${nextStepHtml(n)}</p></nav>`;
+  const lab = p.status === 'built' && p.lab ? `<div class="inner problem-links"><a class="btn primary" href="${p.lab}">Open the lab</a></div>` : '';
+  return `${lab}<nav class="page-end" aria-label="Next step">
+    <div class="inner">
+      <p id="nextStep">${nextStepHtml(n)}</p>
+      <p><a href="./">Back to the main page</a></p>
+    </div>
+  </nav>`;
 }
 
 /** The whole panel for problem `p`; step is the ?step= value (or null). */
 export function panelHtml(p, step = null) {
-  if (p.status !== 'built') return `<div class="inner">${headerHtml(p)}</div>${plannedHtml(p)}<div class="inner">${linksHtml(p, step)}</div>`;
-  return `<div class="inner">${headerHtml(p)}${rowsHtml()}${methodHtml()}${linksHtml(p, step)}</div>`;
+  if (p.status !== 'built') return `<div class="inner">${headerHtml(p)}</div>${plannedHtml(p)}${linksHtml(p, step)}`;
+  return `<div class="inner">${headerHtml(p)}${rowsHtml()}${methodHtml()}</div>${linksHtml(p, step)}`;
 }

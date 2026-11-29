@@ -259,4 +259,3 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 .planned-band h3 { margin: 0 0 12px; font-size: 24px; }
 .planned-band .tile { border-color: var(--white); }
 .problem-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 28px; }
-.problem-links .next-line a { display: inline-block; padding: 11px 0; }
