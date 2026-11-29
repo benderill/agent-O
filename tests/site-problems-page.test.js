@@ -115,7 +115,8 @@ test('S4: the Method figure in its prior state: deterministic, both axis titles,
   assert.ok(!a.includes('<circle'), 'no data points');
   assert.ok(!/next test/i.test(a), 'no next test marker');
   for (const t of ['0', '2', '5', '10', '20', '30']) assert.ok(a.includes(`text-anchor="middle">${t}</text>`), `x tick ${t}`);
-  for (const t of ['0', '10', '20', '30', '40']) assert.ok(a.includes(`text-anchor="end">${t}</text>`), `y tick ${t}`);
+  for (const t of ['0', '20', '40', '60', '80']) assert.ok(a.includes(`text-anchor="end">${t}</text>`), `y tick ${t}`);
+  assert.ok(!a.includes('text-anchor="end">10</text>'), 'no old 0 to 40 ticks');
   // Spoiler off: nothing about the true curve or its minimum.
   for (const s of ['truth', 'true', 'minimum', '11 ml']) assert.ok(!a.includes(s), `spoiler off but found "${s}"`);
   const b = methodFigure({ showTruth: true });
@@ -207,4 +208,24 @@ test('A2: the mean label has a white halo and stays inside the plot', async () =
   const m = /<text class="mf-mean-label" x="([\d.]+)"[^>]*paint-order="stroke" stroke="#ffffff" stroke-width="4"[^>]*>mean: no idea yet<\/text>/.exec(methodFigure({}));
   assert.ok(m, 'halo attributes');
   assert.ok(Number(m[1]) <= 764 - 4, 'anchored inside the right edge of the plot');
+});
+
+test('A3: the Method figure\'s ΔE axis runs 0 to 80; prior mean 40, sd 15; the spoiler is clipped, not clamped', async () => {
+  const { methodFigure, PRIOR, DE_MAX, DE_TICKS, trueDeltaE, priorSamples } = await import('../src/site/method-figure.js');
+  assert.equal(DE_MAX, 80);
+  assert.deepEqual(DE_TICKS, [0, 20, 40, 60, 80]);
+  assert.deepEqual([PRIOR.mean, PRIOR.sd, PRIOR.seeds], [40, 15, [11, 23, 37]]);
+  assert.ok(trueDeltaE(0.1) > 80, 'the real ΔE at 0.1 ml is above the axis');
+  const a = methodFigure({});
+  // The mean line sits at 40: halfway between the plot's top (y 30) and bottom (y 178).
+  const mean = /<polyline class="mf-mean" points="([^"]+)"/.exec(a)[1].split(' ').map((p) => Number(p.split(',')[1]));
+  assert.ok(mean.every((y) => y === 104), `mean at y=104 (${mean[0]})`);
+  // The band runs from 10 to 70.
+  const band = /<polygon class="mf-band" points="([^"]+)"/.exec(a)[1].split(' ').map((p) => Number(p.split(',')[1]));
+  assert.deepEqual([Math.min(...band), Math.max(...band)], [178 - (70 / 80) * 148, 178 - (10 / 80) * 148].map((v) => Number(v.toFixed(1))));
+  const s = priorSamples();
+  assert.ok(s.flat().some((v) => v > 55) && s.flat().some((v) => v < 25), 'the samples spread around 40');
+  const b = methodFigure({ showTruth: true });
+  const truth = /<polyline class="mf-truth-line" clip-path="url\(#mfPlot\)" points="([^"]+)"/.exec(b)[1].split(' ').map((p) => Number(p.split(',')[1]));
+  assert.ok(Math.min(...truth) < 30, 'above 80 the true curve leaves the plot (clipped), it is not held at the top edge');
 });

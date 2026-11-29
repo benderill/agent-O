@@ -19,7 +19,10 @@ export const X_MAX = 30; // ml, the lab's water axis
 export const N_GRID = 121;
 /** The unit grid (the lab's log1p scale of 0 to 30 ml) the figure is drawn on. */
 export const GRID_U = Array.from({ length: N_GRID }, (_, i) => [i / (N_GRID - 1)]);
-export const PRIOR = { mean: 20, sd: 9, lengthscale: 0.22, seeds: [11, 23, 37] };
+export const PRIOR = { mean: 40, sd: 15, lengthscale: 0.22, seeds: [11, 23, 37] }; // band 10 to 70
+/** The ΔE axis: 0 to 80, because the real ΔE reaches about 85 at 0.1 ml. */
+export const DE_MAX = 80;
+export const DE_TICKS = [0, 20, 40, 60, 80];
 const JITTER = 1e-4;
 
 const toU = (ml) => Math.log(1 + ml) / Math.log(1 + X_MAX);
@@ -44,7 +47,7 @@ export function priorSamples({ mean, sd, lengthscale, seeds } = PRIOR) {
 const W = 780;
 const L0 = 62;
 const R0 = 764;
-const TOP = { title: 16, y0: 30, y1: 178, max: 40 };
+const TOP = { title: 16, y0: 30, y1: 178, max: DE_MAX };
 const BOT = { title: 226, y0: 238, y1: 330 };
 const px = (ml) => L0 + toU(ml) * (R0 - L0);
 const pyTop = (y) => TOP.y1 - (Math.max(0, Math.min(TOP.max, y)) / TOP.max) * (TOP.y1 - TOP.y0);
@@ -78,7 +81,7 @@ export function methodFigure({ tests = [], model = null, showTruth = false } = {
   const lo = mean.map((m, i) => m - 2 * sd[i]);
   const band = `${pts(xs, hi, pyTop)} ${pts([...xs].reverse(), [...lo].reverse(), pyTop)}`;
   const samples = prior ? priorSamples().map((s, i) => `<polyline class="mf-sample mf-s${i + 1}" points="${pts(xs, s, pyTop)}"/>`).join('') : '';
-  const yTicks = [0, 10, 20, 30, 40].map((t) => `<line class="mf-grid" x1="${L0}" x2="${R0}" y1="${pyTop(t)}" y2="${pyTop(t)}"/><text class="mf-tick" x="${L0 - 8}" y="${pyTop(t) + 4}" text-anchor="end">${t}</text>`).join('');
+  const yTicks = DE_TICKS.map((t) => `<line class="mf-grid" x1="${L0}" x2="${R0}" y1="${pyTop(t)}" y2="${pyTop(t)}"/><text class="mf-tick" x="${L0 - 8}" y="${pyTop(t) + 4}" text-anchor="end">${t}</text>`).join('');
   const meanLabel = prior ? `<text class="mf-mean-label" x="${R0 - 6}" y="${pyTop(PRIOR.mean) - 7}" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">mean: no idea yet</text>` : '';
   const dots = tests.map((t) => `<circle class="mf-test" cx="${px(t.x[0]).toFixed(1)}" cy="${pyTop(t.y).toFixed(1)}" r="5"/>`).join('');
   let truth = '';
