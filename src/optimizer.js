@@ -74,7 +74,7 @@ export class Optimizer {
     this.history = [];
     this.prior = (initData || []).map((d) => {
       if (!Array.isArray(d.x) || d.x.length !== problem.inputs.length || !Number.isFinite(d.y)) throw new Error('initData must be a list of { x, y } with one value per input');
-      return { x: [...d.x], u: toUnit(problem, d.x), y: d.y, source: 'reused', iter: null };
+      return { x: [...d.x], u: toUnit(problem, d.x), y: d.y, source: 'prior', iter: null };
     });
     this._rng = mulberry32(seed);
     if (initX) {

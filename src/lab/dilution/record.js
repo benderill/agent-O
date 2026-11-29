@@ -1,8 +1,7 @@
 // The dilution run record kept by the Compare tab (docs/lab-spec.md, Compare tab):
 // { id, slot, source: 'lab' | 'quick', settings: { surrogate, acquisition, params, design: 'fixed', budget },
 //   waters[10], ys[10], dyeUsed, waterUsed, refills: { dye, water }, savedAt }
-// N2 added settings.equipment and settings.range; N3 adds reused: { waters, ys } when the run started from earlier
-// tests (they are not among waters/ys, which are the run's own tests).
+// N2 added settings.equipment and settings.range.
 // id, slot and savedAt are added by the run store when the record is saved.
 import { DILUTION_LAB } from './config.js';
 
@@ -26,7 +25,6 @@ export function toRecord(summary, source) {
     },
     // N4.3: under noise, the model's pick (lowest model mean) is the run's answer.
     ...(summary.modelPick ? { modelPick: { water: summary.modelPick.x[0], mean: summary.modelPick.mean, sd: summary.modelPick.sd } } : {}),
-    ...(summary.reused && summary.reused.length ? { reused: { waters: summary.reused.map((p) => p.x[0]), ys: summary.reused.map((p) => p.y) } } : {}),
     waters: summary.xs.map((x) => x[0]),
     ys: [...summary.ys],
     dyeUsed: r6(summary.used.dye || 0),

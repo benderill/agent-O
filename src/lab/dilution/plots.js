@@ -95,7 +95,7 @@ export function surrogateSvg(o) {
     const y = sy(p.y);
     const label = `${p.n}${p.y > ymax ? ` (${Math.round(p.y)})` : ''}`;
     const w = label.length * 5.5;
-    s += `<circle class="p-point${p.reused ? ' p-reused' : ''}" cx="${f1(x)}" cy="${f1(y)}" r="3.5"><title>${p.reused ? 'Reused test' : `Test ${p.n}`}: ${p.water != null ? `${p.water.toFixed(2)} ml, ` : ''}color distance ${p.y.toFixed(2)}</title></circle>`;
+    s += `<circle class="p-point" cx="${f1(x)}" cy="${f1(y)}" r="3.5"><title>Test ${p.n}: ${p.water != null ? `${p.water.toFixed(2)} ml, ` : ''}color distance ${p.y.toFixed(2)}</title></circle>`;
     const spot = [y - 6, y + 13].find((ly) => ly > top - 12 && ly < bottom - 2 && free(x, ly, w));
     if (spot == null) continue;
     placed.push({ x, y: spot, w });
@@ -133,10 +133,9 @@ export function acquisitionSvg(o) {
 
 /**
  * A strip along the water axis showing where a run tested: numbered dots in test order, stacked upward when they
- * would overlap, and a dashed line at the target. waters: ml per test; reused: how many of the first waters were
- * reused from an earlier run (drawn hollow, marked R). Returns { svg, height } (viewBox 320 wide).
+ * would overlap, and a dashed line at the target. waters: ml per test. Returns { svg, height } (viewBox 320 wide).
  */
-export function stripSvg({ waters, targetWater, input = WATER_INPUT, reused = 0 }) {
+export function stripSvg({ waters, targetWater, input = WATER_INPUT }) {
   const placed = []; // { x, row }
   for (const w of waters) {
     const x = waterToX(w, input);
@@ -160,9 +159,8 @@ export function stripSvg({ waters, targetWater, input = WATER_INPUT, reused = 0 
   s += `<text class="p-label" x="${(BOX.l + BOX.r) / 2}" y="${axis + 29}" text-anchor="middle">Water added (ml)</text>`;
   placed.forEach((p, i) => {
     const y = axis - 10 - p.row * 18;
-    const isReused = i < reused;
-    const n = isReused ? 'R' : String(i + 1 - reused);
-    s += `<circle class="p-strip-dot${isReused ? ' p-reused' : ''}" cx="${f1(p.x)}" cy="${f1(y)}" r="7"><title>${isReused ? 'Reused test' : `Test ${n}`}: ${waters[i].toFixed(2)} ml</title></circle><text class="p-strip-num${isReused ? ' p-reused' : ''}" x="${f1(p.x)}" y="${f1(y + 3.2)}" text-anchor="middle">${n}</text>`;
+    const n = String(i + 1);
+    s += `<circle class="p-strip-dot" cx="${f1(p.x)}" cy="${f1(y)}" r="7"><title>Test ${n}: ${waters[i].toFixed(2)} ml</title></circle><text class="p-strip-num" x="${f1(p.x)}" y="${f1(y + 3.2)}" text-anchor="middle">${n}</text>`;
   });
   return { svg: s, height };
 }

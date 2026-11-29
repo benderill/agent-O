@@ -30,7 +30,7 @@ export function initTiles(cfg = DILUTION_LAB) {
   return [
     { label: 'Prior', value: 'Fixed', hint: 'how first tests are picked' },
     { label: 'First tests', value: String(cfg.startPoints.length), hint: 'before the model steps in' },
-    { label: 'Earlier tests', value: 'None', hint: 'reuse after a run' },
+    { label: 'Earlier tests', value: 'None', hint: 'each run starts fresh' },
   ];
 }
 

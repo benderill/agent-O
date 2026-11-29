@@ -63,7 +63,7 @@ export function mountOptimizerControls(lab, runner, el, { save, compareHref } = 
       if (saved) html += `<p class="${saved.ok ? 'saved' : 'banner'}" role="status">${saved.ok ? `Saved as Run ${saved.run.slot}.${open}` : `${saved.message}${open}`}</p>`;
     } else {
       html = `<button type="button" class="btn primary" data-act="start">Start run</button>
-        <span class="status">Budget ${budget} tests. The first ${nStart} are the starting design, unless the run reuses earlier tests.</span>`;
+        <span class="status">Budget ${budget} tests. The first ${nStart} are the starting design.</span>`;
     }
     if (error) html += `<p class="banner" role="alert">${error}</p>`;
     const mode = `${locked}|${st === 'done'}|${confirming}|${error}|${saved ? JSON.stringify(saved.ok ? saved.run.slot : saved.message) : ''}`;

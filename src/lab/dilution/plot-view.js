@@ -28,8 +28,7 @@ export function mountPlots(lab, { surPlot, acqPlot, acqSection, showAnswer }) {
       mean: a && a.mean,
       std: a && a.std,
       random,
-      // Reused tests (N3.2) are drawn hollow and labelled R; they are the model's data but not tests of this run.
-      points: [...(opt ? opt.prior : []).map((r) => ({ u: r.u[0], y: r.y, n: 'R', water: r.x[0], reused: true })), ...h.map((r) => ({ u: r.u[0], y: r.y, n: r.iter, water: r.x[0] }))],
+      points: h.map((r) => ({ u: r.u[0], y: r.y, n: r.iter, water: r.x[0] })),
       nextU,
       targetU: showTarget && inRange ? waterToU(target, input) : null,
       // The true (noise-free) color distance over the range, so the model can be compared with the truth.

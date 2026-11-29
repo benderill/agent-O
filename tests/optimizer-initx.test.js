@@ -36,3 +36,16 @@ test('initX: rejects points with the wrong number of inputs', () => {
   assert.throws(() => new Optimizer({ problem: dilution(), initX: [[2, 3]] }), /initX/);
   assert.throws(() => new Optimizer({ problem: dilution(), initX: [] }), /initX/);
 });
+
+test('initData: model data from the start, outside history and the budget (used by the site pages)', () => {
+  const problem = instantiate(getProblem('dilution'));
+  const opt = new Optimizer({ problem, budget: 3, nInit: 0, initData: [{ x: [9], y: 2 }, { x: [12], y: 1.5 }] });
+  assert.equal(opt.history.length, 0);
+  assert.equal(opt.data.length, 2);
+  assert.equal(opt.incumbent.y, 1.5, 'the incumbent includes the prior data');
+  assert.ok(opt.model(), 'two prior points are enough for a model');
+  opt.runToBudget();
+  assert.equal(opt.history.length, 3, 'the budget counts only new evaluations');
+  assert.deepEqual(opt.history.map((h) => h.source), ['model', 'model', 'model']);
+  assert.throws(() => new Optimizer({ problem, initData: [{ x: [1, 2], y: 1 }] }), /initData/);
+});

@@ -85,17 +85,6 @@ const STATES = {
     await startAndPauseAfter(page, null);
     await page.check('#showAnswer');
   },
-  // N3: a narrowed run (7 to 16 ml) that reuses the tests of a finished default run, paused after test 3.
-  reuse: async (page) => {
-    await startAndPauseAfter(page, null);
-    await page.click('[data-act="new"]');
-    await page.click('[data-act="empty"]');
-    await page.fill('#rangeLo', '7');
-    await page.fill('#rangeHi', '16');
-    await page.locator('#rangeHi').press('Enter');
-    await page.check('#reuseOn');
-    await startAndPauseAfter(page, 3);
-  },
   saved: async (page) => {
     await page.evaluate(() => localStorage.removeItem('optlive.dilution.runs.v1'));
     await startAndPauseAfter(page, null);

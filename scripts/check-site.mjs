@@ -659,31 +659,6 @@ async function actLab(page, url) {
   if (!/^[\d.]+ ml, [\d.]+ ± [\d.]+$/.test(await page.locator('#pick').innerText())) bad.push(`model's pick readout: "${await page.locator('#pick').innerText()}"`);
   if ((await page.locator('#surPlot .p-pick').count()) !== 1) bad.push("the surrogate plot should mark the model's pick");
   if (!(await page.locator('#statusLine').innerText()).startsWith("Run finished. Model's pick:")) bad.push(`noise run summary: "${await page.locator('#statusLine').innerText()}"`);
-  // N3.2: reuse. A finished run, then narrow to 7 to 16 ml and reuse its tests there: the terminal says [reuse], the
-  // first test is a model pick, and the run makes 10 new tests.
-  await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
-  if (!(await page.locator('#reuseOn').isDisabled())) bad.push('reuse should be disabled before any run');
-  await page.click('[data-act="start"]');
-  await page.waitForFunction(() => window.__lab.state === 'done' || window.__lab.state === 'waiting', null, { timeout: 20000 });
-  await page.evaluate(() => window.__lab.state === 'waiting' && window.__lab.wait.short.forEach((k) => window.__lab.addSupply(k)));
-  await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 20000 });
-  await page.click('[data-act="new"]');
-  await page.click('[data-act="empty"]');
-  await page.fill('#rangeLo', '7');
-  await page.fill('#rangeHi', '16');
-  await page.locator('#rangeHi').press('Enter');
-  await page.check('#reuseOn');
-  const reuseLine = await page.locator('#reuseLine').innerText();
-  if (!/^5 of the 10 tests from run 1 lie inside 7 to 16 ml\. The next run starts from them/.test(reuseLine)) bad.push(`reuse line: "${reuseLine}"`);
-  await page.click('[data-act="start"]');
-  await page.waitForFunction(() => window.__lab.state === 'done' || window.__lab.state === 'waiting', null, { timeout: 20000 });
-  await page.evaluate(() => window.__lab.state === 'waiting' && window.__lab.wait.short.forEach((k) => window.__lab.addSupply(k)));
-  await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 20000 });
-  const termText = await page.locator('#term').innerText();
-  if (!/\[reuse\] +5 tests from run 1/.test(termText)) bad.push('the terminal should say [reuse] 5 tests from run 1');
-  if (/start point/.test(termText.split('[reuse]')[1] || '')) bad.push('a run with reused tests should skip the starting design');
-  if ((await page.evaluate(() => window.__lab.summary().xs.length)) !== 10) bad.push('the reuse run should make 10 new tests');
-  if ((await page.locator('#surPlot circle.p-reused').count()) !== 5) bad.push('the surrogate plot should mark the 5 reused tests');
   // L9: bench. With the reservoirs drawn down to 6 ml of dye and 60 ml of water, an instant run runs short of both
   // liquids at test 7, and refills resume the same test. (Full reservoirs, 20 and 120 ml, last a typical run.)
   await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
@@ -859,7 +834,7 @@ async function actCompare(page, url) {
   const take = await page.locator('#takeaway').innerText();
   if (take !== 'Both got below 2 at test 8. Both started from the same four tests.') bad.push(`takeaway: "${take}"`);
   const heads = await page.locator('#summary tbody th').allInnerTexts();
-  if (heads.join('|') !== 'First test below 2|Best color distance|Test where the best was found|Surrogate|Acquisition|Search range|Reused tests|Water used|Dye used|Refills needed') bad.push(`summary rows: ${heads.join(' | ')}`);
+  if (heads.join('|') !== 'First test below 2|Best color distance|Test where the best was found|Surrogate|Acquisition|Search range|Water used|Dye used|Refills needed') bad.push(`summary rows: ${heads.join(' | ')}`);
   if ((await page.locator('#summary tr.lead td').allInnerTexts()).join('|') !== '8|8') bad.push('summary lead row should read 8 and 8');
   // D7: a strip and a final surrogate plot per run; random search shows points only.
   if ((await page.locator('#strips .strip').count()) !== 2) bad.push('expected a test strip per run');
@@ -924,23 +899,18 @@ async function actCompare(page, url) {
   if (!(await page.evaluate(() => document.activeElement?.matches('#presetConfirm [data-yes]')))) bad.push('keyboard: the preset confirmation should take focus');
   await page.keyboard.press('Enter');
   if ((await page.locator('[data-slot][data-filled="yes"]').count()) !== 3) bad.push('keyboard: the preset should fill three slots');
-  // N3.3: Run now with a narrowed range and the tests of Run A reused; the table, chart and strip show it.
+  // N3.3: Run now with a narrowed range; the table shows it.
   await page.evaluate(() => window.__store.clear());
   await page.reload({ waitUntil: 'networkidle' });
   await slot('A').locator('[data-act="run"]').click();
   await slot('B').locator('input[data-k="x-lo"]').fill('7');
   await slot('B').locator('input[data-k="x-hi"]').fill('16');
   await slot('B').locator('input[data-k="x-hi"]').press('Tab');
-  await slot('B').locator('select[data-k="x-reuseFrom"]').selectOption('A');
   await slot('B').locator('[data-act="run"]').click();
   const metaB = await slot('B').locator('.meta').innerText();
-  if (!metaB.startsWith('10 of 10 tests, plus 5 reused. Range 7 to 16 ml.')) bad.push(`N3.3 slot B result: "${metaB}"`);
+  if (!metaB.startsWith('10 of 10 tests. Range 7 to 16 ml.')) bad.push(`N3.3 slot B result: "${metaB}"`);
   const cells = async (label) => page.locator('#summary tbody tr', { has: page.locator('th', { hasText: label }) }).locator('td').allInnerTexts();
   if ((await cells('Search range')).join('|') !== '0.1 to 29 ml|7 to 16 ml') bad.push(`N3.3 range row: ${(await cells('Search range')).join('|')}`);
-  if ((await cells('Reused tests')).join('|') !== 'none|5, not counted') bad.push(`N3.3 reused row: ${(await cells('Reused tests')).join('|')}`);
-  if (!(await page.locator('#takeaway').innerText()).includes('Run B started from 5 reused tests')) bad.push('N3.3 takeaway should mention the reused tests');
-  if ((await page.locator('#progress .c-reused').count()) !== 1) bad.push('N3.3 progress chart should mark the reused tests in column R');
-  if ((await page.locator('#strips .strip-B .p-strip-dot.p-reused').count()) !== 5) bad.push('N3.3 strip B should show 5 hollow reused dots');
   await slot('C').locator('input[data-k="x-lo"]').fill('10');
   await slot('C').locator('input[data-k="x-hi"]').fill('11');
   await slot('C').locator('input[data-k="x-hi"]').press('Tab');

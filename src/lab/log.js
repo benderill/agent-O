@@ -55,14 +55,10 @@ const FORMATS = {
   resumed: () => [['you', 'resumed']],
   notice: (d) => [['you', d.message]],
   emptied: (d) => [['you', `emptied the vials, ${d.free} free`]],
-  reuse: (d) => {
-    const ws = d.points.map((p) => pt(p.x, d.units)).join(', ');
-    return [['reuse', `${d.count} test${d.count === 1 ? '' : 's'} from run ${d.run ?? '?'}, already measured: ${ws}; no starting design (seed ${d.seed})`]];
-  },
   started: (d) => {
     const s = d.settings;
     const acq = s.surrogate === 'random' ? '' : `, acq=${s.acquisition.toUpperCase()}(${Object.entries(s.params).map(([k, v]) => `${k}=${v}`).join(', ')})`;
-    const starts = !d.initX.length ? `none (reusing ${d.reused} test${d.reused === 1 ? '' : 's'})` : d.initX.length && d.initX[0].length === 1 ? `${d.initX.map((x) => f3(x[0])).join(' ')}${d.units[0] ? ` ${d.units[0]}` : ''}` : d.initX.map((x) => bare(x)).join(' ');
+    const starts = d.initX.length && d.initX[0].length === 1 ? `${d.initX.map((x) => f3(x[0])).join(' ')}${d.units[0] ? ` ${d.units[0]}` : ''}` : d.initX.map((x) => bare(x)).join(' ');
     const lines = [['you', `start run: surrogate=${s.surrogate}${acq}, starts=${starts}`]];
     if (d.setup) lines.push(['you', `setup: ${d.setup}`]);
     if (s.noise > 0) lines.push(['you', `noise: each reading gets Gaussian noise with sd ${num(s.noise)}, from a stream seeded by the run (seed ${d.seed}); the model is ${s.noiseTold === false ? 'not told (it treats readings as exact)' : 'told'}`]);

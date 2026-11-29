@@ -14,7 +14,6 @@ import { mountTerminal } from '../ui/terminal.js';
 import { mountReadouts } from '../ui/readouts.js';
 import { mountEquipment } from './equipment-controls.js';
 import { mountSearchRange } from './range-controls.js';
-import { mountReuse } from './reuse-controls.js';
 import { mountNoise, mountNoiseTold } from './noise-controls.js';
 
 const $ = (id) => document.getElementById(id);
@@ -80,13 +79,11 @@ mountOptimizerControls(lab, runner, {
 });
 
 // Changing the equipment resets the search range to the new full range; both redraw the plots' axis.
-// Both also change which earlier tests can be reused.
-const reuse = mountReuse(lab, $('reuse'));
-const searchRange = mountSearchRange(lab, $('searchRange'), { onChange: () => { reuse.sync(); plots.draw(); } });
+const searchRange = mountSearchRange(lab, $('searchRange'), { onChange: () => plots.draw() });
 const told = mountNoiseTold(lab, $('toldField'));
 mountNoise(lab, $('noiseSet'), { onChange: () => told.render() });
 $('surrogate').addEventListener('change', () => told.render());
-mountEquipment(lab, $('equipment'), { onChange: () => { searchRange.reset(); reuse.sync(); plots.draw(); } });
+mountEquipment(lab, $('equipment'), { onChange: () => { searchRange.reset(); plots.draw(); } });
 
 mountBenchControls(lab, { gauges: $('gauges'), buttons: $('benchButtons'), banner: $('supplyBanner') }, {
   onStep: standIn ? null : () => scene.step(),

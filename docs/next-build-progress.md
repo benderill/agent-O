@@ -23,14 +23,14 @@ length scale setting (Auto or Manual); a new Run tab layout. Design: `docs/desig
 `docs/design/lab-tabs-board.png`. One commit per step ("lab: S<n> <title>"), wip commits ("lab: S<n> wip") when a
 step is half done; push when `npm test` and `npm run check` pass.
 
-**Now:** S2 (remove warm start) is next. Half-finished work: none.
+**Now:** S3 (remove the search range and the equipment) is next. Half-finished work: none.
 
 | Step | What | State | Commit |
 | --- | --- | --- | --- |
 | S0 | Design images and this table | done | b02a057 |
-| S1 | Remove batch (tests per round) | done | (next commit) |
-| S2 | Remove start from earlier tests (warm start) | next | |
-| S3 | Remove the search range and the equipment | | |
+| S1 | Remove batch (tests per round) | done | 56b6d7c |
+| S2 | Remove start from earlier tests (warm start) | done | (next commit) |
+| S3 | Remove the search range and the equipment | next | |
 | S4 | Tabs for the model and the acquisition function | | |
 | S5 | The length scale ℓ as a hyperparameter | | |
 | S6 | Layout of the Run tab | | |
@@ -42,6 +42,9 @@ step is half done; push when `npm test` and `npm run check` pass.
 2. **Text and image agree** on the structure and wording checked so far (column titles and subtitles, tab labels, Margin ξ and Uncertainty weight κ, Auto | Manual, the bench buttons in the order Add dye, Add water, Empty vials, Start run, Pause, Cancel run, the readout cards, and "Fixed by the bench. 1 ml of dye per test, 0 to 30 ml of water, searched in full automatically."). The tabs board's random-search panel words the bench note differently ("1 ml of dye per test, and 0 to 30 ml of water. The whole water range is searched, automatically."); the Run board and the brief agree on the shorter wording, which is used.
 3. **S1 by revert**: git revert --no-commit of eaf1ccc, bd342f1, 3bb7637 and ebe405c (newest first). Code conflicts: none. The docs that conflicted (this file, quality-log, open-issues) were kept as they are and are updated by hand in S7. Kept from HEAD on purpose: `src/surrogates/gp.js` (N5.2 added the `lengthscale` option to fit, which the Model and Initialize pages use and S5 needs) and the noise screenshots compare-told-*.png, which N5.4 had added but belong to the noise preset. Gone: src/lab/rounds.js, src/lab/ui/batch-controls.js, Optimizer.proposeBatch, BATCH_SPACING, fits and modelLimit, the engine's round planning and deferred refit, the batch preset, row and chart marks in Compare, tests lab-batch, lab-believer and lab-rounds. Nothing outside the lab used them (grep).
 4. **Docs and the grep rule**: the names of the removed features stay in history documents (next-build.md, next-build-report.md, this file's history, quality-log, open-issues entries that say they were taken back), as the brief itself asks for a note in next-build.md; they are removed from every document that describes the current lab (lab-spec, README, the Ax page) in S7.
+5. **S2 by hand.** Reverting dcec082 conflicted in five code files with the noise work (N4), so warm start was removed by hand: the engine's reuse path and [reuse] terminal line, reuse-controls.js and its fieldset, the reused field of records and summaries, the R column, hollow dots and reused rows in Compare, Run now's "Start from earlier tests", the checks and the lab-reuse tests. The range parts of N3.3 stay until S3.
+6. **initData stays in the Optimizer** because the Acquisition, Problems and Model pages use it; its points are now tagged source "prior" (was "reused"), and its test moved to tests/optimizer-initx.test.js.
+7. **The Problems and Initialize tile "Earlier tests: None"** now reads "each run starts fresh" instead of "reuse after a run", since the lab no longer reuses tests.
 
 ## Status (N2 to N5, finished)
 - Last completed step: Report.

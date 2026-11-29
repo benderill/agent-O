@@ -94,7 +94,7 @@ test('S3: seven Define tiles and three Initialize tiles, with the values of the 
   assert.deepEqual(i.map((t) => [t.label, t.value, t.hint]), [
     ['Prior', 'Fixed', 'how first tests are picked'],
     ['First tests', '4', 'before the model steps in'],
-    ['Earlier tests', 'None', 'reuse after a run'],
+    ['Earlier tests', 'None', 'each run starts fresh'],
   ]);
   assert.equal(i[1].value, String(DILUTION_LAB.startPoints.length));
   assert.equal((tilesHtml(d, '1 Define').match(/<li class="tile">/g) || []).length, 7);

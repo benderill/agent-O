@@ -36,9 +36,7 @@ const names = (rs) => {
 /**
  * One or two sentences from the data, for example: "Run A got below 2 at test 5, Run B at test 7, and Run C never.
  * All three started from the same four tests." Empty for fewer than two runs.
- * runs: [{ slot, ys, reused? }] in slot order. shared: whether they share the starting tests; nStart: how many.
- * A run with reused tests (reused.ys) counts only its new tests; the second sentence then says which runs reused
- * how many, instead of comparing the starting tests.
+ * runs: [{ slot, ys }] in slot order. shared: whether they share the starting tests; nStart: how many.
  */
 export function takeaway(runs, { shared, nStart = 4, threshold = THRESHOLD, answer = null } = {}) {
   if (runs.length < 2) return '';
@@ -70,12 +68,6 @@ export function takeaway(runs, { shared, nStart = 4, threshold = THRESHOLD, answ
     first = `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}.`;
   }
   const word = numberWord(nStart);
-  const reusing = runs.filter((r) => reusedCount(r) > 0);
-  if (reusing.length) {
-    const each = reusing.map((r) => `${names([r])} started from ${reusedCount(r)} reused test${reusedCount(r) === 1 ? '' : 's'}`);
-    const list = each.length < 3 ? each.join(' and ') : `${each.slice(0, -1).join(', ')} and ${each[each.length - 1]}`;
-    return `${first} ${list}, not counted as tests, so ${reusing.length === 1 ? 'it' : 'they'} began with more data.`;
-  }
   const second = shared
     ? `${all} started from the same ${word} tests.`
     : 'They started from different tests, so part of the difference is luck.';
@@ -90,9 +82,6 @@ function answerTakeaway(runs, answer) {
   const win = ties.length > 1 ? `${names(ties.map((x) => x.r))} are equally close` : `Run ${best.r.slot}'s answer is closest to the target`;
   return `Judged by each run's answer (the model's pick when there is noise, else the best test): ${list}. ${win}.`;
 }
-
-/** How many earlier tests a run reused (records saved before N3 have none). */
-export const reusedCount = (r) => (r.reused && r.reused.ys ? r.reused.ys.length : 0);
 
 /**
  * The summary table: one column per run, rows in this order. label(run) hooks describe settings and supplies.
@@ -110,7 +99,6 @@ export function summaryRows(runs, { surrogate, acquisition, water, dye, refills,
     ...(range ? [{ label: 'Search range', cells: runs.map(range) }] : []),
     ...(noisy && noise ? [{ label: 'Measurement noise', cells: runs.map(noise) }] : []),
     ...(noisy && answer ? [{ label: "Answer (model's pick under noise)", lead: true, cells: runs.map(answer) }] : []),
-    { label: 'Reused tests', cells: runs.map((r) => (reusedCount(r) ? `${reusedCount(r)}, not counted` : 'none')) },
     { label: 'Water used', cells: runs.map(water) },
     { label: 'Dye used', cells: runs.map(dye) },
     { label: 'Refills needed', cells: runs.map(refills) },
