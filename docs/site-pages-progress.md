@@ -6,9 +6,9 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 
 ## Status
 
-- Last completed step: P7.
+- Last completed step: P8. Checkpoint P is complete.
 - Step in progress: none.
-- Next action: P8, the quality loop and docs: screenshots at 1280 and 400 px of index, problems (define and with a selected problem), design, model, acquisition (initial and after one "Run the next test") into docs/screenshots; update README (page list and SITE_URL), docs/architecture.md (site map), open-issues.md and quality-log.md; write docs/site-pages-report.md.
+- Next action: none. The final report is docs/site-pages-report.md. Open for you: the step order versus the lab's groups (open-issues.md).
 
 ## Steps
 
@@ -21,7 +21,7 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 | P5 | Problems and Design pages | done |
 | P6 | Model page | done |
 | P7 | Acquisition page | done |
-| P8 | Quality loop and docs | next |
+| P8 | Quality loop and docs | done |
 
 ## How to continue in a fresh session
 
@@ -64,3 +64,4 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 28. **"The maximum marked, and a dashed line up to the top panel"**: the three score panels sit under the model panel on the same x axis (full width, not side by side), so each pick's dashed line continues in the model panel, labelled EI, PI or UCB. The controls and sentences are in a column on the right; at 400 px everything stacks.
 29. **One run adds the true value at that function's pick for everyone**: the data are shared, so after "Run the next test with PI" all three panels show the refit model.
 30. **MathML is hand-written**, five formulas, each with an aria-label in words and a plain-text `<code>` line under it.
+31. **Screenshots for the report come from `scripts/site-shots.mjs`** (site-<state>-<1280|400>.png); `npm run check` keeps its own light/dark/mobile shots per page.

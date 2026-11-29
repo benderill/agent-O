@@ -6,7 +6,7 @@ at 1280 px light, 1280 px dark and 400 px mobile, and the page's controls exerci
 
 | Page | Rounds | What changed between rounds | Remaining |
 | --- | --- | --- | --- |
-| Dilution workspace (`index.html`) | 3 | 1: Run showed "Pause" after the last mix (fixed in the run loop); first log row scrolled out of view (taller log); progress chart unreadable because the first ΔE (~88) flattened the rest (automatic log scale, with a note that the best possible 0 is off the axis); beaker caught mid-animation (shorter transition). 2: log-scale title overlapped the top tick (more top padding). 3: passes. | Beaker shows the mixed color rather than the board's two layers (deliberate: a mixed liquid has one color). |
+| Dilution workspace (`index.html`, since Checkpoint P `app.html`) | 3 | 1: Run showed "Pause" after the last mix (fixed in the run loop); first log row scrolled out of view (taller log); progress chart unreadable because the first ΔE (~88) flattened the rest (automatic log scale, with a note that the best possible 0 is off the axis); beaker caught mid-animation (shorter transition). 2: log-scale title overlapped the top tick (more top padding). 3: passes. | Beaker shows the mixed color rather than the board's two layers (deliberate: a mixed liquid has one color). |
 | Ackley in the workspace (`?problem=ackley`, 1, 2 and 6 inputs) | 2 | Same layout; "Result" card instead of the lab; log columns adapt to the inputs. | None found. |
 | Take it to Ax: dilution (`ax/dilution.html`) | 4 | 1: code double-spaced (line spans joined with newlines); 2: wrapped "Keep learning" links pushed the ↗ to the right edge, settings chips one per row at 400 px; 3: those links 1 px under 44 px; 4: code block had no visible edge in dark mode (border). | None found. |
 | Lesson (`lessons/surrogate-acquisition.html`) | 0 | Not in scope; checked only. | Small tap targets, see docs/open-issues.md. |
@@ -62,3 +62,13 @@ Checks: `npm test`; `npm run check` now plays the scene. Scene demo, manual cloc
 | --- | --- | --- | --- |
 | Lab Run, noise and rounds | 2 | N5.4: at 400 px the round note ("Waiting for the round to finish ...") ran past the plot (shortened; the longer sentence is in the aria label); so did the one-reused-test note. N5.2: three believer picks 0.1 ml apart (minimum spacing). | The model's pick diamond can sit under test points near the target. |
 | Compare, noise and batch presets | 2 | N4.5: Run now was 9 Tab stops below the surrogate select (the keyboard check allowed 8; raised). N5.4: the "Tell the model" box showed without noise (label now says "when there is noise"). | Slot cards are long with all the fields (see open issues). |
+
+Checkpoint P (site pages). Screenshots: `node scripts/site-shots.mjs` writes `docs/screenshots/site-<state>-<1280|400>.png`.
+
+| Page | Rounds | What changed between rounds | Remaining |
+| --- | --- | --- | --- |
+| Main page (`index.html`) | 3 | 1: at 400 px the phone rule for `.inner` erased the sections' top padding (side padding only now); a mist strip between the last band and the footer (removed). 2: the card check did not wait for the navigation (fixed in the check). 3: passes. | The robot loop's 25 ml test takes about 10 s at 3x (see open issues). |
+| Problems (`problems.html`) | 2 | 1: "Next:2 Initialize" lost its space inside a flex row, and the end rule ran into the side padding (block layout, rule inside `.inner`). 2: passes. | The visual is a placeholder by design. |
+| Design (`design.html`) | 2 | 1: Playwright will not click an aria-disabled item (the check forces the click to prove it does not navigate). 2: passes. | None found. |
+| Model (`model.html`) | 2 | 1: the article was centred while the hero is left-aligned (aligned to the page edge). 2: passes. | Placeholders by design. |
+| Acquisition (`acquisition.html`) | 3 | 1: at 400 px the figure's labels were about 6 px tall (larger SVG text on phones). 2: "Water (ml)" touched the 15 tick (taller panel). 3: passes. | MathML looks slightly different in each browser; the plain-text line is the fallback. |

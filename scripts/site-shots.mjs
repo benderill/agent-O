@@ -1,0 +1,40 @@
+// Screenshots of the site pages (Checkpoint P) at 1280 and 400 px into docs/screenshots/site-<state>-<width>.png.
+//   node scripts/site-shots.mjs
+// Needs Playwright (npm install, then npx playwright install chromium).
+import { mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { serve } from './serve.mjs';
+
+const PORT = 8767;
+const BASE = '/agent-O/';
+const out = fileURLToPath(new URL('../docs/screenshots/', import.meta.url));
+
+const STATES = [
+  { name: 'index', path: '', wait: 3500 }, // the robot loop mid-test
+  { name: 'problems-define', path: 'problems.html?step=define' },
+  { name: 'problems-selected', path: 'problems.html?problem=mixing' },
+  { name: 'design', path: 'design.html' },
+  { name: 'model', path: 'model.html' },
+  { name: 'acquisition', path: 'acquisition.html' },
+  { name: 'acquisition-after-run', path: 'acquisition.html', act: (p) => p.click('#run-ei') },
+];
+
+await mkdir(out, { recursive: true });
+const server = await serve({ port: PORT, base: BASE });
+const browser = await chromium.launch();
+for (const width of [1280, 400]) {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1, isMobile: width < 500, hasTouch: width < 500 });
+  for (const s of STATES) {
+    const page = await ctx.newPage();
+    await page.goto(`http://localhost:${PORT}${BASE}${s.path}`, { waitUntil: 'networkidle' });
+    if (s.act) await s.act(page);
+    await page.waitForTimeout(s.wait || 300);
+    await page.screenshot({ path: `${out}site-${s.name}-${width}.png`, fullPage: true });
+    await page.close();
+    console.log(`site-${s.name}-${width}.png`);
+  }
+  await ctx.close();
+}
+await browser.close();
+server.close();

@@ -48,7 +48,13 @@ An acquisition function scores candidates from the surrogate's `mean` and `std`,
 
 ## Pages
 
-- `index.html` is the workspace. It opens the dilution problem by default. `?problem=<id>&dim=<n>` opens another one, and the address bar follows the choice.
+- Site map (Checkpoint P). The main page `index.html` links the five steps of the path, in this order:
+  1 Define → `problems.html?step=define`, 2 Initialize → `problems.html?step=initialize`, 3 Choose your model → `model.html`,
+  4 Choose your acquisition function → `acquisition.html`, 5 Design → `design.html`, which opens `lab/dilution.html`.
+  Steps 6 Make, 7 Test and 8 Analyze are text only. The main page also links `lab/dilution-compare.html`. The header nav
+  (Problems, Model, Acquisition, Lab, Take it to Ax) is static HTML in each site page; `NAV`, `STEPS` and `PROBLEMS` in
+  `src/site/site.js` are the data, and `tests/site.test.js` keeps the pages and the data in step.
+- `app.html` is the older workspace. It opens the dilution problem by default. `?problem=<id>&dim=<n>` opens another one, and the address bar follows the choice.
 - `ax/<problem>.html` are "Take it to Ax" pages. `src/ui/ax-page.js` loads the script, run status and Honegumi options from files next to the page, so the page never shows code or results that were not generated. `scripts/build_ax.py` writes those files from Honegumi's output and executes the notebook.
 - All URLs are relative, so the site works from a subpath such as GitHub Pages' `/<repository>/`. `tests/site.test.js` checks this, and `npm run check` serves the site under `/agent-O/` in a headless browser.
 

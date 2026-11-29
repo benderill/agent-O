@@ -2,7 +2,7 @@
 
 An interactive playground for Bayesian optimization. Pick a problem, pick a surrogate model and an acquisition function, and watch the optimizer search with a small budget. Every run is compared with random search. When you are ready for real code, each lab problem has a "Take it to Ax" page with a runnable notebook generated with [Honegumi](https://honegumi.readthedocs.io/en/latest/).
 
-Live site: <https://benderill.github.io/agent-O/> (once GitHub Pages is enabled, see below).
+Live site: <https://benderill.github.io/agent-O/>. The address is written once, as `SITE_URL` in `src/site/site.js`; after changing it, run `node scripts/make-qr.mjs` to redraw the QR code (a test fails until you do).
 
 The problems are framed as an automated lab: a pipette adds water to blue dye, a camera reads the color, and the optimizer decides what to try next. Classic benchmark functions are included too.
 
@@ -37,17 +37,27 @@ The app uses ES modules, which browsers will not load from `file://` URLs, so op
 ## What is inside
 
 ```
-index.html            The workspace (dilution by default; ?problem=ackley&dim=3 for others)
+index.html            The main page: Bayesian optimization in five steps, the robot loop, the QR code
+problems.html         Step 1 and 2: the problems (?step=define|initialize, ?problem=<id>)
+model.html            Step 3: choose your model (outline with placeholders)
+acquisition.html      Step 4: EI, PI and UCB, with a live figure
+design.html           Step 5: pick a problem to open its lab
+app.html              The older workspace (dilution by default; ?problem=ackley&dim=3 for others)
+lab/                  The dilution lab: Run (dilution.html) and Compare (dilution-compare.html)
+assets/qr-site.svg    QR code for SITE_URL, written by scripts/make-qr.mjs
 ax/                   "Take it to Ax" pages, scripts and notebooks generated with Honegumi
   generated/          Honegumi's unedited output, kept for comparison
-css/style.css         Styles and color tokens (light and dark)
+css/site.css          Color tokens and the shared header, bands and buttons (site.css + pages.css: site pages; lab.css: the lab)
+css/style.css         Styles of the older workspace and the Ax page (light and dark)
 src/
   optimizer.js        The Bayesian optimization loop, plus a random-search baseline
   core/               Seeded random numbers, linear algebra, statistics, input scaling
   surrogates/         Models that predict a value and an uncertainty (Gaussian processes)
   acquisition/        Rules that score where to evaluate next (EI, PI, UCB)
   problems/           The problems you can test on, one file each
-  ui/                 Browser code: app.js wires the page, plots.js draws
+  ui/                 Browser code of the older workspace: app.js wires the page, plots.js draws
+  lab/                The lab engine, the dilution lab and its pages
+  site/               The site pages: site.js (SITE_URL, steps, nav, problems), the robot loop, the problem list, the acquisition figure
 lessons/              Standalone lesson pages
 tests/                Tests, run with node:test
 docs/                 Architecture notes and how-to guides

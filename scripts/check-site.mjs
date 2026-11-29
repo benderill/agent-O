@@ -217,7 +217,6 @@ async function actAcquisition(page, url) {
   if ((await dots()) !== 5) bad.push('Run the next test with EI should add a point');
   if (!(await page.locator('#figStatus').innerText()).startsWith('Test 5 at 10.8 ml')) bad.push(`status: ${await page.locator('#figStatus').innerText()}`);
   if (!(await page.locator('#testCount').innerText()).startsWith('5 tests')) bad.push('test count');
-  if (shots) await page.screenshot({ path: `${shotsDir}acquisition-after-run-1280.png`, fullPage: true });
   await page.click('#reset');
   if ((await dots()) !== 4) bad.push('Reset should go back to 4 points');
   const small = await page.$$eval('.acq-fig button, .acq-fig input', (els) => els.filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.id));
@@ -226,7 +225,6 @@ async function actAcquisition(page, url) {
   const o = await page.evaluate(() => ({ side: document.documentElement.scrollWidth - document.documentElement.clientWidth, cols: getComputedStyle(document.querySelector('.acq-fig')).gridTemplateColumns.split(' ').length }));
   if (o.side > 1 || o.cols !== 1) bad.push(`400 px: sideways ${o.side}px, ${o.cols} columns`);
   await page.click('#run-pi');
-  if (shots) await page.screenshot({ path: `${shotsDir}acquisition-after-run-400.png`, fullPage: true });
   await page.setViewportSize({ width: 1280, height: 900 });
   return bad;
 }
