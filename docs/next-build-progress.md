@@ -34,7 +34,7 @@ step is half done; push when `npm test` and `npm run check` pass.
 | S4 | Tabs for the model and the acquisition function | done | 639a32d |
 | S5 | The length scale ℓ as a hyperparameter | done | ff96086 |
 | S6 | Layout of the Run tab | done | 9c0b3b1 |
-| S7 | Saved runs, Code tab, docs, report | done | (next commit) |
+| S7 | Saved runs, Code tab, docs, report | done | 805b04d |
 
 ### Simplify decisions
 
