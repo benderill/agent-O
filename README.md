@@ -45,6 +45,7 @@ design.html           Step 5: pick a problem to open its lab
 app.html              The older workspace (dilution by default; ?problem=ackley&dim=3 for others)
 lab/                  The dilution lab: Run (dilution.html) and Compare (dilution-compare.html)
 assets/qr-site.svg    QR code for SITE_URL, written by scripts/make-qr.mjs
+downloads/gp_posterior.py  The GP posterior step by step in Python (numpy), the full script behind the Model page's code window
 ax/                   "Take it to Ax" pages, scripts and notebooks generated with Honegumi
   generated/          Honegumi's unedited output, kept for comparison
 css/site.css          Color tokens and the shared header, bands and buttons (site.css + pages.css: site pages; lab.css: the lab)

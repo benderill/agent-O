@@ -12,8 +12,8 @@ in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are lef
 
 | Step | What | Commit | Left over |
 | --- | --- | --- | --- |
-| M1 | posterior-steps.js and tests | (next commit) | None. |
-| M2 | downloads/gp_posterior.py | | |
+| M1 | posterior-steps.js and tests | 242ba3b | None. |
+| M2 | downloads/gp_posterior.py | (next commit) | The page links it in M5 (the link check then fetches it). |
 | M3 | model-figure.js | | |
 | M4 | Shell and sandbox | | |
 | M5 | Calculation panel | | |
@@ -42,3 +42,4 @@ Decisions made while building:
 12. **gp.js now exports `BASE_LENGTHSCALES`** (one word, as the brief allows; no behavior change), so `logLikelihoods` scores exactly the engine's grid.
 13. **Step numbers differ between the Python file and the flowchart.** The verbatim Python numbers its blocks 1 standardize, 2 K, 3 k*, 4 Cholesky, 5 weights, "6/7" mean and variance, 8 back to units; the page's flowchart is 1 standardize, 2 K, 3 Cholesky, 4 k*, 5 solve, 6 mean and variance, 7 back. The file stays verbatim; the code window's badges follow the flowchart, so the block commented "Step 3" carries badge ④. For you to decide (renumber the Python, or the flowchart).
 14. **posterior-steps.js also exports `posteriorGrid`** (one factorization for all 121 grid points, for the plot and the doubt meter) and `logLikelihoodAt` (for the "too short" and "too long" captions). Like gp.js, a data spread of zero is treated as 1.
+15. **M2: the run tests look for Python** as python3, python, then the repo's .venv, and need numpy; without one they are skipped with "python3 with numpy not found" (CI has python3 but no numpy, so there they skip). The file is plain static content in downloads/, served by GitHub Pages like ax/dilution.py; README names it.
