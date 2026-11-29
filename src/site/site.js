@@ -7,7 +7,7 @@ export const SITE_URL = 'https://benderill.github.io/agent-O/';
  *  ready: the page exists (tests/site.test.js keeps this true to the files); a step that is not ready is shown without a link. */
 export const STEPS = [
   { n: 1, id: 'define', title: 'Define', href: 'problems.html?step=define', ready: true },
-  { n: 2, id: 'initialize', title: 'Initialize', href: 'problems.html?step=initialize', ready: true },
+  { n: 2, id: 'initialize', title: 'Initialize', href: 'initialize.html', ready: true },
   { n: 3, id: 'model', title: 'Choose your model', href: 'model.html', ready: true },
   { n: 4, id: 'acquisition', title: 'Choose your acquisition function', href: 'acquisition.html', ready: true },
   { n: 5, id: 'design', title: 'Design', href: 'design.html', ready: true },
@@ -30,7 +30,7 @@ export const NAV = [
 ];
 
 /** The site pages that use the shared header and footer (root-level, new in Checkpoint P). */
-export const SITE_PAGES = ['index.html', 'problems.html', 'design.html', 'model.html', 'acquisition.html'];
+export const SITE_PAGES = ['index.html', 'problems.html', 'initialize.html', 'design.html', 'model.html', 'acquisition.html'];
 
 /** The problems shown on the Problems and Design pages (src/site/problem-list.js). */
 export const PROBLEMS = [

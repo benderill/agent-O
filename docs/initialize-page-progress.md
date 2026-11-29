@@ -13,8 +13,8 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 | A2 | Problems: prior tile and caption | 320862c | None. |
 | A3 | Problems: figure on the 0 to 80 axis | a4dac18 | None. |
 | B1 | init-designs.js: the four designs, seed search | 7bbe5ea | None. |
-| B2 | init-figure.js: model figure and strategy plot | (next commit) | Styles come with the page (B3 to B5). |
-| B3 | initialize.html shell, tiles, site wiring, bottom links | | |
+| B2 | init-figure.js: model figure and strategy plot | 04e31d3 | Styles come with the page (B3 to B5). |
+| B3 | initialize.html shell, tiles, site wiring, bottom links | (next commit) | None. |
 | B4 | Your turn: click strip, inputs, live refits | | |
 | B5 | The four strategy cards, overlay, slider, new draws | | |
 | B6 | Best practice band, narrow screens | | |
@@ -36,3 +36,5 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 8. **B1, Sobol** is the illustration asked for, u = (i + 0.4) / N, with a comment that it is not the engine's.
 9. **B2, one test is not a model.** The engine fits nothing below two tests (`Optimizer.model` returns null), and the GP scales its prior by the spread of the data, so a single test would draw a band only about ±2 ΔE wide everywhere, the opposite of "wide where you did not test". With one pick, "See your model" shows the prior with that test as a dot; from two picks on it shows the fitted model. The student overlay on the strategy cards likewise shows the squares only until there are two picks.
 10. **B2, one geometry for all Initialize plots** (viewBox 520 wide, ΔE 0 to 80 from method-figure.js's `DE_TICKS`), x from water-axis.js. The overlay is one `<g class="if-student">` drawn under the strategy's own dots, so removing it gives the plot without it (tested).
+11. **B3: Initialize is not in the header nav.** The brief lists no nav entry; the header keeps Problems, Model, Acquisition, Lab, Take it to Ax, and the page is reached from the main page's step card and the Problems page's "Next". The page uses the shared header (no item current) and footer, and the header test now covers it through SITE_PAGES.
+12. **B3: "Your choices" is an h2** (the page's sections are h2 under the single h1); its tiles are the Problems page's `initTiles()` drawn by `tilesHtml`.

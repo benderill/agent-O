@@ -174,8 +174,8 @@ test('S5: planned problems get the sage band with "To come" tiles, no Method fig
 
 test('S5: the Next line follows ?step=; both step headings exist for the built problem', async () => {
   const { panelHtml, linksHtml, STEP_TARGETS } = await import('../src/site/problem-panel.js');
-  assert.ok(linksHtml(PROBLEMS[0], null).includes('Next: <a href="problems.html?step=initialize">2 Initialize</a>'));
-  assert.ok(linksHtml(PROBLEMS[0], 'define').includes('Next: <a href="problems.html?step=initialize">2 Initialize</a>'));
+  assert.ok(linksHtml(PROBLEMS[0], null).includes('Next: <a href="initialize.html">2 Initialize</a>'));
+  assert.ok(linksHtml(PROBLEMS[0], 'define').includes('Next: <a href="initialize.html">2 Initialize</a>'));
   assert.ok(linksHtml(PROBLEMS[0], 'initialize').includes('Next: <a href="model.html">3 Choose your model</a>'));
   const html = panelHtml(PROBLEMS[0], 'define');
   for (const t of Object.values(STEP_TARGETS)) assert.ok(html.includes(`<h3 id="${t.id}">`));

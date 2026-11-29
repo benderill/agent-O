@@ -39,7 +39,7 @@ test('visual placeholder text, query parsing and the Next line', () => {
   assert.ok(visualHtml(PROBLEMS[1]).includes('Visual placeholder: Mixing materials'));
   assert.equal(problemFromQuery('?problem=tenD'), 'tenD');
   assert.equal(problemFromQuery('?problem=nope'), 'dilution');
-  assert.equal(nextStepHtml(1), 'Next: <a href="problems.html?step=initialize">2 Initialize</a>');
+  assert.equal(nextStepHtml(1), 'Next: <a href="initialize.html">2 Initialize</a>');
   assert.match(nextStepHtml(5), /^Next: 6 Make/);
   const s3 = STEPS[2];
   assert.equal(nextStepHtml(2), s3.ready ? `Next: <a href="model.html">3 Choose your model</a>` : 'Next: 3 Choose your model (page coming soon)');

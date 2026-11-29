@@ -100,3 +100,20 @@ test('B2: the student overlay adds orange elements only and changes nothing else
   const sliced = strategyPlotSvg({ waters: [2, 25, 5, 18], slices: 4 });
   assert.equal((sliced.match(/class="if-slice"/g) || []).length, 3, 'N - 1 slice lines');
 });
+
+test('B3: site wiring: SITE_PAGES, the Initialize step, the main page card, Next lines, Back to the main page', async () => {
+  const { SITE_PAGES, STEPS } = await import('../src/site/site.js');
+  const { nextStepHtml } = await import('../src/site/step-nav.js');
+  const { readFileSync } = await import('node:fs');
+  const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+  assert.ok(SITE_PAGES.includes('initialize.html'));
+  assert.equal(STEPS[1].href, 'initialize.html');
+  assert.ok(read('index.html').includes('<a href="initialize.html">Initialize</a>'));
+  assert.equal(nextStepHtml(1), 'Next: <a href="initialize.html">2 Initialize</a>');
+  const html = read('initialize.html');
+  assert.ok(html.includes('<p class="step-label">Step 2</p>') && html.includes('<h1>Initialize</h1>') && html.includes('<p class="hero-line">Choose how the first tests are picked.</p>'));
+  assert.equal((html.match(/<h1/g) || []).length, 1);
+  assert.ok(html.includes(`<p id="nextStep">${nextStepHtml(2)}</p>\n      <p><a href="./">Back to the main page</a></p>`));
+  assert.ok(html.includes('<a class="btn primary" href="lab/dilution.html">Open the lab</a>'));
+  assert.ok(html.includes('<h2 id="hChoices">Your choices</h2><span class="row-sub">1D dilution problem</span>'));
+});

@@ -49,7 +49,7 @@ An acquisition function scores candidates from the surrogate's `mean` and `std`,
 ## Pages
 
 - Site map (Checkpoint P). The main page `index.html` links the five steps of the path, in this order:
-  1 Define → `problems.html?step=define`, 2 Initialize → `problems.html?step=initialize`, 3 Choose your model → `model.html`,
+  1 Define → `problems.html?step=define`, 2 Initialize → `initialize.html` (`problems.html?step=initialize` still highlights the row), 3 Choose your model → `model.html`,
   4 Choose your acquisition function → `acquisition.html`, 5 Design → `design.html`, which opens `lab/dilution.html`.
   Steps 6 Make, 7 Test and 8 Analyze are text only. The main page also links `lab/dilution-compare.html`. The header nav
   (Problems, Model, Acquisition, Lab, Take it to Ax) is static HTML in each site page; `NAV`, `STEPS` and `PROBLEMS` in

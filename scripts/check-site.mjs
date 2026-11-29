@@ -36,6 +36,7 @@ const PAGES = [
   { name: 'home', path: '', act: actHome },
   { name: 'problems-define', path: 'problems.html?step=define', act: actProblems },
   { name: 'problems-selected', path: 'problems.html?problem=mixing' },
+  { name: 'initialize', path: 'initialize.html' },
   { name: 'design', path: 'design.html', act: actDesign },
   { name: 'model', path: 'model.html' },
   { name: 'acquisition', path: 'acquisition.html', act: actAcquisition },
