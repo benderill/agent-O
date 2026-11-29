@@ -19,3 +19,20 @@ test('the ticks are the lab\'s, and the note reads as agreed', () => {
   assert.ok(Object.isFrozen(WATER_TICKS));
   assert.equal(LOG_AXIS_NOTE, 'The water axis is stretched at the low end: the first few ml change the color much more than the last few.');
 });
+
+test('C4: every src/site file that places water on an axis imports src/site/water-axis.js; no private log mapping', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const dir = new URL('../src/site/', import.meta.url);
+  // Water on an axis: the mapping functions, a water axis title, or WATER_TICKS.
+  const drawsWater = /waterToU|uToWater|WATER_TICKS|water \(ml, log scale\)|Water \(ml, log scale\)/;
+  const offenders = [];
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.js') && n !== 'water-axis.js')) {
+    const src = readFileSync(new URL(f, dir), 'utf8');
+    if (drawsWater.test(src) && !/from '\.\/water-axis\.js'/.test(src)) offenders.push(`${f}: water on an axis without water-axis.js`);
+    if (/Math\.log\(1 \+|Math\.log1p\(/.test(src)) offenders.push(`${f}: its own log mapping`);
+    if (/\[0, ?2, ?5, ?10, ?20, ?30\]|\[0, ?5, ?10, ?15, ?20, ?25, ?30\]/.test(src)) offenders.push(`${f}: old water ticks`);
+  }
+  assert.deepEqual(offenders, []);
+  // The figure modules all import it.
+  for (const f of ['acq-figure.js', 'method-figure.js', 'init-figure.js']) assert.match(readFileSync(new URL(f, dir), 'utf8'), /from '\.\/water-axis\.js'/, f);
+});

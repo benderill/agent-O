@@ -21,7 +21,7 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 | B7 | All checks, screenshots, report section | 70c9018 | None. |
 | C2 | Acquisition figure on the log axis | dcb3a39 | None. |
 | C3 | Method figure on the shared axis | deba3cf | None. |
-| C4 | Axis audit (docs/axis-audit.md) and the source-scan test | in progress | Paused by request; see "Where C4 stands" below. |
+| C4 | Axis audit (docs/axis-audit.md) and the source-scan test | (next commit) | Lab, older workspace and lesson axes listed in open-issues (decision 24). |
 | Final | Every page shows the same ticks | | |
 
 ## Decisions
@@ -50,9 +50,7 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 22. **C2: one change does all the x positions.** acq-figure.js has a single `px()`; it now maps through `waterToU`, so the mean, band, tests, the dashed pick lines in the model panel and the score panels move together (a test checks each pick line has the same x in both panels and sits on the log position). The ml numbers in the sentences and the table are unchanged (the picks were already chosen on the log scale). The axis title reads "Water (ml, log scale)" as the C2 brief writes it; the note is written by acquisition-page.js under the figure, once.
 23. **C3: both x axes of the Method figure are titled "water (ml, log scale)"** (WATER_AXIS_TITLE); the old "water (ml), log scale as in the lab" line is gone and LOG_AXIS_NOTE is a note under the figure, once. method-figure.js lost its private `toU`/`fromU` and `X_MAX` (nothing else imported `X_MAX`).
 
-## Where C4 stands (paused here)
-
-Search done; nothing changed yet. Next: write docs/axis-audit.md from this list, add the source-scan test, commit as "site: axis audit", then the final tick check.
+## C4 audit notes (kept from the pause; the result is docs/axis-audit.md)
 
 | Figure | File | Scale | Ticks | Says log? |
 | --- | --- | --- | --- | --- |
@@ -68,3 +66,5 @@ Search done; nothing changed yet. Next: write docs/axis-audit.md from this list,
 | Main page robot scene, Problems vial strip | src/site/home-scene.js, vial-strip.js | no axis (vials) | - | not an axis |
 
 Source-scan test idea: every file under src/site that draws a water x position (uses waterToU/uToWater, a "water (ml" title, or px from ml) must import ./water-axis.js; files that only show vials (vial-strip.js, home-scene.js) and the axis module itself are exempt. Today acq-figure.js, method-figure.js, init-figure.js, init-designs.js and init-state.js import it.
+24. **C4: three places show water without saying log and were left as they are**: the lab Run and Compare plots (log scale, titled "Water added (ml)"; the lab was not to be changed), the older workspace and the older lesson (both linear). They are in docs/axis-audit.md and open-issues.md for you to decide.
+25. **C4: the source scan** fails if a file under src/site uses waterToU, uToWater, WATER_TICKS or a log-scale water title without importing ./water-axis.js, writes its own log1p mapping, or quotes the old tick lists.
