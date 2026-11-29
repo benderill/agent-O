@@ -1,0 +1,44 @@
+# Model page progress
+
+The task: replace the placeholder model.html with the real Model page (step 3), in steps M1 to M8, following
+model-page-prompt.md. One commit per step ("model: M<n> <title>") after `npm test` and `npm run check` pass, then push.
+Each step's hash is filled in by the next commit. To resume: "continue from docs/model-page-progress.md".
+
+**Known failures:** the brief expects four tests to fail on main (three "reproduces the runs recorded before N2 exactly"
+baselines and tests/site-qr.test.js). On this machine all of them pass (Node 26, pngjs installed); the baselines fail only
+in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are left alone.
+
+## Steps
+
+| Step | What | Commit | Left over |
+| --- | --- | --- | --- |
+| M1 | posterior-steps.js and tests | (next commit) | None. |
+| M2 | downloads/gp_posterior.py | | |
+| M3 | model-figure.js | | |
+| M4 | Shell and sandbox | | |
+| M5 | Calculation panel | | |
+| M6 | Hyperparameters | | |
+| M7 | Check yourself | | |
+| M8 | Narrow screens, checks, report | | |
+
+## Decisions
+
+Decisions 1 to 10 are the brief's own (model-page-prompt.md, "Decisions"), kept as written:
+
+1. All x positions go through water-axis.js. The ΔE axis is 0 to 80 (DE_TICKS); a value above 80 is held at the top edge, as on Initialize.
+2. The band is mean ± 2σ everywhere, said once under the plot. The printed block and box 7 show μ and σ (one sd).
+3. Sandbox fits use the slider's ℓ and noise (no grid search); only "Let the data choose" and section 3's middle plot use the engine's grid search.
+4. posterior-steps.js is a second implementation for display, proven equal to createGP's predict to 1e-9.
+5. The design buttons replace the current tests ("Start with …").
+6. One test is not a model; the first model appears at two tests.
+7. Sections are numbered 1, 2, 3, 4; the first heading is "More tests, less uncertainty".
+8. The noise slider is both the world's noise and what the model is told; section 3 separates the two.
+9. Seeds are fixed (noise draws, prior samples, noisy example readings).
+10. Section 3's panels follow the sandbox's tests, falling back to the example tests (and saying so) with fewer than three.
+
+Decisions made while building:
+
+11. **Checked before building:** every number in the brief matches the engine. The worked example: ȳ 30.72, s 27.52, k* [0.089, 0.371, 0.935, 0.697], w [0.031, −0.132, 0.862, 0.265], μ̂ −0.914, μ 5.58, σ 6.47 (createGP: 5.579, 6.467); after 12 ml μ 3.23, σ 2.94. Python block: 6.743 / 2.673, then 3.172 / 1.241. Doubt removed: 0.831, 0.783, 0.699, 0.746, 0.585.
+12. **gp.js now exports `BASE_LENGTHSCALES`** (one word, as the brief allows; no behavior change), so `logLikelihoods` scores exactly the engine's grid.
+13. **Step numbers differ between the Python file and the flowchart.** The verbatim Python numbers its blocks 1 standardize, 2 K, 3 k*, 4 Cholesky, 5 weights, "6/7" mean and variance, 8 back to units; the page's flowchart is 1 standardize, 2 K, 3 Cholesky, 4 k*, 5 solve, 6 mean and variance, 7 back. The file stays verbatim; the code window's badges follow the flowchart, so the block commented "Step 3" carries badge ④. For you to decide (renumber the Python, or the flowchart).
+14. **posterior-steps.js also exports `posteriorGrid`** (one factorization for all 121 grid points, for the plot and the doubt meter) and `logLikelihoodAt` (for the "too short" and "too long" captions). Like gp.js, a data spread of zero is treated as 1.
