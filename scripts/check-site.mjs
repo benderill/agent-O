@@ -456,6 +456,24 @@ async function actModel(page, url) {
   if ((await page.locator('#lengthscaleVal').innerText()) !== chosen.toFixed(2)) bad.push('the sandbox ℓ read-out follows');
   await page.locator('#lengthscale2').fill('0.25');
   if ((await page.evaluate(() => window.__model.state.lengthscale)) !== 0.25) bad.push('the section 3 slider sets the sandbox ℓ');
+  // M7: the quiz, keyboard only: pick with the arrow keys and Space, check with the button.
+  const cards = page.locator('#quiz .quiz-card');
+  if ((await cards.count()) !== 5) bad.push('five question cards');
+  if (!(await cards.nth(0).locator('button').isDisabled())) bad.push('Check answer is disabled until an option is chosen');
+  const picks = [0, 0, 2, 0, 1]; // Q2 wrong (A), the rest right
+  for (const [i, k] of picks.entries()) {
+    await cards.nth(i).locator('input').nth(0).focus();
+    for (let j = 0; j < k; j++) await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Space');
+    await cards.nth(i).locator('button').focus();
+    await page.keyboard.press('Enter');
+  }
+  const r2 = await cards.nth(1).locator('.quiz-result').innerText();
+  if (!r2.startsWith('Not quite.') || !(await cards.nth(1).locator('.quiz-result a[href="#hNoise"]').count())) bad.push(`Q2 wrong: ${r2.slice(0, 40)}`);
+  if (!(await cards.nth(0).locator('.quiz-result').innerText()).startsWith('Right.')) bad.push('Q1 right');
+  if ((await page.locator('#quizScore').innerText()) !== 'You got 4 of 5.' || !(await page.locator('#quizAgain').isVisible())) bad.push(`score: ${await page.locator('#quizScore').innerText()}`);
+  await page.click('#quizAgain');
+  if ((await page.locator('#quiz input:checked').count()) || (await page.locator('#quizScore').innerText()) || (await page.locator('#quizAgain').isVisible())) bad.push('Try again clears');
   // 390 px: no sideways scroll, nothing under 11 px.
   await page.click('[data-design="lhs"]');
   await page.setViewportSize({ width: 390, height: 860 });

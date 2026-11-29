@@ -235,3 +235,21 @@ test('M6: the page section: MathML kernels, headings, two Compare links', async 
   assert.equal((html.match(/<a class="btn" href="lab\/dilution-compare.html">/g) || []).length, 2);
   assert.ok(html.includes('Try your own ℓ in Compare →') && html.includes('Try noise on and off in Compare →'));
 });
+
+test('M7: five questions, three options each, one correct at A, B, C, A, B; scoring; review links', async () => {
+  const { QUESTIONS, check, score } = await import('../src/site/model-quiz.js');
+  assert.equal(QUESTIONS.length, 5);
+  assert.ok(QUESTIONS.every((q) => q.options.length === 3 && Number.isInteger(q.correct) && q.correct >= 0 && q.correct < 3));
+  assert.deepEqual(QUESTIONS.map((q) => 'ABC'[q.correct]), ['A', 'B', 'C', 'A', 'B']);
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../model.html', import.meta.url), 'utf8');
+  for (const q of QUESTIONS) assert.ok(html.includes(`id="${q.review.id}"`), `review target ${q.review.id} exists`);
+  const right = check(QUESTIONS[0], 0);
+  assert.ok(right.right && right.html.startsWith('<strong>Right.</strong>') && !right.html.includes('Review:'));
+  const wrong = check(QUESTIONS[1], 0);
+  assert.ok(!wrong.right && wrong.html.startsWith('<strong>Not quite.</strong>'));
+  assert.ok(wrong.html.endsWith('<a href="#hNoise">Review: Noise increases uncertainty</a>'));
+  assert.deepEqual(score({ q1: true, q2: false }), { checked: 2, right: 1, done: false, text: '' });
+  assert.equal(score({ q1: true, q2: false, q3: true, q4: true, q5: false }).text, 'You got 3 of 5.');
+  assert.ok(html.includes('<h2 id="hCheck">4 Check yourself</h2>'));
+});

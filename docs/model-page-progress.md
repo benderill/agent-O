@@ -17,8 +17,8 @@ in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are lef
 | M3 | model-figure.js | 557fae3 | Styles come with the page (M4). |
 | M4 | Shell and sandbox | e202d49 | Sections 2 to 4 come in M5 to M7. |
 | M5 | Calculation panel | fa83230 | None. |
-| M6 | Hyperparameters | (next commit) | None. |
-| M7 | Check yourself | | |
+| M6 | Hyperparameters | 4cb452a | None. |
+| M7 | Check yourself | (next commit) | None. |
 | M8 | Narrow screens, checks, report | | |
 
 ## Decisions
@@ -60,3 +60,4 @@ Decisions made while building:
 30. **M6: "Let the data choose" sets the sandbox's ℓ to the engine's choice**, which is on gp.js's grid (0.04, 0.07, 0.1, 0.15, 0.22, 0.35, 0.6, 1.0) and so not always on the slider's 0.05 steps: the read-outs show the exact value (for example 0.35) while the slider thumb sits at the nearest step. Section 3 has its own "Length scale ℓ" slider, kept in step with the sandbox's.
 31. **M6: the noisy example readings** come from seed 44 (sd 4, never below 0): 75.44, 37.48, 4.44, 2.58 and 1.46 ΔE at 0.4, 2.3, 6.8, 17.5 and 12 ml; both noise panels use ℓ 0.25. The test pins the readings at 6.8 and 12 ml and checks the told model's band at 6.8 ml is more than three times wider.
 32. **M6: the kernel and prior-sample plots carry small legends** (line sample and name) instead of labels on the curves, which overlapped.
+33. **M7: each question can be checked again** after changing the answer; the score counts each question's latest check and appears once all five have been checked. A checked card also gets a colored left edge (pine right, orange wrong), always together with the words "Right." or "Not quite.". The review links jump to the section headings (ids hSandbox, hNoise, hMechanics, hLength), which a test checks exist.

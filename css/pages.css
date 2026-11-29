@@ -458,3 +458,18 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 .hyper-controls input[type=range] { min-height: 44px; }
 .compare-link { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; font-size: 14px; }
 @media (min-width: 801px) { .three-plots .init-svg .if-tick, .three-plots .init-svg .if-axis-title, .three-plots .init-svg .mm-num { font-size: 18px; } }
+/* Model page, section 4. */
+.quiz { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 800px) { .quiz { grid-template-columns: minmax(0, 1fr); } }
+.quiz-card { background: var(--white); border: 1px solid var(--dove); padding: 16px; }
+.quiz-card[data-result="right"] { border-left: 4px solid var(--pine); }
+.quiz-card[data-result="wrong"] { border-left: 4px solid var(--orange); }
+.quiz-card fieldset { border: 0; padding: 0; margin: 0 0 10px; }
+.quiz-card legend { font-size: 15px; color: var(--navy); padding: 0; margin-bottom: 8px; }
+.quiz-n { font-weight: 600; }
+.quiz-opt { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; font-size: 14px; cursor: pointer; }
+.quiz-opt input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--steel); flex: none; }
+.quiz-result { font-size: 14px; margin-top: 10px; }
+.quiz-result a { display: inline-block; padding: 6px 0; }
+.quiz-end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 14px; }
+.quiz-score { font-size: 17px; font-weight: 600; color: var(--navy); }
