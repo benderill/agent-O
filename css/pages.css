@@ -258,6 +258,17 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 .planned-band .planned-kicker { color: var(--navy); margin-bottom: 8px; text-transform: uppercase; }
 .planned-band h3 { margin: 0 0 12px; font-size: 24px; }
 .planned-band .tile { border-color: var(--white); }
+.nb-section { margin-top: 32px; }
+.nb-section h3 { margin: 0 0 12px; font-size: 22px; }
+.nb-section > p { max-width: 72ch; margin: 0 0 12px; }
+.nb-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 20px 0; }
+@media (max-width: 700px) { .nb-figures { grid-template-columns: minmax(0, 1fr); } }
+.nb-figures figure { margin: 0; background: var(--white); border: 1px solid var(--dove); padding: 12px; min-width: 0; }
+.nb-figures img { display: block; max-width: 100%; height: auto; }
+.nb-figures figcaption { font-size: 14px; margin-top: 8px; color: var(--navy); }
+.nb-note { font-size: 14px; }
+.nb-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.nb-actions .ext { font-size: 0.8em; margin-left: 2px; }
 .problem-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 28px; }
 
 /* ---------- Initialize page ---------- */
@@ -335,7 +346,18 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 .practice-tile.many { border: 2px solid var(--pine); }
 .practice-tile h3 { margin: 0 0 6px; font-size: 17px; }
 .practice-tile p { font-size: 14px; line-height: 1.5; }
-.practice-band + .problem-links { margin-top: 28px; }
+.practice-band + .nb-section { margin-top: 32px; }
+.nb-section h3 { margin: 0 0 12px; font-size: 22px; }
+.nb-section > p { max-width: 72ch; margin: 0 0 12px; }
+.nb-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 20px 0; }
+@media (max-width: 700px) { .nb-figures { grid-template-columns: minmax(0, 1fr); } }
+.nb-figures figure { margin: 0; background: var(--white); border: 1px solid var(--dove); padding: 12px; min-width: 0; }
+.nb-figures img { display: block; max-width: 100%; height: auto; }
+.nb-figures figcaption { font-size: 14px; margin-top: 8px; color: var(--navy); }
+.nb-note { font-size: 14px; }
+.nb-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.nb-actions .ext { font-size: 0.8em; margin-left: 2px; }
+.problem-links { margin-top: 28px; }
 
 /* ---------- Model page ---------- */
 .model-main { padding-top: 8px; }

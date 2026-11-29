@@ -2,7 +2,7 @@
 // docs/problems-page-progress.md. The browser checks are in scripts/check-site.mjs (page "problems-define").
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { PROBLEMS } from '../src/site/site.js';
 import { problemFromQuery } from '../src/site/problem-list.js';
 import { tabsHtml, tabMeta, keyTarget } from '../src/site/problem-tabs.js';
@@ -169,6 +169,32 @@ test('S5: planned problems get the sage band with "To come" tiles, no Method fig
   const built = panelHtml(PROBLEMS[0]);
   assert.ok(built.includes('<a class="btn primary" href="lab/dilution.html">Open the lab</a>'));
   assert.ok(!built.includes('planned-band'));
+});
+
+test('Notebooks: Mixing materials and 10D get a "Run it in Colab" section; the built problem does not', async () => {
+  const { panelHtml, notebookHtml } = await import('../src/site/problem-panel.js');
+  const want = { mixing: ['color_mixing_fading.ipynb', 'Run it in Colab: two dyes that fade', 4], tenD: ['color_mixing_template.ipynb', 'Run it in Colab: a template for many inputs', 3] };
+  for (const [id, [file, heading, nFig]] of Object.entries(want)) {
+    const p = PROBLEMS.find((x) => x.id === id);
+    assert.equal(p.status, 'planned', 'the problem stays planned');
+    assert.equal(p.notebook.file, file);
+    const html = panelHtml(p);
+    assert.ok(html.includes(`<section class="nb-section" aria-labelledby="hNotebook-${id}">`) && html.includes(`<h3 id="hNotebook-${id}">${heading}</h3>`));
+    assert.ok(html.includes(`<a class="btn primary" href="https://colab.research.google.com/github/benderill/agent-O/blob/main/downloads/${file}" target="_blank" rel="noopener">Open in Colab<span class="ext" aria-label="(opens in a new tab)">↗</span></a>`));
+    assert.ok(html.includes(`<a class="btn" href="downloads/${file}" download>Download notebook</a>`));
+    assert.ok(read(`downloads/${file}`).includes('"cells"'), `${file} exists and is a notebook`);
+    assert.equal(p.notebook.figures.length, nFig);
+    assert.equal((html.match(/<figure><img /g) || []).length, nFig);
+    for (const f of p.notebook.figures) {
+      assert.ok(f.alt.trim().length > 0 && f.caption.trim().length > 0, `${f.src} has alt text and a caption`);
+      assert.ok(html.includes(`<img src="${f.src}" alt="`) && html.includes('loading="lazy"'));
+      assert.ok(existsSync(new URL(`../${f.src}`, import.meta.url)), `${f.src} exists`);
+    }
+    assert.equal(p.notebook.paragraphs.length, 2);
+    assert.ok(p.notebook.note.length > 0 && html.includes('<p class="nb-note">'));
+  }
+  assert.equal(notebookHtml(PROBLEMS[0]), '');
+  assert.ok(!panelHtml(PROBLEMS[0]).includes('nb-section'));
 });
 
 test('S5: the Next line follows ?step=; both step headings exist for the built problem', async () => {

@@ -57,12 +57,29 @@ export function methodHtml({ showTruth = false } = {}) {
 export const STEP_TARGETS = { define: { id: 'hDefine', n: 1 }, initialize: { id: 'hInitialize', n: 2 } };
 
 /** The sage band for a planned problem: its seven Define tiles, "To come" where nothing is decided. */
+export const COLAB_BASE = 'https://colab.research.google.com/github/benderill/agent-O/blob/main/downloads/';
+
+/** A planned problem's "Run it in Colab" section (p.notebook): heading, paragraphs, figures, note, two buttons. */
+export function notebookHtml(p) {
+  const nb = p.notebook;
+  if (!nb) return '';
+  const id = `hNotebook-${p.id}`;
+  return `<section class="nb-section" aria-labelledby="${id}">
+      <h3 id="${id}">${esc(nb.heading)}</h3>
+      ${nb.paragraphs.map((t) => `<p>${esc(t)}</p>`).join('')}
+      <div class="nb-figures">${nb.figures.map((f) => `<figure><img src="${esc(f.src)}" alt="${esc(f.alt)}" loading="lazy"><figcaption>${esc(f.caption)}</figcaption></figure>`).join('')}</div>
+      <p class="nb-note">${esc(nb.note)}</p>
+      <div class="nb-actions"><a class="btn primary" href="${COLAB_BASE}${esc(nb.file)}" target="_blank" rel="noopener">Open in Colab<span class="ext" aria-label="(opens in a new tab)">↗</span></a><a class="btn" href="downloads/${esc(nb.file)}" download>Download notebook</a></div>
+    </section>`;
+}
+
 export function plannedHtml(p) {
   return `<section class="planned-band" aria-labelledby="hPlanned">
     <div class="inner">
       <p class="kicker planned-kicker">A planned problem, selected</p>
       <h3 id="hPlanned">${esc(p.title)} <span class="row-sub">Planned</span></h3>
       ${tilesHtml(plannedDefineTiles(p), '1 Define, planned')}
+      ${notebookHtml(p)}
     </div>
   </section>`;
 }

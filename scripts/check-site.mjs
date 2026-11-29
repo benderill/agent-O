@@ -191,7 +191,34 @@ async function actProblems(page, url) {
   // S5: planned band, links, ?step=, narrow screens.
   await page.goto(url.replace(/\?.*/, '?problem=mixing'), { waitUntil: 'networkidle' });
   if (!(await page.locator('.planned-band').isVisible()) || (await page.locator('.planned-band .tile-value.todo').count()) !== 6) bad.push('planned band with six "To come" tiles expected');
-  if ((await page.locator('#problemPanel .method-svg').count()) || (await page.locator('#problemPanel a.btn.primary').count())) bad.push('a planned problem has no figure and no lab button');
+  if ((await page.locator('#problemPanel .method-svg').count()) || (await page.locator('#problemPanel a.btn.primary:not(.nb-actions a)').count())) bad.push('a planned problem has no figure and no lab button');
+  // The "Run it in Colab" section of both planned problems: buttons, their URLs and 44 px, the images load, 2 per row
+  // above 700 px and one column under it, no sideways scroll at 390 px.
+  for (const [id, file, nFig] of [['mixing', 'color_mixing_fading.ipynb', 4], ['tenD', 'color_mixing_template.ipynb', 3]]) {
+    await page.goto(url.replace(/\?.*/, `?problem=${id}`), { waitUntil: 'networkidle' });
+    const sec = page.locator(`section.nb-section[aria-labelledby="hNotebook-${id}"]`);
+    if (!(await sec.count())) { bad.push(`${id}: no notebook section`); continue; }
+    const colab = sec.locator('a.btn.primary');
+    if ((await colab.getAttribute('href')) !== `https://colab.research.google.com/github/benderill/agent-O/blob/main/downloads/${file}` || (await colab.getAttribute('target')) !== '_blank') bad.push(`${id}: Open in Colab link`);
+    if ((await sec.locator(`a.btn[download][href="downloads/${file}"]`).count()) !== 1) bad.push(`${id}: Download notebook link`);
+    for (const w of [1280, 390]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      await sec.scrollIntoViewIfNeeded();
+      await page.evaluate(() => Promise.all([...document.querySelectorAll('.nb-figures img')].map((i) => { i.loading = 'eager'; return i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }); })));
+      const m = await sec.evaluate((s) => ({
+        h: [...s.querySelectorAll('.nb-actions .btn')].map((b) => b.getBoundingClientRect().height),
+        imgs: [...s.querySelectorAll('img')].map((i) => i.naturalWidth > 0 && i.alt.trim().length > 0),
+        tops: new Set([...s.querySelectorAll('figure')].slice(0, 2).map((f) => Math.round(f.getBoundingClientRect().top))).size,
+        side: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      }));
+      if (m.h.some((h) => h < 44)) bad.push(`${id} ${w}px: buttons under 44 px (${m.h})`);
+      if (m.imgs.length !== nFig || m.imgs.includes(false)) bad.push(`${id} ${w}px: figures should load with alt text (${m.imgs})`);
+      if (m.tops !== (w > 700 ? 1 : 2)) bad.push(`${id} ${w}px: figures should sit ${w > 700 ? 'two per row' : 'in one column'}`);
+      if (m.side > 1) bad.push(`${id} ${w}px: the page scrolls sideways by ${m.side}px`);
+    }
+    await page.setViewportSize({ width: 1280, height: 900 });
+  }
+  await page.goto(url.replace(/\?.*/, '?problem=mixing'), { waitUntil: 'networkidle' });
   await page.goto(url.replace(/\?.*/, '?step=initialize'), { waitUntil: 'networkidle' });
   const s = await page.evaluate(() => ({ here: document.querySelector('.row-head.here h3')?.id, tag: !document.querySelector('.row-head.here .here-tag')?.hidden, top: Math.round(document.getElementById('hInitialize').getBoundingClientRect().top) }));
   if (s.here !== 'hInitialize' || !s.tag) bad.push(`?step=initialize should highlight 2 Initialize (${JSON.stringify(s)})`);
