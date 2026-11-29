@@ -38,6 +38,12 @@
 .home-lab { padding-top: 56px; padding-bottom: 56px; }
 .lab-cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 40px; align-items: start; }
 @media (max-width: 860px) { .lab-cols { grid-template-columns: minmax(0, 1fr); } }
+.qr-card { margin: 0; background: var(--white); border-top: 2px solid var(--navy); padding: 24px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
+.qr-card .qr { width: 200px; height: 200px; display: block; }
+.qr-card figcaption p { color: var(--navy); }
+.qr-card .qr-url { font-size: 14px; overflow-wrap: anywhere; }
+.qr-card .qr-url a { min-height: 44px; display: inline-flex; align-items: center; }
+@media (max-width: 560px) { .qr-card .qr { width: 160px; height: 160px; } }
 
 /* ---------- Closing band ---------- */
 .cta-band { background: var(--mist-blue); padding: 40px 0 44px; }

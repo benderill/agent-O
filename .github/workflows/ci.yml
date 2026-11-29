@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: ${{ matrix.node-version }}
+      - run: npm ci
       - run: npm test
 
   # Optional: regenerates the Ax script from Honegumi, runs the notebook, and checks the Python color model

@@ -100,7 +100,12 @@ async function actHome(page, url) {
     if (!page.url().endsWith(href)) bad.push(`clicking the card corner of ${href} went to ${page.url()}`);
     await page.goto(url, { waitUntil: 'networkidle' });
   }
+  const qr = async () => page.$eval('.qr', (img) => ({ w: Math.round(img.getBoundingClientRect().width), ok: img.complete && img.naturalWidth > 0 }));
+  const { SITE_URL } = await import('../src/site/site.js');
+  if ((await page.locator('#siteUrl').innerText()) !== SITE_URL) bad.push('the QR card should show SITE_URL');
+  if (!(await qr()).ok || (await qr()).w !== 200) bad.push(`QR image should load at 200 px (${JSON.stringify(await qr())})`);
   await page.setViewportSize({ width: 400, height: 860 });
+  if ((await qr()).w !== 160) bad.push(`QR image should be 160 px on a phone (${(await qr()).w})`);
   if ((await rows()) !== 5) bad.push('step cards should stack at 400 px');
   const cols = await page.$$eval('.lab-cols > *', (els) => els.map((e) => e.getBoundingClientRect().top));
   if (!(cols[0] < cols[1])) bad.push('at 400 px the scene should sit above the QR code');

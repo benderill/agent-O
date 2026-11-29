@@ -6,9 +6,9 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 
 ## Status
 
-- Last completed step: P2.
+- Last completed step: P3.
 - Step in progress: none.
-- Next action: P3, the QR code: devDependencies qrcode and jsqr, `scripts/make-qr.mjs` writing `assets/qr-site.svg` for SITE_URL, the QR card in the right column of "BO in a lab" (`#qrCol`), and the decode and freshness tests.
+- Next action: P4, the robot loop visual: `src/site/home-scene.js` with createScene, buildScript and dilutionRGB from the lab (no engine, optimizer or storage), mounted in `#sceneCol`; tests 2, 25, 5, 18, 10.7, 11.3 ml, a 2 s hold, then repeat; Play/Pause, Step under reduced motion, the Design/Make/Test/Analyze row and the status line.
 
 ## Steps
 
@@ -16,8 +16,8 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 | --- | --- | --- |
 | P1 | Move and wire | done |
 | P2 | Main page | done |
-| P3 | QR code | next |
-| P4 | Robot loop visual | |
+| P3 | QR code | done |
+| P4 | Robot loop visual | next |
 | P5 | Problems and Design pages | |
 | P6 | Model page | |
 | P7 | Acquisition page | |
@@ -39,3 +39,6 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 5. **Step cards link only to pages that exist.** P2 comes before the pages it links to (P5 to P7). Until a page exists its card shows the title and "Page coming soon" with no link, as the nav does; each later step turns its card into a link. `tests/site.test.js` checks this, and `npm run check` clicks the corner of every linked card.
 6. **"BO in a lab" holds two marked placeholders in P2**, filled by P3 (QR code) and P4 (robot scene).
 7. **The card links use the stretched-link pattern**: the title is the only link text; its `::after` covers the card, so the whole card is one target, and the card shows the focus ring.
+8. **The visible URL under the QR code is written by `src/site/home.js` from SITE_URL**, so the URL appears only in `src/site/site.js`. Without JavaScript the link reads "Optimization Live". The link is relative (`./`), following the relative-URLs rule.
+9. **The decode test renders the PNG with the same qrcode options** (`qrPng` in `scripts/make-qr.mjs`) and decodes it with jsQR (PNG read by pngjs, a third devDependency). The freshness test regenerates the SVG and compares it byte for byte with `assets/qr-site.svg`.
+10. **CI now runs `npm ci` before `npm test`**, because the QR tests import the new devDependencies.
