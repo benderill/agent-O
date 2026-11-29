@@ -28,7 +28,7 @@ export function defineTiles(cfg = DILUTION_LAB, equipment = DEFAULT_EQUIPMENT) {
  *  Latin hypercube, is a setting in the lab). */
 export function initTiles(cfg = DILUTION_LAB) {
   return [
-    { label: 'Prior', value: 'Fixed spread', hint: 'how first tests are picked' },
+    { label: 'Prior', value: 'Fixed', hint: 'how first tests are picked' },
     { label: 'First tests', value: String(cfg.startPoints.length), hint: 'before the model steps in' },
     { label: 'Earlier tests', value: 'None', hint: 'reuse after a run' },
   ];

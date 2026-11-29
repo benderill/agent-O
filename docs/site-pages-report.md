@@ -107,6 +107,9 @@ tests.
 Screenshots: `site-problems-{1280,390}.png`, `site-problems-spoiler-*`, `site-problems-initialize-*` and
 `site-problems-planned-*` (`node scripts/site-shots.mjs --only problems`).
 
+**Update (Initialize job, A2):** the tile now reads "Fixed" and the caption "…so the first tests can go anywhere.", so the
+two agree. What was written at the time:
+
 **What I am least sure about: the Initialize "Prior" tile and the figure's caption disagree.** The brief asked for
 "Prior: Random" and the caption "the first tests are picked at random". But the lab starts every run from the same
 fixed spread (2, 25, 5 and 18 ml) unless "same starting points" is turned off, which gives a seeded Latin hypercube.

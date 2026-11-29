@@ -79,7 +79,7 @@ export function methodFigure({ tests = [], model = null, showTruth = false } = {
   const band = `${pts(xs, hi, pyTop)} ${pts([...xs].reverse(), [...lo].reverse(), pyTop)}`;
   const samples = prior ? priorSamples().map((s, i) => `<polyline class="mf-sample mf-s${i + 1}" points="${pts(xs, s, pyTop)}"/>`).join('') : '';
   const yTicks = [0, 10, 20, 30, 40].map((t) => `<line class="mf-grid" x1="${L0}" x2="${R0}" y1="${pyTop(t)}" y2="${pyTop(t)}"/><text class="mf-tick" x="${L0 - 8}" y="${pyTop(t) + 4}" text-anchor="end">${t}</text>`).join('');
-  const meanLabel = prior ? `<text class="mf-mean-label" x="${R0 - 4}" y="${pyTop(PRIOR.mean) - 7}" text-anchor="end">mean: no idea yet</text>` : '';
+  const meanLabel = prior ? `<text class="mf-mean-label" x="${R0 - 6}" y="${pyTop(PRIOR.mean) - 7}" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round">mean: no idea yet</text>` : '';
   const dots = tests.map((t) => `<circle class="mf-test" cx="${px(t.x[0]).toFixed(1)}" cy="${pyTop(t.y).toFixed(1)}" r="5"/>`).join('');
   let truth = '';
   if (showTruth) {
@@ -94,7 +94,7 @@ export function methodFigure({ tests = [], model = null, showTruth = false } = {
   if (prior) {
     const y = (BOT.y0 + BOT.y1) / 2;
     acq = `<polygon class="mf-acq-fill" points="${L0},${BOT.y1} ${L0},${y} ${R0},${y} ${R0},${BOT.y1}"/><line class="mf-acq" x1="${L0}" x2="${R0}" y1="${y}" y2="${y}"/>` +
-      `<text class="mf-caption" x="${(L0 + R0) / 2}" y="${y + 24}" text-anchor="middle">Flat: no water amount looks better than another, so the first tests are picked at random</text>`;
+      `<text class="mf-caption" x="${(L0 + R0) / 2}" y="${y + 24}" text-anchor="middle">Flat: no water amount looks better than another, so the first tests can go anywhere.</text>`;
   } else {
     const s = model.score;
     const top = Math.max(...s);

@@ -92,7 +92,7 @@ test('S3: seven Define tiles and three Initialize tiles, with the values of the 
   assert.deepEqual(other.slice(1, 3).map((t) => t.value).concat(other[5].value), ['0.5 ml', '18 ml', '12 tests']);
   const i = initTiles();
   assert.deepEqual(i.map((t) => [t.label, t.value, t.hint]), [
-    ['Prior', 'Fixed spread', 'how first tests are picked'],
+    ['Prior', 'Fixed', 'how first tests are picked'],
     ['First tests', '4', 'before the model steps in'],
     ['Earlier tests', 'None', 'reuse after a run'],
   ]);
@@ -111,7 +111,7 @@ test('S4: the Method figure in its prior state: deterministic, both axis titles,
   assert.ok(a.includes('ΔE (lower is better)') && a.includes('score (higher is better)'), 'both y axis titles');
   assert.ok(a.includes('>water (ml)<'), 'x axis title');
   assert.ok(a.includes('mean: no idea yet'));
-  assert.ok(a.includes('Flat: no water amount looks better than another, so the first tests are picked at random'));
+  assert.ok(a.includes('Flat: no water amount looks better than another, so the first tests can go anywhere.'));
   assert.ok(!a.includes('<circle'), 'no data points');
   assert.ok(!/next test/i.test(a), 'no next test marker');
   for (const t of ['0', '2', '5', '10', '20', '30']) assert.ok(a.includes(`text-anchor="middle">${t}</text>`), `x tick ${t}`);
@@ -200,4 +200,11 @@ test('A1: every Problems panel ends with the page-end nav: Next, then Back to th
       assert.match(nav, /<p id="nextStep">Next: [^\n]*<\/p>\s*<p><a href="\.\/">Back to the main page<\/a><\/p>/, `${p.id} ${step}`);
     }
   }
+});
+
+test('A2: the mean label has a white halo and stays inside the plot', async () => {
+  const { methodFigure } = await import('../src/site/method-figure.js');
+  const m = /<text class="mf-mean-label" x="([\d.]+)"[^>]*paint-order="stroke" stroke="#ffffff" stroke-width="4"[^>]*>mean: no idea yet<\/text>/.exec(methodFigure({}));
+  assert.ok(m, 'halo attributes');
+  assert.ok(Number(m[1]) <= 764 - 4, 'anchored inside the right edge of the plot');
 });
