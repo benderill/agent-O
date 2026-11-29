@@ -40,8 +40,8 @@ in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are lef
 | Step | What | Commit | Left over |
 | --- | --- | --- | --- |
 | G1 | "Doubt removed" becomes "Uncertainty minimization" | 524faa2 | None. |
-| G2 | A compact dashboard under the section 1 plot | (next commit) | Screenshots in G4. |
-| G3 | The length scale slider goes under the similarity plot | | |
+| G2 | A compact dashboard under the section 1 plot | 714fb69 | Screenshots in G4. |
+| G3 | The length scale slider goes under the similarity plot | (next commit) | None. |
 | G4 | Checks, screenshots and report | | |
 
 ## Decisions
@@ -102,3 +102,4 @@ Decisions made while building:
 49. **G2: the dashboard is three rows, 174 px tall at 1280** (was about 425): tests (Start with Sobol | Latin hypercube | Random, Clear, and Add a test at the right), the meter (label, bar with the 90% mark, "goal 90% · tests used n" at the right, which becomes "Reached 90% with n tests" at the goal), and the model (Kernel, Noise sd with a 120 px slider, x*, Show true curve, and the link "ℓ = 0.25, change in section 3" to the section 3 slider, updated live). The joined buttons keep their ids and data attributes; as their visible text is short, each has an aria-label ("Start with 4 Sobol tests", "Clear tests"). The "Your tests" and "The model" headings stay for screen readers only. The challenge sentence is gone everywhere.
 50. **G2: "Or click the plot to add a test of your own." moved into the note under the plot**, because the brief's row 1 has no place for it and it is the only visible hint that the plot takes clicks. The sandbox's own ℓ slider was removed here (the link replaces it), so section 3's slider is the page's only ℓ control from this step on; G3 moves it under the similarity plot.
 51. **G2: narrow screens**: the rows wrap; each joined group stays on one line; under 560 px the meter row is the label, the bar, then "goal 90% · tests used n" under it. No sideways scroll at 1280, 1024, 768 or 390 px (checked).
+52. **G3: one ℓ slider for the page**, `lengthscale2`, directly under the similarity plot in its card: "Length scale ℓ 0.25", the range filling the width, and Let the data choose at the right (under 420 px the range goes on its own line). It drives the ℓ marker above it, the sandbox, the mechanics section (the code window's l= and the printed numbers) and the length scale panels; the dashboard link "ℓ = …, change in section 3" jumps to it and follows it. The old row under the length scale panels is gone; "Try your own ℓ in Compare" stays there. model-state.js had no ℓ of its own, so it did not change; the removed sandbox slider (`lengthscale`, `lengthscaleVal`) is gone from the page, the script and the checks.

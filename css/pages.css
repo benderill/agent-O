@@ -473,9 +473,6 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 @media (max-width: 800px) { .three-plots, .two-plots { grid-template-columns: minmax(0, 1fr); } }
 .hyper-fig { margin: 0; background: var(--white); border: 1px solid var(--dove); padding: 8px; }
 .hyper-fig figcaption { font-size: 14px; line-height: 1.5; margin-top: 6px; color: var(--navy); }
-.hyper-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 24px; margin-top: 14px; }
-.hyper-controls .field { min-width: 220px; font-size: 14px; color: var(--navy); }
-.hyper-controls input[type=range] { min-height: 44px; }
 .compare-link { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; font-size: 14px; }
 @media (min-width: 801px) { .three-plots .init-svg .if-tick, .three-plots .init-svg .if-axis-title, .three-plots .init-svg .mm-num { font-size: 18px; } }
 /* Model page, section 4: the quiz carousel (one question at a time). */
@@ -517,3 +514,7 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 .dash .field { font-size: 14px; color: var(--navy); }
 .dash .field input[type=range] { min-height: 44px; }
 .dash .check { min-height: 44px; }
+.ls-control { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 14px; margin-top: 10px; font-size: 14px; color: var(--navy); }
+.ls-control input[type=range] { width: 100%; min-height: 44px; accent-color: var(--steel); margin: 0; }
+@media (max-width: 420px) { .ls-control { grid-template-columns: minmax(0, 1fr) auto; } .ls-control input[type=range] { grid-column: 1 / -1; grid-row: 2; } }
+.ls-control:target, #lengthscale2:target { outline: 2px solid var(--steel); outline-offset: 4px; }

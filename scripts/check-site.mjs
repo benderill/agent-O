@@ -459,6 +459,14 @@ async function actModel(page, url) {
   if ((await page.locator('#lsLink').innerText()) !== `ℓ = ${chosen.toFixed(2)}, change in section 3`) bad.push('the dashboard ℓ link follows');
   await page.locator('#lengthscale2').fill('0.25');
   if ((await page.evaluate(() => window.__model.state.lengthscale)) !== 0.25) bad.push('the section 3 slider sets the sandbox ℓ');
+  // G3: the one ℓ slider drives the similarity marker, the sandbox, the code window and the dashboard link together.
+  await page.locator('#lengthscale2').fill('0.6');
+  const g3 = await page.evaluate(() => ({ marker: document.getElementById('kernelFig').innerHTML.includes('ℓ = 0.6<'), code: document.getElementById('codeText').textContent.includes('l=0.60,'), link: document.getElementById('lsLink').textContent, state: window.__model.state.lengthscale }));
+  if (!g3.marker || !g3.code || g3.link !== 'ℓ = 0.60, change in section 3' || g3.state !== 0.6) bad.push(`ℓ slider 0.6: ${JSON.stringify(g3)}`);
+  await page.click('#letDataChoose');
+  const g3b = await page.evaluate(() => ({ l: window.__model.state.lengthscale, code: document.getElementById('codeText').textContent, marker: document.getElementById('kernelFig').innerHTML, val: document.getElementById('lengthscale2Val').textContent }));
+  if (!g3b.code.includes(`l=${g3b.l.toFixed(2)},`) || !g3b.marker.includes(`ℓ = ${g3b.l}<`) || g3b.val !== g3b.l.toFixed(2)) bad.push(`Let the data choose: ${JSON.stringify({ l: g3b.l, val: g3b.val })}`);
+  await page.locator('#lengthscale2').fill('0.25');
   // F5: the quiz carousel, keyboard only: pick with the arrow keys and Space, check, then Next.
   const visible = () => page.locator('#quiz .quiz-slide:not([hidden])');
   if ((await page.locator('#quiz .quiz-slide:not([hidden])').count()) !== 1) bad.push('one slide at a time');

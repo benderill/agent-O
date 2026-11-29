@@ -307,3 +307,15 @@ test('G1: "Uncertainty minimization" replaces "Doubt removed" on the Model page;
   const { uncertaintyMinimization } = await import('../src/site/posterior-steps.js');
   near(uncertaintyMinimization({ ml: [...EXAMPLE, 12], y: [...EXAMPLE, 12].map(trueDeltaE) }), 0.831, 0.001, 'the same number as before');
 });
+
+test('G3: one ℓ slider, under the similarity plot; the sandbox dashboard has no length scale control', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../model.html', import.meta.url), 'utf8');
+  assert.equal((html.match(/id="lengthscale2"/g) || []).length, 1);
+  assert.ok(!html.includes('id="lengthscale"') && !html.includes('lengthscaleVal"'), 'the sandbox slider and its output are gone');
+  const card = html.slice(html.indexOf('aria-labelledby="hSimilarity"'), html.indexOf('</section>', html.indexOf('aria-labelledby="hSimilarity"')));
+  assert.ok(card.indexOf('id="kernelFig"') < card.indexOf('id="lengthscale2"') && card.includes('id="letDataChoose"'), 'slider and button directly under the plot');
+  const dash = html.slice(html.indexOf('<div class="init-card dash">'), html.indexOf('</section>\n      </div>', html.indexOf('<div class="init-card dash">')));
+  assert.ok(!/type="range" id="lengthscale/.test(dash) && dash.includes('<a class="dash-ls" id="lsLink" href="#lengthscale2">'));
+  assert.ok(!html.includes('hyper-controls'), 'no empty row left under the length scale panels');
+});

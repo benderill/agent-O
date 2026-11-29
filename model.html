@@ -125,6 +125,11 @@
         <section class="init-card" aria-labelledby="hSimilarity">
           <h3 id="hSimilarity">Similarity against distance</h3>
           <div class="init-fig" id="kernelFig"></div>
+          <div class="ls-control">
+            <label for="lengthscale2">Length scale ℓ <output id="lengthscale2Val" for="lengthscale2">0.25</output></label>
+            <input type="range" id="lengthscale2" min="0.05" max="1" step="0.05" value="0.25">
+            <button type="button" class="btn" id="letDataChoose">Let the data choose</button>
+          </div>
         </section>
       </div>
 
@@ -132,10 +137,6 @@
         <h3 id="hLength">Length scale defines how much each measurement impacts the overall model</h3>
         <p class="note" id="lengthNote"></p>
         <div class="three-plots" id="lengthPlots"></div>
-        <div class="hyper-controls">
-          <div class="field"><label for="lengthscale2">Length scale ℓ: <output id="lengthscale2Val" for="lengthscale2">0.25</output></label><input type="range" id="lengthscale2" min="0.05" max="1" step="0.05" value="0.25"></div>
-          <button type="button" class="btn" id="letDataChoose">Let the data choose</button>
-        </div>
         <p class="compare-link"><a class="btn" href="lab/dilution-compare.html">Try your own ℓ in Compare →</a> <span>Save runs with different length scales and see them side by side.</span></p>
       </section>
 
