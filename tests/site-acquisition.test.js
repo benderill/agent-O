@@ -75,8 +75,8 @@ test('the page: MathML with spoken labels and plain-text lines, the exact defini
   for (const [id, min, max, step] of [['xi', 0, 0.5, 0.01], ['kappa', 0, 4, 0.1]]) assert.ok(html.includes(`id="${id}" min="${min}" max="${max}" step="${step}"`), id);
   // The sliders' ranges are the registry's.
   const reg = read('src/acquisition/index.js');
-  assert.ok(reg.includes("{ id: 'xi', label: 'Exploration ξ', min: 0, max: 0.5, step: 0.01, default: 0.01 }"));
-  assert.ok(reg.includes("{ id: 'kappa', label: 'Exploration κ', min: 0, max: 4, step: 0.1, default: 2 }"));
+  assert.ok(reg.includes("{ id: 'xi', label: 'Margin ξ', min: 0, max: 0.5, step: 0.01, default: 0.01 }"));
+  assert.ok(reg.includes("{ id: 'kappa', label: 'Uncertainty weight κ', min: 0, max: 4, step: 0.1, default: 2 }"));
 });
 
 test('C2: the figure uses the shared log water axis; picks line up across the panels; the note shows once', async () => {

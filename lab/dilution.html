@@ -43,40 +43,20 @@
   <div class="row2">
     <section class="optimizer" aria-labelledby="hOpt">
       <div class="sec-head"><h2 id="hOpt">Optimizer controls</h2><span class="aside" id="lockNote">Settings for the next run</span></div>
-      <div class="group" id="grpDefine">
-        <h3 class="grp">1 Define</h3>
-        <fieldset class="sub" id="noiseSet"><legend>Measurement noise</legend></fieldset>
-      </div>
-      <div class="opt-fields" id="optFields">
-        <div class="group">
-          <h3 class="grp">2 Model</h3>
-          <div class="field">
-            <label for="surrogate">Surrogate model</label>
-            <select id="surrogate" aria-describedby="surHint">
-              <option value="gp-rbf">Gaussian process (RBF)</option>
-              <option value="gp-matern">Gaussian process (Matérn 5/2)</option>
-              <option value="random">No model (random search)</option>
-            </select>
-            <p class="hint" id="surHint">How the optimizer guesses the color distance at volumes it has not tested.</p>
-          </div>
+      <div class="opt-grid" id="optFields">
+        <section class="opt-col" aria-labelledby="hModel">
+          <div class="col-head"><h3 id="hModel">Model</h3><span class="aside">How it guesses</span></div>
+          <div id="modelTabs"></div>
           <div class="field" id="toldField"></div>
-        </div>
-        <div class="group">
-          <h3 class="grp">3 Strategy</h3>
-          <div class="field" id="acqField">
-            <label for="acquisition">Acquisition function</label>
-            <select id="acquisition" aria-describedby="acqHint">
-              <option value="ei">Expected improvement</option>
-              <option value="pi">Probability of improvement</option>
-              <option value="ucb">Upper confidence bound</option>
-            </select>
-            <p class="hint" id="acqHint">How it picks the next test from that guess.</p>
-          </div>
-          <div class="param field" id="paramField">
-            <label for="param"><span id="paramLabel">Exploration ξ</span><output id="paramVal" for="param">0.01</output></label>
-            <input id="param" type="range" min="0" max="0.5" step="0.01" value="0.01">
-          </div>
-        </div>
+        </section>
+        <section class="opt-col" aria-labelledby="hAcq">
+          <div class="col-head"><h3 id="hAcq">Acquisition function</h3><span class="aside">How it picks the next test</span></div>
+          <div id="acqTabs"></div>
+        </section>
+        <section class="opt-col" aria-labelledby="hRunCol">
+          <div class="col-head"><h3 id="hRunCol">Run</h3></div>
+          <fieldset class="sub" id="noiseSet"><legend class="visually-hidden">Measurement noise</legend></fieldset>
+        </section>
       </div>
       <div class="run-line" id="runLine">
         <button type="button" class="btn primary" id="startBtn">Start run</button>

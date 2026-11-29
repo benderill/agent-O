@@ -66,7 +66,7 @@ const STATES = {
   after4: async (page) => startAndPauseAfter(page, 4),
   after7: async (page) => startAndPauseAfter(page, 7),
   random: async (page) => {
-    await page.selectOption('#surrogate', 'random');
+    await page.click('#model-tab-random');
     await startAndPauseAfter(page, 7);
   },
   waiting: async (page) => {

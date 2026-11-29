@@ -23,16 +23,16 @@ length scale setting (Auto or Manual); a new Run tab layout. Design: `docs/desig
 `docs/design/lab-tabs-board.png`. One commit per step ("lab: S<n> <title>"), wip commits ("lab: S<n> wip") when a
 step is half done; push when `npm test` and `npm run check` pass.
 
-**Now:** S4 (tabs for the model and the acquisition function) is next. Half-finished work: none.
+**Now:** S5 (the length scale ℓ setting) is next. Half-finished work: none.
 
 | Step | What | State | Commit |
 | --- | --- | --- | --- |
 | S0 | Design images and this table | done | b02a057 |
 | S1 | Remove batch (tests per round) | done | 56b6d7c |
 | S2 | Remove start from earlier tests (warm start) | done | 68b0fe3 |
-| S3 | Remove the search range and the equipment | done | (next commit) |
-| S4 | Tabs for the model and the acquisition function | next | |
-| S5 | The length scale ℓ as a hyperparameter | | |
+| S3 | Remove the search range and the equipment | done | 83063f2 |
+| S4 | Tabs for the model and the acquisition function | done | (next commit) |
+| S5 | The length scale ℓ as a hyperparameter | next | |
 | S6 | Layout of the Run tab | | |
 | S7 | Saved runs, Code tab, docs, report | | |
 
@@ -49,6 +49,8 @@ step is half done; push when `npm test` and `npm run check` pass.
 9. **Saved-run fields after S1 to S3**: `settings.batch` (S1), `reused` (S2), `settings.equipment` and `settings.range` (S3) are no longer written; the rest of the record is unchanged. Older records that carry them are dealt with in S7 (a new storage key).
 10. **Baselines**: with the range back at 0 to 30 ml and the start unscaled, the lab again reproduces the runs recorded before N2 exactly: the remaining baseline test (lab-noise, "noise 0 reproduces the runs recorded before N2 exactly") passes without pinning any range. The N4 noise report moved with the range (median distance of the pick from 11 ml: told 0.31 ml, not told 0.74 ml, was 0.40 and 0.78 on 0.1 to 29 ml); its test now pins the new values, and the told model is still clearly better.
 11. **The site pages keep their own sandbox range** (BOUNDS = 0.1 to 29 ml in src/site/init-designs.js, used by the Initialize and Model pages), so those pages' numbers do not change; they no longer import the lab's equipment. The Problems page's Define tiles now show the lab's range from the problem itself: Lower bound "0 ml, no water at all", Upper bound "30 ml, searched in full".
+12. **S4: the tabs** (src/lab/ui/model-tabs.js) are built from the registries: model tabs read "Gaussian process / RBF", "Gaussian process / Matérn 5/2", "No model / random search" (split from the registry labels); acquisition tabs read the name over EI, PI or UCB. Automatic activation: selecting a tab (click, Left/Right, Home, End) changes the setting at once. Locked during a run with aria-disabled and grey; the acquisition tabs are also aria-disabled with random search, and its panel says "Random search has no acquisition function: it picks any spot." The model panel holds "Tell the model about the noise" (shown only with noise above 0 and a GP; its explanatory line was removed, as the brief asks); for random search, or a GP without noise, the panel is an empty strip under the tabs. The S4 page already uses the three-column grid of S6 (Model, Acquisition function, Run with the noise slider); the run line stays below it until S6 moves it to the bench.
+13. **S4: neutral names**: "Margin ξ" and "Uncertainty weight κ" in the registry (and so everywhere it is read), in the old lesson page and in the docs example (a made-up parameter, now "Weight β"). In the lab the Compare preset "Compare exploration settings" became "Compare margin ξ: 0.01, 0.1, 0.5" (id margin), and the terminal's line at a range edge now says "is highest at the edge of the range" instead of "in the unexplored region". The registry's one-line descriptions (shown only in the older workspace, app.html) were left as they are.
 
 ## Status (N2 to N5, finished)
 - Last completed step: Report.

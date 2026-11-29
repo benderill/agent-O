@@ -1,14 +1,13 @@
-// Group 1 Define, "Measurement noise" (N4.1): a slider for the sd of the noise on each camera reading, 0 to 3 in
+// The Run column's "Noise on each reading" (N4.1): a slider for the sd of the noise on each camera reading, 0 to 3 in
 // steps of 0.25 (color distance units). The setting is noise; the engine draws it from a stream seeded by the run.
 export const NOISE_MAX = 3;
 export const NOISE_STEP = 0.25;
 export const noiseText = (v) => (v > 0 ? `noise sd ${Number(v).toFixed(2)}` : 'no noise');
 
-/** Group 2 Model, "Tell the model about the noise" (N4.2): shown when there is noise and a model. */
+/** In the model panel, "Tell the model about the noise" (N4.2): shown when there is noise and a model. */
 export function mountNoiseTold(lab, field) {
   field.insertAdjacentHTML('beforeend', `
-    <label class="check"><input type="checkbox" id="noiseTold" aria-describedby="toldHint"> Tell the model about the noise</label>
-    <p class="hint" id="toldHint">On: the model knows readings are noisy and smooths through them. Off: the model trusts every reading, so it bends its curve through the noise.</p>`);
+    <label class="check"><input type="checkbox" id="noiseTold"> Tell the model about the noise</label>`);
   const box = field.querySelector('#noiseTold');
   function render() {
     const s = lab.settings;

@@ -32,7 +32,7 @@ const STATES = {
     await fill(page, 'C', { surrogate: 'random' });
   },
 };
-const PRESETS = ['surrogates', 'acquisitions', 'exploration'];
+const PRESETS = ['surrogates', 'acquisitions', 'margin'];
 for (const p of PRESETS) {
   STATES[`preset-${p}`] = async (page) => {
     const link = page.locator(`[data-preset="${p}"]`);

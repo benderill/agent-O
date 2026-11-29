@@ -4,6 +4,7 @@
 import { createDilutionLab } from './lab.js';
 import { createRunner, timedPlayer, scenePlayer } from '../ui/runner.js';
 import { mountOptimizerControls } from '../ui/optimizer-controls.js';
+import { mountModelTabs } from '../ui/model-tabs.js';
 import { createRunStore } from '../runs.js';
 import { toRecord } from './record.js';
 import { DILUTION_LAB } from './config.js';
@@ -65,8 +66,7 @@ const tabLabel = () => {
 };
 tabLabel();
 mountOptimizerControls(lab, runner, {
-  surrogate: $('surrogate'), acquisition: $('acquisition'), acqField: $('acqField'), paramField: $('paramField'),
-  param: $('param'), paramLabel: $('paramLabel'), paramVal: $('paramVal'), runLine: $('runLine'), lockNote: $('lockNote'), optFields: $('optFields'),
+  runLine: $('runLine'), lockNote: $('lockNote'), optFields: $('optFields'),
 }, {
   save: () => {
     const r = store.save(toRecord(lab.summary(), 'lab'));
@@ -77,8 +77,10 @@ mountOptimizerControls(lab, runner, {
 });
 
 const told = mountNoiseTold(lab, $('toldField'));
-mountNoise(lab, $('noiseSet'), { onChange: () => told.render() });
-$('surrogate').addEventListener('change', () => told.render());
+mountNoise(lab, $('noiseSet'), { onChange: () => { told.render(); tabs.render(); } });
+const tabs = mountModelTabs(lab, { model: $('modelTabs'), acquisition: $('acqTabs'), toldField: $('toldField') });
+tabs.onChange(() => told.render());
+for (const ev of ['started', 'cancelled', 'done']) lab.on(ev, () => tabs.render());
 
 mountBenchControls(lab, { gauges: $('gauges'), buttons: $('benchButtons'), banner: $('supplyBanner') }, {
   onStep: standIn ? null : () => scene.step(),
@@ -99,7 +101,7 @@ mountBenchControls(lab, { gauges: $('gauges'), buttons: $('benchButtons'), banne
 
 const plots = mountPlots(lab, { surPlot: $('surPlot'), acqPlot: $('acqPlot'), acqSection: $('acqSection'), showAnswer: $('showAnswer') });
 plots.draw();
-$('surrogate').addEventListener('change', plots.draw);
+tabs.onChange(plots.draw);
 
 mountTerminal(lab, $('term'));
 mountReadouts(lab, { status: $('statusLine'), live: $('liveNews'), dots: $('dots'), testOf: $('testOf'), mixSw: $('mixSw'), targetSw: $('targetSw'), dE: $('dE'), best: $('best'), bestLabel: $('bestLabel'), pick: $('pick'), pickWrap: $('pickWrap') }, {

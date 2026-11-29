@@ -10,7 +10,7 @@ An acquisition function turns the surrogate's predictions into a score for every
   label: 'My rule',
   description: 'One or two sentences for newcomers.',
   params: [                      // sliders the UI builds for you; use [] for none
-    { id: 'beta', label: 'Exploration β', min: 0, max: 4, step: 0.1, default: 1 },
+    { id: 'beta', label: 'Weight β', min: 0, max: 4, step: 0.1, default: 1 },
   ],
   score({ mean, std, best, scale, params }) {
     return mean.map((m, i) => /* a number, higher is better */);

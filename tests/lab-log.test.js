@@ -30,9 +30,9 @@ test('both shortages in one stop, the bound note, and the seed on the first [bo]
     '[bench]  paused: add dye and water to continue',
   ]);
   assert.deepEqual(lines('bound', { side: 'lower', name: 'Water', value: 0, unit: 'ml', acquisitionLabel: 'Expected improvement', dims: 1 }),
-    ['[bo]     proposal at lower bound (0 ml): expected improvement is highest in the unexplored region']);
+    ['[bo]     proposal at lower bound (0 ml): expected improvement is highest at the edge of the range']);
   assert.deepEqual(lines('bound', { side: 'upper', name: 'Yellow', value: 6, unit: 'ml', acquisitionLabel: 'Upper confidence bound', dims: 2 }),
-    ['[bo]     proposal at upper bound of Yellow (6 ml): upper confidence bound is highest in the unexplored region']);
+    ['[bo]     proposal at upper bound of Yellow (6 ml): upper confidence bound is highest at the edge of the range']);
   assert.deepEqual(lines('start-point', { i: 1, of: 4, x: [2], units: ml, seed: 1, sameStart: true }), ['[bo]     start point 1 of 4: x=2.000 ml (fixed start, seed 1)']);
   assert.deepEqual(lines('start-point', { i: 1, of: 4, x: [6.4], units: ml, seed: 3, sameStart: false }), ['[bo]     start point 1 of 4: x=6.400 ml (seeded start, seed 3)']);
 });

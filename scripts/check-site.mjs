@@ -555,21 +555,32 @@ async function actLab(page, url) {
   const bad = [];
   const tests = () => page.evaluate(() => (window.__lab.optimizer ? window.__lab.optimizer.history.length : 0));
   const state = () => page.evaluate(() => window.__lab.state);
-  // L8: controls from the registries, parameter slider, hiding for random search.
-  if ((await page.locator('#surrogate option').count()) !== 3) bad.push('surrogate select should have 3 options');
-  if ((await page.locator('#acquisition option').count()) !== 3) bad.push('acquisition select should have 3 options');
-  if ((await page.locator('#paramLabel').innerText()) !== 'Exploration ξ') bad.push('EI slider label');
-  await page.selectOption('#acquisition', 'ucb');
-  if ((await page.locator('#paramLabel').innerText()) !== 'Exploration κ' || (await page.locator('#paramVal').innerText()) !== '2.0') bad.push('UCB slider should be κ = 2.0');
-  await page.selectOption('#surrogate', 'random');
-  if (await page.locator('#acqField').isVisible()) bad.push('acquisition select should be hidden for random search');
+  // S4: the model and acquisition tabs from the registries (arrow keys, Home, End), the parameter under the tab,
+  // and the acquisition tabs disabled for random search.
+  const sel = (list) => page.$$eval(`#${list} [role="tab"][aria-selected="true"]`, (els) => els.map((e) => e.dataset.id).join());
+  if ((await page.locator('#modelTabs [role="tab"]').count()) !== 3 || (await page.locator('#acqTabs [role="tab"]').count()) !== 3) bad.push('three model tabs and three acquisition tabs');
+  if ((await sel('modelTabs')) !== 'gp-rbf' || (await sel('acqTabs')) !== 'ei') bad.push('default tabs: GP RBF and EI');
+  if ((await page.locator('#paramLabel').innerText()) !== 'Margin ξ') bad.push('EI slider label');
+  await page.focus('#acq-tab-ei');
+  await page.keyboard.press('End');
+  if ((await sel('acqTabs')) !== 'ucb' || (await page.evaluate(() => window.__lab.settings.acquisition)) !== 'ucb') bad.push('End should select UCB');
+  if ((await page.locator('#paramLabel').innerText()) !== 'Uncertainty weight κ' || (await page.locator('#paramVal').innerText()) !== '2.0') bad.push('UCB slider should be κ = 2.0');
+  await page.keyboard.press('ArrowRight');
+  if ((await sel('acqTabs')) !== 'ei') bad.push('ArrowRight from the last tab wraps to EI');
+  await page.focus('#model-tab-gp-rbf');
+  await page.keyboard.press('ArrowLeft');
+  if ((await sel('modelTabs')) !== 'random') bad.push('ArrowLeft from the first model tab wraps to random search');
+  if ((await page.locator('#acqTabs [role="tab"][aria-disabled="true"]').count()) !== 3) bad.push('acquisition tabs should be disabled for random search');
   if (await page.locator('#paramField').isVisible()) bad.push('slider should be hidden for random search');
-  await page.selectOption('#surrogate', 'gp-rbf');
-  await page.selectOption('#acquisition', 'ei');
+  if ((await page.locator('#acqRandom').innerText()) !== 'Random search has no acquisition function: it picks any spot.') bad.push('random search panel text');
+  await page.click('#model-tab-gp-rbf');
+  if ((await page.locator('#acqTabs [role="tab"][aria-disabled="true"]').count()) !== 0) bad.push('acquisition tabs come back for a GP');
+  const tabH = await page.$$eval('[role="tab"].opt-tab', (els) => Math.min(...els.map((e) => e.getBoundingClientRect().height)));
+  if (tabH < 44) bad.push(`tabs should be at least 44 px high (${tabH})`);
   // Start locks; cancel asks with the real number of finished tests.
   await page.goto(url + '?speed=120', { waitUntil: 'networkidle' });
   await page.click('[data-act="start"]');
-  if (!(await page.locator('#surrogate').isDisabled())) bad.push('surrogate select should lock during a run');
+  if ((await page.locator('#model-tab-gp-matern').getAttribute('aria-disabled')) !== 'true' || !(await page.locator('#param').isDisabled())) bad.push('tabs and slider should lock during a run');
   if ((await page.locator('#lockNote').innerText()) !== 'Locked during a run') bad.push('lock note missing');
   await page.waitForFunction(() => window.__lab.optimizer.history.length >= 2, null, { timeout: 20000 });
   await page.click('[data-act="cancel"]');
@@ -582,7 +593,7 @@ async function actLab(page, url) {
   await page.click('[data-act="cancel"]');
   await page.click('[data-act="yes"]');
   if ((await state()) !== 'idle') bad.push('Yes, cancel run should cancel');
-  if (await page.locator('#surrogate').isDisabled()) bad.push('controls should unlock after cancel');
+  if (await page.locator('#model-tab-gp-matern').getAttribute('aria-disabled')) bad.push('tabs should unlock after cancel');
   if (!(await page.locator('[data-act="start"]').isVisible())) bad.push('Start run should come back after cancel');
   // A full run, then a new run needs empty vials.
   await page.goto(url + '?speed=0', { waitUntil: 'networkidle' });
@@ -594,7 +605,7 @@ async function actLab(page, url) {
     await page.waitForFunction(() => window.__lab.state === 'waiting' || window.__lab.state === 'done', null, { timeout: 20000 });
   }
   if ((await state()) !== 'done') bad.push(`run did not finish (state ${await state()})`);
-  if (await page.locator('#surrogate').isDisabled()) bad.push('controls should unlock when the run is done');
+  if (await page.locator('#model-tab-gp-matern').getAttribute('aria-disabled')) bad.push('tabs should unlock when the run is done');
   await page.click('[data-act="new"]');
   await page.click('[data-act="start"]');
   const err = await page.locator('#runLine [role="alert"]').innerText().catch(() => '');
@@ -812,7 +823,7 @@ async function actCompare(page, url) {
   const want = {
     surrogates: 'Gaussian process (RBF) + Expected improvement (ξ = 0.01) | Gaussian process (Matérn 5/2) + Expected improvement (ξ = 0.01) | No model (random search)',
     acquisitions: 'Gaussian process (RBF) + Expected improvement (ξ = 0.01) | Gaussian process (RBF) + Probability of improvement (ξ = 0.01) | Gaussian process (RBF) + Upper confidence bound (κ = 2.0)',
-    exploration: 'Gaussian process (RBF) + Expected improvement (ξ = 0.01) | Gaussian process (RBF) + Expected improvement (ξ = 0.10) | Gaussian process (RBF) + Expected improvement (ξ = 0.50)',
+    margin: 'Gaussian process (RBF) + Expected improvement (ξ = 0.01) | Gaussian process (RBF) + Expected improvement (ξ = 0.10) | Gaussian process (RBF) + Expected improvement (ξ = 0.50)',
   };
   for (const [id, text] of Object.entries(want)) {
     await page.click(`[data-preset="${id}"]`);
@@ -838,7 +849,7 @@ async function actCompare(page, url) {
   // From empty slots a preset runs at once.
   await page.evaluate(() => window.__store.clear());
   await page.reload({ waitUntil: 'networkidle' });
-  await page.click('[data-preset="exploration"]');
+  await page.click('[data-preset="margin"]');
   if ((await page.locator('[data-slot][data-filled="yes"]').count()) !== 3 || (await page.locator('#presetConfirm .confirm').count())) bad.push('a preset on empty slots should run without asking');
   await page.evaluate(() => window.__store.clear());
   // D9: keyboard only. Choose a surrogate in slot A with the arrow key, Tab to Run now, press Enter.

@@ -17,7 +17,7 @@ export const expectedImprovement = {
   label: 'Expected improvement',
   description:
     'Scores each point by how much better than the best value so far it is expected to be. Favors points that could give a large gain.',
-  params: [{ id: 'xi', label: 'Exploration ξ', min: 0, max: 0.5, step: 0.01, default: 0.01 }],
+  params: [{ id: 'xi', label: 'Margin ξ', min: 0, max: 0.5, step: 0.01, default: 0.01 }],
   score({ mean, std, best, scale, params }) {
     const xi = params.xi * scale;
     return mean.map((m, i) => {
@@ -34,7 +34,7 @@ export const probabilityOfImprovement = {
   label: 'Probability of improvement',
   description:
     'Scores each point by the chance that it beats the best value so far, however small the gain. Tends to play safe near the current best.',
-  params: [{ id: 'xi', label: 'Exploration ξ', min: 0, max: 0.5, step: 0.01, default: 0.01 }],
+  params: [{ id: 'xi', label: 'Margin ξ', min: 0, max: 0.5, step: 0.01, default: 0.01 }],
   score({ mean, std, best, scale, params }) {
     const xi = params.xi * scale;
     return mean.map((m, i) => normalCdf((best - m - xi) / std[i]));
@@ -46,7 +46,7 @@ export const upperConfidenceBound = {
   label: 'Upper confidence bound',
   description:
     'Scores each point by an optimistic guess: the predicted quality plus κ times the uncertainty. A larger κ rewards unexplored regions more.',
-  params: [{ id: 'kappa', label: 'Exploration κ', min: 0, max: 4, step: 0.1, default: 2 }],
+  params: [{ id: 'kappa', label: 'Uncertainty weight κ', min: 0, max: 4, step: 0.1, default: 2 }],
   score({ mean, std, params }) {
     return mean.map((m, i) => -m + params.kappa * std[i]);
   },

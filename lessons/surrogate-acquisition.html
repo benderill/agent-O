@@ -154,7 +154,7 @@ ol.steps b{font-weight:600}
         </select>
       </div>
       <div class="field">
-        <label for="bParam"><span id="bParamName">Exploration ξ</span><span class="val" id="bParamVal"></span></label>
+        <label for="bParam"><span id="bParamName">Margin ξ</span><span class="val" id="bParamVal"></span></label>
         <input id="bParam" type="range" min="0" max="0.5" step="0.01" value="0.01">
       </div>
       <label class="check" for="bReveal"><input id="bReveal" type="checkbox"> Show the true curve</label>
@@ -477,8 +477,8 @@ ol.steps b{font-weight:600}
   }
   function syncParam(){
     var el = $('bParam');
-    if (bKind === 'ucb'){ $('bParamName').textContent = 'Exploration κ'; el.min = 0; el.max = 4; el.step = 0.1; }
-    else { $('bParamName').textContent = 'Exploration ξ'; el.min = 0; el.max = 0.5; el.step = 0.01; }
+    if (bKind === 'ucb'){ $('bParamName').textContent = 'Uncertainty weight κ'; el.min = 0; el.max = 4; el.step = 0.1; }
+    else { $('bParamName').textContent = 'Margin ξ'; el.min = 0; el.max = 0.5; el.step = 0.01; }
     el.value = bParams[bKind];
     $('bParamVal').textContent = Number(bParams[bKind]).toFixed(bKind === 'ucb' ? 1 : 2);
   }

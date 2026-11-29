@@ -24,8 +24,8 @@ export const PRESETS = [
     ],
   },
   {
-    id: 'exploration',
-    label: 'Compare exploration settings',
+    id: 'margin',
+    label: 'Compare margin ξ: 0.01, 0.1, 0.5',
     runs: [0.01, 0.1, 0.5].map((v) => ({ surrogate: 'gp-rbf', acquisition: 'ei', params: xi(v) })),
   },
   // N4.5: noise. Same settings and seed; the model is told about the noise.

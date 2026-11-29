@@ -30,7 +30,7 @@ const FORMATS = {
   acq: (d) => [['bo', `acq=${d.label} best_f=${n2(d.best)} argmax x=${pt(d.x, d.units)} value=${d.value.toFixed(3)}`]],
   bound: (d) => {
     const where = d.dims > 1 ? `${d.side} bound of ${d.name}` : `${d.side} bound`;
-    return [['bo', `proposal at ${where} (${num(d.value)}${d.unit ? ` ${d.unit}` : ''}): ${d.acquisitionLabel.toLowerCase()} is highest in the unexplored region`]];
+    return [['bo', `proposal at ${where} (${num(d.value)}${d.unit ? ` ${d.unit}` : ''}): ${d.acquisitionLabel.toLowerCase()} is highest at the edge of the range`]];
   },
   aspirate: (d) => [['bench', `aspirate(${d.liquid}, ${f3(d.ml)} ml) -> vial ${d.vial} | ${d.liquid} ${ml1(d.level)} ml${trip(d)}`]],
   dispense: (d) => [['bench', `dispense(${d.liquid}, ${f3(d.ml)} ml) -> vial ${d.vial}${trip(d)}`]],
