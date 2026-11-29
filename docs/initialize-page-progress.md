@@ -20,8 +20,8 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 | B6 | Best practice band, narrow screens | 09f034d | None. |
 | B7 | All checks, screenshots, report section | 70c9018 | None. |
 | C2 | Acquisition figure on the log axis | dcb3a39 | None. |
-| C3 | Method figure on the shared axis | (next commit) | None. |
-| C4 | Axis audit (docs/axis-audit.md) and the source-scan test | | |
+| C3 | Method figure on the shared axis | deba3cf | None. |
+| C4 | Axis audit (docs/axis-audit.md) and the source-scan test | in progress | Paused by request; see "Where C4 stands" below. |
 | Final | Every page shows the same ticks | | |
 
 ## Decisions
@@ -49,3 +49,22 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 21. **B6: the 11 px rule is checked in the browser** at 390 px: every visible text element in the page body, SVG text included (its font size times the SVG's scale), must be at least 11 px. Cards stack under 800 px; the practice tiles go to two columns under 800 px, as asked, also at 390 px.
 22. **C2: one change does all the x positions.** acq-figure.js has a single `px()`; it now maps through `waterToU`, so the mean, band, tests, the dashed pick lines in the model panel and the score panels move together (a test checks each pick line has the same x in both panels and sits on the log position). The ml numbers in the sentences and the table are unchanged (the picks were already chosen on the log scale). The axis title reads "Water (ml, log scale)" as the C2 brief writes it; the note is written by acquisition-page.js under the figure, once.
 23. **C3: both x axes of the Method figure are titled "water (ml, log scale)"** (WATER_AXIS_TITLE); the old "water (ml), log scale as in the lab" line is gone and LOG_AXIS_NOTE is a note under the figure, once. method-figure.js lost its private `toU`/`fromU` and `X_MAX` (nothing else imported `X_MAX`).
+
+## Where C4 stands (paused here)
+
+Search done; nothing changed yet. Next: write docs/axis-audit.md from this list, add the source-scan test, commit as "site: axis audit", then the final tick check.
+
+| Figure | File | Scale | Ticks | Says log? |
+| --- | --- | --- | --- | --- |
+| Acquisition page: model and score panels | src/site/acq-figure.js | log1p (water-axis.js) | WATER_TICKS | yes, "Water (ml, log scale)" + note |
+| Problems page: Method figure (2 panels) | src/site/method-figure.js | log1p (water-axis.js) | WATER_TICKS | yes, both axes + note |
+| Initialize page: 2 model cards, 4 strategy plots | src/site/init-figure.js | log1p (water-axis.js) | WATER_TICKS | yes + note once |
+| Lab Run: surrogate and acquisition plots | src/lab/dilution/plots.js (plot-view.js) | log1p | ticksFor(range), [0, 1, 3, 10, 30] by default | **no**: titled "Water added (ml)" (lab not to be changed: list in open-issues) |
+| Compare: strips and refit plots | src/lab/dilution/plots.js (compare-page.js) | log1p | ticksFor(range) | **no** (same titles) |
+| Compare: progress chart | src/lab/compare-chart.js | x is the test number, not water | - | not a water axis |
+| Older workspace (app.html) | src/ui/plots.js frame() | **linear** in ml | niceTicks | **no** (not in the brief's list; not lab or engine, so could be changed, decide) |
+| Lesson (lessons/surrogate-acquisition.html) | inline script, warp() = log1p for the model only | check sx(): drawn **linear** in ml (xs = WMAX * i / (N-1)) | own | **no** (lesson is self-contained; was out of scope before) |
+| Ax page (ax/dilution.html) | table row "Water (ml), 0 to 30" | no figure | - | not a figure |
+| Main page robot scene, Problems vial strip | src/site/home-scene.js, vial-strip.js | no axis (vials) | - | not an axis |
+
+Source-scan test idea: every file under src/site that draws a water x position (uses waterToU/uToWater, a "water (ml" title, or px from ml) must import ./water-axis.js; files that only show vials (vial-strip.js, home-scene.js) and the axis module itself are exempt. Today acq-figure.js, method-figure.js, init-figure.js, init-designs.js and init-state.js import it.
