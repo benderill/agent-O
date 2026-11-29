@@ -37,6 +37,7 @@ const PAGES = [
   { name: 'problems-define', path: 'problems.html?step=define', act: actProblems },
   { name: 'problems-selected', path: 'problems.html?problem=mixing' },
   { name: 'design', path: 'design.html', act: actDesign },
+  { name: 'model', path: 'model.html' },
   { name: 'lesson', path: 'lessons/surrogate-acquisition.html', layoutKnown: true }, // see docs/open-issues.md
   { name: 'ax-dilution', path: 'ax/dilution.html', act: actAx },
   { name: 'lab-run', path: 'lab/dilution.html', act: actLab },

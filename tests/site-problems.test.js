@@ -55,3 +55,13 @@ test('the pages: Problems has no lab links; Design has "All problems"; both end 
   const main = p.slice(p.indexOf('<main'), p.indexOf('</main>'));
   assert.ok(!main.includes('href="lab/'), 'no links to labs on the Problems page');
 });
+
+test('P6: the Model page has its outline, marked placeholders and the Next line of step 3', async () => {
+  const html = readFileSync(new URL('model.html', root), 'utf8');
+  assert.ok(html.includes('<h1>Choose your model</h1>') && html.includes('<p class="step-label">Step 3</p>'));
+  const h2 = [...html.matchAll(/<h2 id="\w+">([^<]+)<\/h2>/g)].map((m) => m[1]);
+  assert.deepEqual(h2, ['Why a Gaussian kernel', 'Where the posterior comes from']);
+  assert.equal((html.match(/class="figure-ph"/g) || []).length, 2);
+  assert.ok((html.match(/Content to come/g) || []).length >= 5, 'every placeholder carries the tag');
+  assert.ok(html.includes(`<p id="nextStep">${nextStepHtml(3)}</p>`), 'Next line matches step 4\'s state');
+});

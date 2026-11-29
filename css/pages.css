@@ -102,3 +102,15 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
   .quote p { font-size: 18px; }
   .inner { padding-left: 16px; padding-right: 16px; }
 }
+
+/* ---------- Model and Acquisition pages ---------- */
+.prose { padding-top: 16px; padding-bottom: 8px; }
+.prose > section { max-width: 780px; }
+.prose h2 { font-size: 26px; margin: 32px 0 12px; }
+.prose h3 { font-size: 20px; margin: 24px 0 8px; }
+.prose p { margin: 0 0 12px; line-height: 1.6; }
+.figure-ph {
+  margin: 16px 0 8px; aspect-ratio: 16 / 9; border: 2px dashed var(--steel); background: var(--white); display: flex;
+  flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 24px; text-align: center; font-size: 14px;
+}
+.figure-ph p { margin: 0; }

@@ -6,9 +6,9 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 
 ## Status
 
-- Last completed step: P5.
+- Last completed step: P6.
 - Step in progress: none.
-- Next action: P6, `model.html`: h1 "Choose your model", step label "Step 3", a lead, "Why a Gaussian kernel" and "Where the posterior comes from" with placeholder paragraphs and figure placeholders tagged "Content to come", and "Next: Choose your acquisition function". Then set STEPS[model].ready = true, add Model to the nav of every site page, and make step card 3 a link.
+- Next action: P7, `acquisition.html`: lead, EI/PI/UCB sections with MathML (aria-label in words, plain-text line), the live figure built with src/surrogates/gp.js and src/acquisition/index.js on the dilution curve with tests [2, 25, 5, 18] and Matérn 5/2, ξ and κ sliders, "Run the next test" per function, Reset, generated sentences and the "Next test at" table; links; tests. Then set STEPS[acquisition].ready, add Acquisition to every nav, link card 4, and update the Model page's Next line.
 
 ## Steps
 
@@ -19,8 +19,8 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 | P3 | QR code | done |
 | P4 | Robot loop visual | done |
 | P5 | Problems and Design pages | done |
-| P6 | Model page | next |
-| P7 | Acquisition page | |
+| P6 | Model page | done |
+| P7 | Acquisition page | next |
 | P8 | Quality loop and docs | |
 
 ## How to continue in a fresh session
@@ -56,3 +56,5 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 20. **Arrow keys on the Problems list**: Up/Left and Down/Right move and select (wrapping), Home and End go to the ends; focus follows. Enter and Space work because the items are buttons.
 21. **The placeholder sentences on the Problems band** are marked with a "Content to come" tag, like the Model page will be.
 22. **The list is drawn by JavaScript** from `PROBLEMS`, so there is one list component for both pages; without JavaScript the pages say the list needs it.
+23. **Model page "Next" is static HTML** (no script on the page); a test keeps it equal to `nextStepHtml(3)`, so P7 must turn it into a link.
+24. **Every placeholder on the Model page carries the "Content to come" tag**, the lead, both paragraphs and both figures; each says what the real content will be.

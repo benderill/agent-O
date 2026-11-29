@@ -8,7 +8,7 @@ export const SITE_URL = 'https://benderill.github.io/agent-O/';
 export const STEPS = [
   { n: 1, id: 'define', title: 'Define', href: 'problems.html?step=define', ready: true },
   { n: 2, id: 'initialize', title: 'Initialize', href: 'problems.html?step=initialize', ready: true },
-  { n: 3, id: 'model', title: 'Choose your model', href: 'model.html', ready: false },
+  { n: 3, id: 'model', title: 'Choose your model', href: 'model.html', ready: true },
   { n: 4, id: 'acquisition', title: 'Choose your acquisition function', href: 'acquisition.html', ready: false },
   { n: 5, id: 'design', title: 'Design', href: 'design.html', ready: true },
 ];
