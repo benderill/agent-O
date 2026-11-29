@@ -100,6 +100,36 @@ async function actHome(page, url) {
     if (!page.url().endsWith(href)) bad.push(`clicking the card corner of ${href} went to ${page.url()}`);
     await page.goto(url, { waitUntil: 'networkidle' });
   }
+  // P4: the robot loop plays, Pause holds it, a hidden tab pauses it, reduced motion starts paused on the full rack.
+  const st = () => page.evaluate(() => ({ ...window.__homeLoop.state, on: document.querySelector('.loop-stages li.on')?.dataset.stage, btn: document.getElementById('homePlay').textContent }));
+  await page.waitForFunction(() => window.__homeLoop && window.__homeLoop.state.phase === 'run', null, { timeout: 5000 }).catch(() => bad.push('the loop did not start a test within 5 s'));
+  let s = await st();
+  if (!s.playing || s.btn !== 'Pause') bad.push(`loop should be playing with a Pause button (${s.btn})`);
+  await page.waitForFunction(() => window.__homeLoop.state.i >= 1, null, { timeout: 15000 }).catch(() => bad.push('test 1 took more than 15 s'));
+  const t0 = Date.now();
+  await page.waitForFunction(() => window.__homeLoop.state.i >= 2, null, { timeout: 20000 }).catch(() => bad.push('test 2 (25 ml) took more than 20 s'));
+  console.log(`  home loop: test 2 (25 ml, five water trips) took ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  await page.click('#homePlay');
+  s = await st();
+  const frozen = await page.locator('#homeScene').innerHTML();
+  await page.waitForTimeout(600);
+  if (s.playing || s.btn !== 'Play' || frozen !== (await page.locator('#homeScene').innerHTML())) bad.push('Pause should stop the scene and show Play');
+  await page.click('#homeStep');
+  if (frozen === (await page.locator('#homeScene').innerHTML()) && (await st()).phase === s.phase) bad.push('Step should advance one action');
+  await page.click('#homePlay');
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+  if ((await st()).playing) bad.push('a hidden tab should pause the loop');
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+  if (!(await st()).playing) bad.push('the loop should play again when the tab returns');
+  const reduced = await page.context().browser().newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
+  const rp = await reduced.newPage();
+  await rp.goto(url, { waitUntil: 'networkidle' });
+  const r = await rp.evaluate(() => ({ playing: window.__homeLoop.state.playing, btn: document.getElementById('homePlay').textContent, step: document.getElementById('homeStep').disabled }));
+  if (r.playing || r.btn !== 'Play' || r.step) bad.push(`reduced motion: should start paused with Play and Step enabled (${JSON.stringify(r)})`);
+  await rp.click('#homeStep');
+  await rp.click('#homeStep');
+  if ((await rp.evaluate(() => window.__homeLoop.state.phase)) !== 'run') bad.push('reduced motion: Step should lead into test 1');
+  await reduced.close();
   const qr = async () => page.$eval('.qr', (img) => ({ w: Math.round(img.getBoundingClientRect().width), ok: img.complete && img.naturalWidth > 0 }));
   const { SITE_URL } = await import('../src/site/site.js');
   if ((await page.locator('#siteUrl').innerText()) !== SITE_URL) bad.push('the QR card should show SITE_URL');

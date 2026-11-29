@@ -94,6 +94,8 @@ Next build, N2 to N5 (decided while working; also in docs/next-build-progress.md
 - **P1: the old workspace keeps its own header.** `app.html` is the old workspace and keeps its old look (`css/style.css`); its brand link now reaches the new main page.
 - **P2: step cards before their pages exist.** A card links only once its page exists; until then it reads "Page coming soon". P5 to P7 turn the cards into links.
 - **P3: SITE_URL written once.** The URL under the QR code is filled in by `src/site/home.js`; the HTML fallback text is "Optimization Live". pngjs was added as a devDependency to read the PNG for jsQR. CI installs the devDependencies (`npm ci`).
+- **P4: the robot loop runs at 3x as asked, so a test takes 5 to 10 s, not 5 s.** The 25 ml and 18 ml tests need five and four pipette trips. To make every test about 5 s the speed would have to be about 5x, or the loop could skip the trips.
+- **P4: the main page loads gp.js (about 3 KB) through buildScript's constants.** Moving `JITTER` out of `src/lab/config.js`'s import would avoid it, but that is a lab change, so it was left.
 
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 

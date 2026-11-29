@@ -6,9 +6,9 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 
 ## Status
 
-- Last completed step: P3.
+- Last completed step: P4.
 - Step in progress: none.
-- Next action: P4, the robot loop visual: `src/site/home-scene.js` with createScene, buildScript and dilutionRGB from the lab (no engine, optimizer or storage), mounted in `#sceneCol`; tests 2, 25, 5, 18, 10.7, 11.3 ml, a 2 s hold, then repeat; Play/Pause, Step under reduced motion, the Design/Make/Test/Analyze row and the status line.
+- Next action: P5, `src/site/problem-list.js` (one list component, data from PROBLEMS in site.js), `problems.html` (step band from ?step=, list of buttons with aria-current, 16:10 visual placeholder, ?problem= in the URL, arrow keys) and `design.html` (built problems as links, planned ones aria-disabled, the visual follows hover/focus, "All problems" link). Both end with "Next: <next step>" and "Back to the main page". Add Problems to the nav of every site page, and turn step cards 1, 2 and 5 on the main page into links.
 
 ## Steps
 
@@ -17,8 +17,8 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 | P1 | Move and wire | done |
 | P2 | Main page | done |
 | P3 | QR code | done |
-| P4 | Robot loop visual | next |
-| P5 | Problems and Design pages | |
+| P4 | Robot loop visual | done |
+| P5 | Problems and Design pages | next |
 | P6 | Model page | |
 | P7 | Acquisition page | |
 | P8 | Quality loop and docs | |
@@ -42,3 +42,8 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 8. **The visible URL under the QR code is written by `src/site/home.js` from SITE_URL**, so the URL appears only in `src/site/site.js`. Without JavaScript the link reads "Optimization Live". The link is relative (`./`), following the relative-URLs rule.
 9. **The decode test renders the PNG with the same qrcode options** (`qrPng` in `scripts/make-qr.mjs`) and decodes it with jsQR (PNG read by pngjs, a third devDependency). The freshness test regenerates the SVG and compares it byte for byte with `assets/qr-site.svg`.
 10. **CI now runs `npm ci` before `npm test`**, because the QR tests import the new devDependencies.
+11. **Robot loop speed: 3x as asked.** A test with one water trip (2 or 5 ml) takes about 5 s including the 0.8 s Design and Analyze waits; the 25 ml test needs five pipette trips and takes about 10 s; the six tests average about 7 s.
+12. **The loop controller has its own clock for the waits** (Design 0.8 s, Analyze 0.8 s, hold 2 s), separate from the scene's robot clock, so Pause, Step and a hidden tab stop both. Analyze starts when the robot heads home after the camera.
+13. **Step is always shown and is enabled while paused**, also without reduced motion. Under reduced motion the loop starts paused on the finished rack; Step first empties the rack, then runs the next wait or one robot action.
+14. **The import check allows what buildScript brings along**: its constants import the lab's shared config, which reads the GP's jitter, so gp.js and two core helpers load too (about 5 KB). The test forbids the engine, optimizer, runs, supplies, campaign and lab UI modules and any storage use, and caps the lab code at 40 KB (about 30 KB today).
+15. **The scene is aria-hidden**; the section heading, the Pause/Play and Step buttons are the accessible parts. The stage row is aria-hidden and the status line has aria-live="off".

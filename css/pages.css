@@ -38,6 +38,14 @@
 .home-lab { padding-top: 56px; padding-bottom: 56px; }
 .lab-cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 40px; align-items: start; }
 @media (max-width: 860px) { .lab-cols { grid-template-columns: minmax(0, 1fr); } }
+.lab-lead { margin: -12px 0 24px; max-width: 680px; }
+.home-scene { background: var(--white); border-top: 2px solid var(--steel); }
+.home-scene svg { display: block; width: 100%; height: auto; }
+.home-scene-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
+.loop-stages { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.loop-stages li { font-size: 13px; padding: 4px 10px; border-radius: 4px; color: var(--slate); border: 1px solid var(--dove); }
+.loop-stages li.on { background: var(--steel); border-color: var(--steel); color: var(--white); font-weight: 600; }
+.loop-status { margin-top: 8px; font-size: 14px; color: var(--navy); min-height: 2.9em; }
 .qr-card { margin: 0; background: var(--white); border-top: 2px solid var(--navy); padding: 24px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
 .qr-card .qr { width: 200px; height: 200px; display: block; }
 .qr-card figcaption p { color: var(--navy); }
