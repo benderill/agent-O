@@ -33,7 +33,7 @@ in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are lef
 | F4 | Section 3: the k-against-distance plot replaces the prior samples | 6c64a49 | None. |
 | F5 | Section 4: the quiz becomes a slider | 9b52ac4 | None. |
 | F6 | Checks, screenshots and report | 1ef4046 | None. |
-| F7 | (optional) "What to look at" line in section 1 | (follow-up commit) | None. |
+| F7 | (optional) "What to look at" line in section 1 | 6e3379a | None. |
 
 ## Decisions
 
