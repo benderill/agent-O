@@ -8,6 +8,9 @@ import { getAcquisition } from '../acquisition/index.js';
 import { toUnit, fromUnit } from '../core/space.js';
 import { std } from '../core/stats.js';
 import { gridPoints } from '../optimizer.js';
+import { waterToU, WATER_TICKS, LOG_AXIS_NOTE } from './water-axis.js';
+
+export { LOG_AXIS_NOTE };
 
 export const START_WATERS = [2, 25, 5, 18];
 export const FUNCTIONS = ['ei', 'pi', 'ucb'];
@@ -70,10 +73,10 @@ export function sentences(fig) {
 
 const W = 600;
 const PAD = { l: 52, r: 14 };
-const xMax = 30;
-const px = (x) => PAD.l + (x / xMax) * (W - PAD.l - PAD.r);
+// x on the site's water axis (the lab's log1p scale, src/site/water-axis.js), the scale the model is fitted on.
+const px = (x) => PAD.l + waterToU(x) * (W - PAD.l - PAD.r);
 const path = (pts) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
-const TICKS = [0, 5, 10, 15, 20, 25, 30];
+const TICKS = WATER_TICKS;
 
 function xAxis(y0, labels) {
   return `<line class="ax" x1="${PAD.l}" x2="${W - PAD.r}" y1="${y0}" y2="${y0}"/>` +
@@ -106,7 +109,7 @@ export function modelSvg(fig, data) {
     ${picks}
     ${data.map((d) => `<circle class="pt" cx="${px(d.x[0])}" cy="${py(d.y)}" r="4.5"/>`).join('')}
     ${xAxis(bottom, true)}
-    <text class="axis-title" x="${(PAD.l + W - PAD.r) / 2}" y="${H - 4}" text-anchor="middle">Water (ml)</text>
+    <text class="axis-title" x="${(PAD.l + W - PAD.r) / 2}" y="${H - 4}" text-anchor="middle">Water (ml, log scale)</text>
     <text class="axis-title" x="12" y="${(top + bottom) / 2}" text-anchor="middle" transform="rotate(-90 12 ${(top + bottom) / 2})">Color distance</text>
   </svg>`;
 }

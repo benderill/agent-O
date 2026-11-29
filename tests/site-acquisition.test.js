@@ -78,3 +78,29 @@ test('the page: MathML with spoken labels and plain-text lines, the exact defini
   assert.ok(reg.includes("{ id: 'xi', label: 'Exploration ξ', min: 0, max: 0.5, step: 0.01, default: 0.01 }"));
   assert.ok(reg.includes("{ id: 'kappa', label: 'Exploration κ', min: 0, max: 4, step: 0.1, default: 2 }"));
 });
+
+test('C2: the figure uses the shared log water axis; picks line up across the panels; the note shows once', async () => {
+  const { modelSvg, acqSvg, LOG_AXIS_NOTE } = await import('../src/site/acq-figure.js');
+  const { WATER_TICKS, waterToU } = await import('../src/site/water-axis.js');
+  const data = start();
+  const fig = computeFigure(data);
+  const top = modelSvg(fig, data);
+  const ticks = [...top.matchAll(/<text class="tick" x="[\d.]+" y="[\d.]+" text-anchor="middle">([\d.]+)<\/text>/g)].map((m) => Number(m[1]));
+  assert.deepEqual(ticks, [...WATER_TICKS]);
+  assert.ok(top.includes('>Water (ml, log scale)</text>'));
+  assert.ok(!top.includes('>15</text>') && !top.includes('>25</text>'), 'no linear ticks');
+  // Each pick's dashed line has the same x in the model panel and in its own score panel, and it is the log position.
+  const topLines = [...top.matchAll(/<line class="pick" x1="([\d.]+)"/g)].map((m) => Number(m[1]));
+  FUNCTIONS.forEach((id, k) => {
+    const x = Number(/<line class="pick" x1="([\d.]+)"/.exec(acqSvg(fig, id))[1]);
+    assert.equal(x, topLines[k], id);
+    assert.ok(Math.abs(x - (52 + waterToU(fig.picks[id].x) * (600 - 52 - 14))) < 1e-9, `${id} on the log axis`);
+  });
+  // The tested points sit on the same mapping.
+  const cx = [...top.matchAll(/<circle class="pt" cx="([\d.]+)"/g)].map((m) => Number(m[1]));
+  data.forEach((d, i) => assert.ok(Math.abs(cx[i] - (52 + waterToU(d.x[0]) * 534)) < 1e-9));
+  const html = read('acquisition.html');
+  assert.equal((html.match(/id="axisNote"/g) || []).length, 1);
+  assert.ok(read('src/site/acquisition-page.js').includes("getElementById('axisNote').textContent = LOG_AXIS_NOTE"));
+  assert.match(LOG_AXIS_NOTE, /^The water axis is stretched at the low end/);
+});

@@ -18,8 +18,8 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 | B4 | Your turn: click strip, inputs, live refits | 6a16406 | None. |
 | B5 | The four strategy cards, overlay, slider, new draws | 15523e1 | See decision 19. |
 | B6 | Best practice band, narrow screens | 09f034d | None. |
-| B7 | All checks, screenshots, report section | (next commit) | None. |
-| C2 | Acquisition figure on the log axis | | |
+| B7 | All checks, screenshots, report section | 70c9018 | None. |
+| C2 | Acquisition figure on the log axis | (next commit) | None. |
 | C3 | Method figure on the shared axis | | |
 | C4 | Axis audit (docs/axis-audit.md) and the source-scan test | | |
 | Final | Every page shows the same ticks | | |
@@ -47,3 +47,4 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 19. **B5: values above 80 are held at the top edge.** On the 0 to 80 axis a test at 0.1 ml (ΔE about 85, as Random's first draw has) is drawn at 80 and the band is cut there; the lab's own plots do the same above their cap. A label with the real value was not added.
 20. **B6: the band label "Best practice" is the section's h2** (styled as the small capital label), so the band is a named section. "How many?" is computed from `DILUTION_LAB.budget` and the current N and follows the slider.
 21. **B6: the 11 px rule is checked in the browser** at 390 px: every visible text element in the page body, SVG text included (its font size times the SVG's scale), must be at least 11 px. Cards stack under 800 px; the practice tiles go to two columns under 800 px, as asked, also at 390 px.
+22. **C2: one change does all the x positions.** acq-figure.js has a single `px()`; it now maps through `waterToU`, so the mean, band, tests, the dashed pick lines in the model panel and the score panels move together (a test checks each pick line has the same x in both panels and sits on the log position). The ml numbers in the sentences and the table are unchanged (the picks were already chosen on the log scale). The axis title reads "Water (ml, log scale)" as the C2 brief writes it; the note is written by acquisition-page.js under the figure, once.
