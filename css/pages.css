@@ -171,3 +171,25 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
   .acq-svg .pick-label { font-size: 17px; }
   .acq-fig { padding: 12px 8px; }
 }
+
+/* ---------- Problems page (steps 1 and 2) ---------- */
+.problems-hero { padding: 44px 0 36px; }
+.problems-hero h1 { margin: 0 0 10px; font-size: 42px; }
+.problems-hero .hero-line { font-family: var(--serif); font-size: 19px; color: var(--navy); }
+.tab-strip { background: var(--white); border-bottom: 1px solid var(--dove); }
+.tab-scroll { overflow-x: auto; }
+.problem-tablist { display: flex; flex-wrap: nowrap; gap: 0 8px; width: max-content; min-width: 100%; }
+.problem-tab {
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-height: 60px; padding: 0 22px;
+  background: transparent; border: 0; border-bottom: 3px solid transparent; font: inherit; color: var(--slate); cursor: pointer; white-space: nowrap; text-align: left;
+}
+.problem-tab .t-title { font-weight: 600; font-size: 16px; }
+.problem-tab .t-meta { font-size: 12px; margin-top: 1px; }
+.problem-tab:hover { color: var(--navy); background: var(--mist); }
+.problem-tab[aria-selected="true"] { border-bottom-color: var(--steel); background: var(--mist-blue); color: var(--navy); }
+.problem-tab:focus-visible { outline: 2px solid var(--steel); outline-offset: -2px; }
+.problem-panel { padding-top: 32px; padding-bottom: 40px; }
+.problem-panel:focus { outline: none; }
+.problem-head h2 { margin: 0 0 4px; font-size: 30px; }
+.problem-desc { font-size: 16px; }
+.problem-visual-ph { max-width: 640px; margin-top: 14px; }

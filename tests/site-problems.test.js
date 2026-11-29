@@ -45,15 +45,11 @@ test('visual placeholder text, query parsing and the Next line', () => {
   assert.equal(nextStepHtml(2), s3.ready ? `Next: <a href="model.html">3 Choose your model</a>` : 'Next: 3 Choose your model (page coming soon)');
 });
 
-test('the pages: Problems has no lab links; Design has "All problems"; both end with Back to the main page', () => {
-  const p = readFileSync(new URL('problems.html', root), 'utf8');
+test('the Design page: "All problems", Next and Back to the main page', () => {
   const d = readFileSync(new URL('design.html', root), 'utf8');
-  assert.ok(p.includes('<h1>Problems</h1>') && d.includes('<h1>Design</h1>'));
-  assert.ok(d.includes('Step 5: pick a problem to open its lab.'));
+  assert.ok(d.includes('<h1>Design</h1>') && d.includes('Step 5: pick a problem to open its lab.'));
   assert.ok(d.includes('<a href="problems.html">All problems</a>'));
-  for (const html of [p, d]) assert.ok(html.includes('<a href="./">Back to the main page</a>') && html.includes('id="nextStep"'));
-  const main = p.slice(p.indexOf('<main'), p.indexOf('</main>'));
-  assert.ok(!main.includes('href="lab/'), 'no links to labs on the Problems page');
+  assert.ok(d.includes('<a href="./">Back to the main page</a>') && d.includes('id="nextStep"'));
 });
 
 test('P6: the Model page has its outline, marked placeholders and the Next line of step 3', async () => {

@@ -149,32 +149,34 @@ async function actHome(page, url) {
   return bad;
 }
 
-/** problems.html: the step band, selection by click and keys, the URL, and the stacking at 400 px. */
+/** problems.html: the tabs (click, arrow keys, Home/End), ?problem= in the URL, the panel follows. Grows with S2 to S5. */
 async function actProblems(page, url) {
   const bad = [];
-  const cur = () => page.$$eval('.problem-item[aria-current="true"]', (els) => els.map((e) => e.dataset.id));
-  if (!(await page.locator('#stepBand').isVisible())) bad.push('?step=define should show the step band');
-  if (!(await page.locator('#stepText').innerText()).startsWith('Step 1: Define.')) bad.push('step band text');
-  if ((await cur()).join() !== 'dilution') bad.push(`first problem should be current (${await cur()})`);
-  await page.click('.problem-item[data-id="tenD"]');
-  if ((await cur()).join() !== 'tenD' || !page.url().includes('problem=tenD') || !page.url().includes('step=define')) bad.push(`click: ${await cur()} ${page.url()}`);
-  if (!(await page.locator('#visual').innerText()).includes('Visual placeholder: 10D optimization')) bad.push('visual should follow the selection');
-  await page.keyboard.press('ArrowUp');
-  if ((await cur()).join() !== 'mixing') bad.push(`ArrowUp should select mixing (${await cur()})`);
-  if ((await page.evaluate(() => document.activeElement.dataset.id)) !== 'mixing') bad.push('focus should follow the arrow keys');
+  const sel = () => page.$$eval('[role="tab"][aria-selected="true"]', (els) => els.map((e) => e.dataset.id).join());
+  const title = () => page.locator('#problemTitle').innerText();
+  if ((await page.locator('[role="tablist"] [role="tab"]').count()) !== 3) bad.push('expected 3 tabs');
+  if ((await sel()) !== 'dilution' || (await title()) !== '1D dilution problem') bad.push(`default tab: ${await sel()}`);
+  await page.click('#tab-tenD');
+  if ((await sel()) !== 'tenD' || (await title()) !== '10D optimization' || !page.url().includes('problem=tenD')) bad.push(`click: ${await sel()} ${page.url()}`);
+  await page.keyboard.press('ArrowLeft');
+  if ((await sel()) !== 'mixing' || (await page.evaluate(() => document.activeElement.id)) !== 'tab-mixing') bad.push('ArrowLeft should select and focus Mixing materials');
   await page.keyboard.press('Home');
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press(' ');
-  if ((await cur()).join() !== 'mixing') bad.push('Home, ArrowDown, Space should leave mixing selected');
-  const r = await page.$eval('#visual', (e) => e.getBoundingClientRect().width / e.getBoundingClientRect().height);
-  if (Math.abs(r - 1.6) > 0.02) bad.push(`visual should be 16:10 (${r.toFixed(3)})`);
-  await page.goto(url.replace(/\?.*/, '?step=initialize&problem=mixing'), { waitUntil: 'networkidle' });
-  if (!(await page.locator('#stepText').innerText()).startsWith('Step 2: Initialize.') || (await cur()).join() !== 'mixing') bad.push('?step=initialize&problem=mixing');
-  await page.goto(url.replace(/\?.*/, ''), { waitUntil: 'networkidle' });
-  if (await page.locator('#stepBand').isVisible()) bad.push('no query: no step band');
-  await page.setViewportSize({ width: 400, height: 860 });
-  const [l, v] = await page.$$eval('#problemList, #visual', (els) => els.map((e) => e.getBoundingClientRect().top));
-  if (!(l < v)) bad.push('at 400 px the list should be above the visual');
+  if ((await sel()) !== 'dilution') bad.push('Home should select the first tab');
+  await page.keyboard.press('End');
+  if ((await sel()) !== 'tenD') bad.push('End should select the last tab');
+  const tabStops = await page.$$eval('[role="tab"]', (els) => els.filter((e) => e.tabIndex === 0).length);
+  if (tabStops !== 1) bad.push(`one tab in the Tab order expected, found ${tabStops}`);
+  if (!page.url().includes('step=define')) bad.push('?step= should survive a tab change');
+  await page.goto(url.replace(/\?.*/, '?problem=mixing'), { waitUntil: 'networkidle' });
+  if ((await sel()) !== 'mixing') bad.push('?problem=mixing should open Mixing materials');
+  await page.setViewportSize({ width: 390, height: 860 });
+  const o = await page.evaluate(() => {
+    const list = document.querySelector('[role="tablist"]');
+    const tops = [...list.children].map((t) => Math.round(t.getBoundingClientRect().top));
+    return { rows: new Set(tops).size, side: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+  });
+  if (o.rows !== 1) bad.push(`at 390 px the tabs should stay on one row (${o.rows})`);
+  if (o.side > 1) bad.push(`at 390 px the page scrolls sideways by ${o.side}px`);
   await page.setViewportSize({ width: 1280, height: 900 });
   return bad;
 }

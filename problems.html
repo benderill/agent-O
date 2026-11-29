@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Problems · Optimization Live</title>
-<meta name="description" content="The problems you can optimize on this site: one built, two planned.">
+<meta name="description" content="Steps 1 and 2: define your problem and how you start.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f5f85'/%3E%3Cpath d='M5 24 L12 10 L18 19 L27 6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,28 +28,19 @@
 </header>
 
 <main id="main">
-  <section class="hero">
+  <section class="hero problems-hero">
     <div class="inner">
+      <p class="step-label">Steps 1 and 2</p>
       <h1>Problems</h1>
-      <p>Each problem is a process to improve: a few inputs you can set and one result to make as small as possible.</p>
+      <p class="hero-line">Define your problem</p>
     </div>
   </section>
-  <section class="step-band" id="stepBand" hidden aria-labelledby="stepText">
-    <div class="inner">
-      <p class="step-text" id="stepText"></p>
-      <p class="step-ph"><span class="tag-todo">Content to come</span> <span id="stepPlaceholder"></span></p>
-    </div>
-  </section>
-  <section class="inner problems-cols" aria-label="Problems">
-    <div class="problems-list-col" id="problemList"><noscript><p class="note">The list needs JavaScript.</p></noscript></div>
-    <figure class="visual-ph" id="visual" aria-live="polite"></figure>
-  </section>
-  <nav class="page-end" aria-label="Next step">
-    <div class="inner">
-      <p id="nextStep"></p>
-      <p><a href="./">Back to the main page</a></p>
-    </div>
-  </nav>
+  <div class="tab-strip">
+    <div class="inner tab-scroll" id="problemTabs"></div>
+  </div>
+  <div class="inner problem-panel" id="problemPanel" role="tabpanel" tabindex="-1">
+    <noscript><p class="note">This page needs JavaScript. Open the <a href="design.html">Design</a> page for the list of problems.</p></noscript>
+  </div>
 </main>
 
 <footer class="site-foot">

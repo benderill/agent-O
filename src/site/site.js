@@ -34,7 +34,7 @@ export const SITE_PAGES = ['index.html', 'problems.html', 'design.html', 'model.
 
 /** The problems shown on the Problems and Design pages (src/site/problem-list.js). */
 export const PROBLEMS = [
-  { id: 'dilution', title: '1D dilution problem', status: 'built', inputs: 1, blurb: '1 ml of blue dye. How much water gives the target shade?', lab: 'lab/dilution.html' },
-  { id: 'mixing', title: 'Mixing materials', status: 'planned', inputs: 2, blurb: 'Mix two dyes to match a target color. Two pipettes, one heatmap.' },
-  { id: 'tenD', title: '10D optimization', status: 'planned', inputs: 10, blurb: 'Ten inputs. Where the curse of dimensionality starts to bite.' },
+  { id: 'dilution', title: '1D dilution problem', status: 'built', inputs: 1, blurb: '1 ml of blue dye. How much water gives the target shade?', description: 'Match a target shade by adding water to 1 ml of dye.', lab: 'lab/dilution.html' },
+  { id: 'mixing', title: 'Mixing materials', status: 'planned', inputs: 2, blurb: 'Mix two dyes to match a target color. Two pipettes, one heatmap.', description: 'Match a target color by mixing two dyes.' },
+  { id: 'tenD', title: '10D optimization', status: 'planned', inputs: 10, blurb: 'Ten inputs. Where the curse of dimensionality starts to bite.', description: 'Ten inputs at once: where the curse of dimensionality starts to bite.' },
 ];
