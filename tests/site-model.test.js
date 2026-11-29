@@ -319,3 +319,11 @@ test('G3: one ℓ slider, under the similarity plot; the sandbox dashboard has n
   assert.ok(!/type="range" id="lengthscale/.test(dash) && dash.includes('<a class="dash-ls" id="lsLink" href="#lengthscale2">'));
   assert.ok(!html.includes('hyper-controls'), 'no empty row left under the length scale panels');
 });
+
+test('the code window links to the notebook in Colab (not the .py download)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../model.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('<a class="btn primary" href="https://colab.research.google.com/github/benderill/agent-O/blob/main/downloads/gp_posterior.ipynb" target="_blank" rel="noopener">Open in Colab<span class="ext" aria-label="(opens in a new tab)">↗</span></a>'));
+  assert.ok(!html.includes('Full script: gp_posterior.py'));
+  assert.ok(readFileSync(new URL('../downloads/gp_posterior.ipynb', import.meta.url), 'utf8').includes('"cells"'));
+});

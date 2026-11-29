@@ -475,6 +475,8 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 .code-pre.printed { padding-top: 6px; }
 .code-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 10px; }
 .code-actions a { display: inline-block; padding: 11px 0; }
+.code-actions a.btn { display: inline-flex; padding: 0 18px; }
+.code-actions .ext { font-size: 0.8em; margin-left: 2px; }
 /* Under 480 px the flowchart keeps its 440 px width and scrolls sideways in its own box, so no text gets smaller. */
 .flow-scroll { overflow-x: auto; }
 .flow-scroll:focus-visible { outline: 2px solid var(--steel); outline-offset: 2px; }
