@@ -84,6 +84,18 @@
     </section>
   </div>
 
+  <section class="practice-band" aria-labelledby="hPractice">
+    <div class="inner">
+      <h2 class="kicker practice-kicker" id="hPractice">Best practice</h2>
+      <ul class="practice-tiles">
+        <li class="practice-tile"><h3>Know little about the process?</h3><p>Use Latin hypercube or Sobol. Both spread the first tests without needing any knowledge.</p></li>
+        <li class="practice-tile many"><h3>Many inputs?</h3><p>Use Sobol. It keeps the first tests evenly spread across the whole space, where random picks leave gaps and Latin hypercube can still leave empty patches.</p></li>
+        <li class="practice-tile"><h3>Comparing methods?</h3><p>Use Fixed, so every model and acquisition function starts from the same tests.</p></li>
+        <li class="practice-tile"><h3>How many?</h3><p id="howMany"></p></li>
+      </ul>
+    </div>
+  </section>
+
   <div class="inner problem-links"><a class="btn primary" href="lab/dilution.html">Open the lab</a></div>
   <nav class="page-end" aria-label="Next step">
     <div class="inner">

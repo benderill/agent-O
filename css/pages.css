@@ -327,3 +327,12 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 .init-svg .if-st-band { fill: var(--orange); fill-opacity: 0.13; }
 .init-svg .if-st-mean { fill: none; stroke: var(--orange); stroke-width: 2.2; stroke-dasharray: 7 4; }
 .init-svg .if-st-test { fill: var(--orange); stroke: var(--white); stroke-width: 1.5; }
+.practice-band { background: var(--sage); margin-top: 40px; padding: 32px 0 36px; }
+.practice-band .practice-kicker { font-family: var(--sans); font-size: 13px; text-transform: uppercase; color: var(--navy); margin: 0 0 14px; }
+.practice-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 800px) { .practice-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.practice-tile { background: var(--white); border: 1px solid var(--white); padding: 14px; min-width: 0; }
+.practice-tile.many { border: 2px solid var(--pine); }
+.practice-tile h3 { margin: 0 0 6px; font-size: 17px; }
+.practice-tile p { font-size: 14px; line-height: 1.5; }
+.practice-band + .problem-links { margin-top: 28px; }

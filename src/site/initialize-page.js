@@ -103,6 +103,9 @@ export function setN(n) {
 let seed = firstSeed(state.n);
 const drawStrategies = () => ($('strategyGrid').innerHTML = cardsHtml(state.n, seed, state.picks));
 onChange(drawStrategies);
+// Best practice, "How many?": from the lab's budget and the current N.
+export const howManyText = (n, budget = DILUTION_LAB.budget) => `Keep the first tests a minority of the budget. Here: ${n} of ${budget}, which leaves ${budget - n} for the model.`;
+onChange(() => ($('howMany').textContent = howManyText(state.n)));
 $('newDraw').addEventListener('click', () => {
   seed += 1;
   drawStrategies();

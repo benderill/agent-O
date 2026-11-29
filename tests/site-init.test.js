@@ -170,3 +170,14 @@ test('B5: four strategy cards with tags, descriptions, plots, advantages; the st
   assert.equal(STRATEGIES.length, 4);
   assert.deepEqual(fixedTests(4), [2, 25, 5, 18]);
 });
+
+test('B6: Best practice band: four tiles, "Many inputs?" marked, "How many?" from the lab budget', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../initialize.html', import.meta.url), 'utf8');
+  const band = html.slice(html.indexOf('<section class="practice-band"'), html.indexOf('</section>', html.indexOf('<section class="practice-band"')));
+  assert.ok(band.includes('>Best practice</h2>'));
+  assert.deepEqual([...band.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]), ['Know little about the process?', 'Many inputs?', 'Comparing methods?', 'How many?']);
+  assert.ok(band.includes('<li class="practice-tile many"><h3>Many inputs?</h3>'));
+  const src = readFileSync(new URL('../src/site/initialize-page.js', import.meta.url), 'utf8');
+  assert.ok(src.includes('Here: ${n} of ${budget}, which leaves ${budget - n} for the model.') && src.includes('budget = DILUTION_LAB.budget'));
+});

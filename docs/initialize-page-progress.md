@@ -16,8 +16,8 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 | B2 | init-figure.js: model figure and strategy plot | 04e31d3 | Styles come with the page (B3 to B5). |
 | B3 | initialize.html shell, tiles, site wiring, bottom links | 8a4f0a6 | None. |
 | B4 | Your turn: click strip, inputs, live refits | 6a16406 | None. |
-| B5 | The four strategy cards, overlay, slider, new draws | (next commit) | See decision 19. |
-| B6 | Best practice band, narrow screens | | |
+| B5 | The four strategy cards, overlay, slider, new draws | 15523e1 | See decision 19. |
+| B6 | Best practice band, narrow screens | (next commit) | None. |
 | B7 | All checks, screenshots, report section | | |
 | C2 | Acquisition figure on the log axis | | |
 | C3 | Method figure on the shared axis | | |
@@ -45,3 +45,5 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 17. **B5: "Draw new first tests" changes Random and Latin hypercube only.** The brief says it redraws Random, Latin hypercube and Sobol, but also defines Sobol as the fixed pattern u = (i + 0.4) / N with no seed, so Sobol cannot change; the announcement says so ("Fixed and Sobol follow fixed patterns"). The visible note under the controls stays "Fixed stays the same." as asked.
 18. **B5: the orange #b5541f is a site token** (`--orange` in css/site.css, 4.9:1 on white), used for the student overlay, the legend swatch and the "TO ADD" tag. The card descriptions follow N ("The same six tests every time.", "6 equal slices ...").
 19. **B5: values above 80 are held at the top edge.** On the 0 to 80 axis a test at 0.1 ml (ΔE about 85, as Random's first draw has) is drawn at 80 and the band is cut there; the lab's own plots do the same above their cap. A label with the real value was not added.
+20. **B6: the band label "Best practice" is the section's h2** (styled as the small capital label), so the band is a named section. "How many?" is computed from `DILUTION_LAB.budget` and the current N and follows the slider.
+21. **B6: the 11 px rule is checked in the browser** at 390 px: every visible text element in the page body, SVG text included (its font size times the SVG's scale), must be at least 11 px. Cards stack under 800 px; the practice tiles go to two columns under 800 px, as asked, also at 390 px.

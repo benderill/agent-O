@@ -319,6 +319,29 @@ async function actInitialize(page, url) {
   await page.locator('#nSlider').fill('2');
   if ((await picks()).join() !== '1,4' || (await chip()) !== 'Picked 2 of 2') bad.push(`slider to 2 should drop picks: ${await picks()}`);
   await page.locator('#nSlider').fill('4');
+  // B6: "How many?" follows N; at 390 px the cards and tiles stack, nothing scrolls sideways, no text under 11 px.
+  if ((await page.locator('#howMany').innerText()) !== 'Keep the first tests a minority of the budget. Here: 4 of 10, which leaves 6 for the model.') bad.push(`How many: ${await page.locator('#howMany').innerText()}`);
+  await page.locator('#nSlider').fill('6');
+  if (!(await page.locator('#howMany').innerText()).includes('Here: 6 of 10, which leaves 4')) bad.push('How many should follow the slider');
+  await page.locator('#nSlider').fill('4');
+  await page.setViewportSize({ width: 390, height: 860 });
+  const narrow = await page.evaluate(() => {
+    const cols = (sel) => getComputedStyle(document.querySelector(sel)).gridTemplateColumns.split(' ').length;
+    const small = [];
+    for (const el of document.querySelectorAll('main *')) {
+      if (!el.childNodes.length || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+      if (el.closest('.visually-hidden, noscript') || !el.getClientRects().length) continue;
+      let px = parseFloat(getComputedStyle(el).fontSize);
+      const svg = el.closest('svg');
+      if (svg) px *= svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      if (px < 10.95) small.push(`${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 20)}" ${px.toFixed(1)}px`);
+    }
+    return { turn: cols('.turn-cards'), grid: cols('#strategyGrid'), practice: cols('.practice-tiles'), side: document.documentElement.scrollWidth - document.documentElement.clientWidth, small: [...new Set(small)].slice(0, 6) };
+  });
+  if (narrow.turn !== 1 || narrow.grid !== 1 || narrow.practice !== 2) bad.push(`390 px columns: ${JSON.stringify(narrow)}`);
+  if (narrow.side > 1) bad.push(`390 px: page scrolls sideways by ${narrow.side}px`);
+  if (narrow.small.length) bad.push(`390 px: text under 11 px: ${narrow.small.join('; ')}`);
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.click('#resetPicks');
   return bad;
 }
