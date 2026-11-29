@@ -29,7 +29,7 @@ const STATES = [
   { name: 'design', path: 'design.html' },
   // The Model page (docs/model-page-progress.md): default, after Sobol and a test at 12 ml, after reaching 90%.
   { name: 'model', path: 'model.html', widths: [1280, 390] },
-  { name: 'model-picked', path: 'model.html', widths: [1280, 390], act: async (p) => { await p.click('[data-design="sobol"]'); await p.fill('#addMl', '12'); await p.press('#addMl', 'Enter'); } },
+  { name: 'model-picked', path: 'model.html', widths: [1280, 1024, 768, 390], act: async (p) => { await p.click('[data-design="sobol"]'); await p.fill('#addMl', '12'); await p.press('#addMl', 'Enter'); } },
   { name: 'model-90', path: 'model.html', widths: [1280, 390], act: async (p) => { await p.click('[data-design="sobol"]'); for (const v of ['12', '0.5', '3', '20', '29', '1.5']) { await p.fill('#addMl', v); await p.press('#addMl', 'Enter'); } } },
   { name: 'acquisition', path: 'acquisition.html' },
   { name: 'acquisition-after-run', path: 'acquisition.html', act: (p) => p.click('#run-ei') },
@@ -39,7 +39,7 @@ await mkdir(out, { recursive: true });
 const server = await serve({ port: PORT, base: BASE });
 const browser = await chromium.launch();
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
-for (const width of [1280, 400, 390]) {
+for (const width of [1280, 1024, 768, 400, 390]) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1, isMobile: width < 500, hasTouch: width < 500 });
   for (const s of STATES) {
     if (!(s.widths || [1280, 400]).includes(width) || (only && !s.name.startsWith(only))) continue;

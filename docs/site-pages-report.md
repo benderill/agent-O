@@ -144,7 +144,7 @@ would no longer be the engine's model.
 model.html is now the real page, built in steps M1 to M8; steps, commits and decisions are in
 [model-page-progress.md](model-page-progress.md).
 
-- **1 More tests, less uncertainty:** a sandbox on the log water axis. Start from 4 Sobol, Latin hypercube or random tests, or click or type your own (diamonds, numbered; design tests are numbered circles), up to 12. x* can be dragged, moved with the keys or typed. Controls for ℓ, the kernel, noise and the spoiler. An uncertainty minimization meter (the share of the starting uncertainty the tests have removed) with a 90% goal (the "challenge" sentence was removed in the second review). One test shows the prior and a hint; the model starts at two.
+- **1 More tests, less uncertainty:** a sandbox on the log water axis. Start from 4 Sobol, Latin hypercube or random tests, or click or type your own (diamonds, numbered; design tests are numbered circles), up to 12. x* can be dragged, moved with the keys or typed. Controls for ℓ, the kernel, noise and the spoiler. An uncertainty minimization meter (the share of the starting uncertainty the tests have removed) with a 90% goal. One test shows the prior and a hint; the model starts at two.
 - **2 The mechanics of a Gaussian process:** the seven steps as a flowchart (box 7 shows μ and σ at x*), the code of downloads/gp_posterior.py with numbered badges and the live ℓ and noise, the printed w, μ̂ and (μ, σ) before -> after the last test, Undo last test, and the full script to download. src/site/posterior-steps.js is the displayed maths; a test holds it to createGP to 1e-9, and another to the Python to 1e-6.
 - **3 The hyperparameters:** both kernels in MathML next to a live similarity plot (k against distance, with the ℓ marker), too short / chosen / too long panels on the sandbox's tests (the middle one is the engine's own choice), noise ignored against noise told, Let the data choose, and links to Compare.
 - **4 Check yourself:** five questions, with explanations and review links, a score and Try again.
@@ -171,3 +171,15 @@ That is accurate but may confuse a student; renumbering the Python comments (or 
 
 Screenshots: `site-model-{1280,390}.png`, `site-model-picked-*` (the flowchart with its arrows), `site-model-90-*`,
 `site-model-quiz-*` (mid-way) and `site-model-quiz-end-*` (4 of 5).
+
+### Model page, second review fixes (G1 to G4)
+
+- **The meter is called "Uncertainty minimization".** This covers its label, ARIA text, announcements and code names. The number and the 90% goal are unchanged.
+- **The card under the sandbox is a compact dashboard.** It has three rows, 174 px tall at 1280 instead of about 425:
+  - Start with Sobol | Latin hypercube | Random, then Clear and Add.
+  - The meter, with "goal 90% · tests used n" beside it.
+  - Kernel, Noise sd, x*, Show true curve, and a live link "ℓ = 0.25, change in section 3".
+- **One length scale slider for the whole page.** It sits under the similarity plot, with Let the data choose, and drives the plot, the sandbox, the code window and the length scale panels.
+
+Screenshots: `site-model-picked-{1280,1024,768,390}.png` (the dashboard at each width), `site-model-{1280,390}.png`,
+`site-model-90-*` and the quiz states.

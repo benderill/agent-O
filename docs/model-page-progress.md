@@ -41,8 +41,8 @@ in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are lef
 | --- | --- | --- | --- |
 | G1 | "Doubt removed" becomes "Uncertainty minimization" | 524faa2 | None. |
 | G2 | A compact dashboard under the section 1 plot | 714fb69 | Screenshots in G4. |
-| G3 | The length scale slider goes under the similarity plot | (next commit) | None. |
-| G4 | Checks, screenshots and report | | |
+| G3 | The length scale slider goes under the similarity plot | cfe75b4 | None. |
+| G4 | Checks, screenshots and report | (follow-up commit) | None. |
 
 ## Decisions
 
@@ -103,3 +103,4 @@ Decisions made while building:
 50. **G2: "Or click the plot to add a test of your own." moved into the note under the plot**, because the brief's row 1 has no place for it and it is the only visible hint that the plot takes clicks. The sandbox's own ℓ slider was removed here (the link replaces it), so section 3's slider is the page's only ℓ control from this step on; G3 moves it under the similarity plot.
 51. **G2: narrow screens**: the rows wrap; each joined group stays on one line; under 560 px the meter row is the label, the bar, then "goal 90% · tests used n" under it. No sideways scroll at 1280, 1024, 768 or 390 px (checked).
 52. **G3: one ℓ slider for the page**, `lengthscale2`, directly under the similarity plot in its card: "Length scale ℓ 0.25", the range filling the width, and Let the data choose at the right (under 420 px the range goes on its own line). It drives the ℓ marker above it, the sandbox, the mechanics section (the code window's l= and the printed numbers) and the length scale panels; the dashboard link "ℓ = …, change in section 3" jumps to it and follows it. The old row under the length scale panels is gone; "Try your own ℓ in Compare" stays there. model-state.js had no ℓ of its own, so it did not change; the removed sandbox slider (`lengthscale`, `lengthscaleVal`) is gone from the page, the script and the checks.
+53. **G4: screenshots** retaken at 1280 and 390 px, and the dashboard state (site-model-picked) also at 1024 and 768 px; scripts/site-shots.mjs now knows those two widths for states that list them. The report gets a "second review fixes" paragraph; it no longer mentions the removed challenge sentence.
