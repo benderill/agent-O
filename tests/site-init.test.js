@@ -51,3 +51,52 @@ test('B1: the first seed shows a gap for Random and none for Latin hypercube; th
 function uToMlHalf() {
   return Math.exp(0.5 * Math.log(31)) - 1; // 0.5 on the unit axis
 }
+
+test('B2: the prior panel has no data points; both axis titles; rotated y title; x ticks are WATER_TICKS', async () => {
+  const { modelPanelSvg } = await import('../src/site/init-figure.js');
+  const { WATER_TICKS, WATER_AXIS_TITLE } = await import('../src/site/water-axis.js');
+  const svg = modelPanelSvg({ strip: 'click' });
+  assert.ok(!svg.includes('class="if-test"') && !svg.includes('class="if-pick"'), 'no data points');
+  assert.ok(svg.includes('mean: no idea yet') && svg.includes('Click here to place a test'));
+  assert.ok(svg.includes(`>${WATER_AXIS_TITLE}</text>`) && svg.includes('>ΔE (lower is better)</text>'));
+  assert.match(svg, /transform="rotate\(-90 [\d.]+ [\d.]+\)">ΔE \(lower is better\)/);
+  const xt = [...svg.matchAll(/<text class="if-tick" x="[\d.]+" y="[\d.]+" text-anchor="middle">([\d.]+)<\/text>/g)].map((m) => Number(m[1]));
+  assert.deepEqual(xt, [...WATER_TICKS]);
+  const yt = [...svg.matchAll(/<text class="if-tick" x="[\d.]+" y="[\d.]+" text-anchor="end">([\d.]+)<\/text>/g)].map((m) => Number(m[1]));
+  assert.deepEqual(yt, [0, 20, 40, 60, 80]);
+  assert.equal(svg, modelPanelSvg({ strip: 'click' }), 'deterministic');
+});
+
+test('B2: with picks the drawn mean is the createGP prediction at the grid (Matérn 5/2, length scale 0.25)', async () => {
+  const { modelPanelSvg, fitModel, LENGTHSCALE } = await import('../src/site/init-figure.js');
+  const { createGP } = await import('../src/surrogates/gp.js');
+  const { GRID_U, trueDeltaE } = await import('../src/site/method-figure.js');
+  const picks = [1.5, 8.4, 20];
+  const gp = createGP({ id: 't', label: 't', kernel: 'matern52' }).fit(picks.map((w) => [waterToU(w)]), picks.map(trueDeltaE), { lengthscale: 0.25 });
+  const want = gp.predict(GRID_U);
+  const got = fitModel(picks);
+  assert.equal(LENGTHSCALE, 0.25);
+  assert.deepEqual(got.mean, want.mean);
+  assert.deepEqual(got.sd, want.std);
+  const svg = modelPanelSvg({ picks, fitted: true, strip: 'picks' });
+  const ys = /<polyline class="if-mean" points="([^"]+)"/.exec(svg)[1].split(' ').map((p) => Number(p.split(',')[1]));
+  const py = (de) => 196 - (Math.max(0, Math.min(80, de)) / 80) * 182;
+  ys.forEach((y, i) => assert.equal(y, Number(py(want.mean[i]).toFixed(1))));
+  assert.equal((svg.match(/class="if-test"/g) || []).length, 3);
+  assert.equal((svg.match(/class="if-pick"/g) || []).length, 3);
+  assert.equal(fitModel([5]), null, 'one test: no model yet, as in the engine');
+  assert.ok(modelPanelSvg({ picks: [5], fitted: true }).includes('mean: no idea yet'));
+});
+
+test('B2: the student overlay adds orange elements only and changes nothing else', async () => {
+  const { strategyPlotSvg } = await import('../src/site/init-figure.js');
+  const base = strategyPlotSvg({ waters: [2, 25, 5, 18], name: 'Fixed' });
+  const over = strategyPlotSvg({ waters: [2, 25, 5, 18], name: 'Fixed', student: [1, 9, 12] });
+  assert.ok(!base.includes('if-student'));
+  assert.equal((over.match(/<g class="if-student">/g) || []).length, 1);
+  assert.ok(over.includes('class="if-st-band"') && over.includes('class="if-st-mean"') && (over.match(/class="if-st-test"/g) || []).length === 3);
+  const strip = (s) => s.replace(/<g class="if-student">[\s\S]*?<\/g>/, '').replace(/ aria-label="[^"]*"/, '');
+  assert.equal(strip(over), strip(base));
+  const sliced = strategyPlotSvg({ waters: [2, 25, 5, 18], slices: 4 });
+  assert.equal((sliced.match(/class="if-slice"/g) || []).length, 3, 'N - 1 slice lines');
+});
