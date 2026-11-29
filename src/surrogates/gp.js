@@ -10,7 +10,7 @@ import { mean, std } from '../core/stats.js';
 const BASE_LENGTHSCALES = [0.04, 0.07, 0.1, 0.15, 0.22, 0.35, 0.6, 1.0];
 export const JITTER = 1e-4;
 
-const KERNELS = {
+export const KERNELS = {
   // Very smooth functions.
   rbf: (r2, l) => Math.exp((-0.5 * r2) / (l * l)),
   // Rougher functions, a common default in Bayesian optimization.

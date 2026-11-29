@@ -13,8 +13,8 @@ follow-up commit).
 | --- | --- | --- | --- |
 | S1 | Page shell: hero, tablist with keyboard and ?problem=, selected problem header | 02d79d5 | None. |
 | S2 | Vial strip (src/site/vial-strip.js) | 00b1642 | None. |
-| S3 | Define and Initialize tiles from DILUTION_LAB | (next commit) | None. |
-| S4 | Method figure (src/site/method-figure.js), chips, spoiler | | |
+| S3 | Define and Initialize tiles from DILUTION_LAB | 3429df0 | None. |
+| S4 | Method figure (src/site/method-figure.js), chips, spoiler | (next commit) | Only the prior is wired on the page; the posterior path is tested but not shown. |
 | S5 | Planned-problem band, bottom links, ?step=, narrow screens | | |
 | S6 | design.html check, screenshots, report | | |
 
@@ -28,3 +28,8 @@ follow-up commit).
 6. **The Prior tile reads "Fixed spread", not "Random".** The lab starts every run from the same spread of tests (2, 25, 5 and 18 ml) unless "same starting points" is turned off, which gives a seeded Latin hypercube. "Random" would describe neither default, so the tile shows the lab default. For you to confirm.
 7. **Tile values come from the lab configuration**: the bounds from `hardwareRange(DEFAULT_EQUIPMENT, DILUTION_LAB.dyePerTest)` (DILUTION_LAB has no bounds of its own), the budget and the number of first tests from DILUTION_LAB, the noise range from the lab's noise slider (`NOISE_MAX`). The engine's default noise (0) is not exported, so the page uses 0 and a test checks it against `createDilutionLab().settings.noise`.
 8. **The three Initialize tiles sit in the first three of the seven Define columns**, as in the mockup. On narrow screens both rows scroll sideways inside a focusable region (tiles at least 150 px).
+9. **`KERNELS` in src/surrogates/gp.js is now exported** (one word, no change in behavior), so the prior samples use the engine's own Matérn 5/2 kernel rather than a copy. Samples: Cholesky (src/core/linalg.js) of the kernel matrix on a 121-point log1p grid with the GP's jitter (1e-4), times seeded normals (mulberry32 and randn, seeds 11, 23 and 37), scaled to mean 20 and sd 9 on the ΔE axis (band 2 to 38), so the picture is identical on every load.
+10. **The later step is prepared, not wired**: `methodFigure({ tests, model })` takes the engine's `{ mean, sd, score }` at `GRID_U` (for example `Optimizer.analyze(GRID_U)`) and draws the posterior, the tests and the real EI with a next-test line. A test runs that path once; the page passes no tests.
+11. **The true curve is the lab camera's ΔE** (the color model against the target vial; a test checks it equals `readCamera`). It is drawn only while the spoiler is ticked; unticked, the figure is redrawn without it.
+12. **Sample curves differ by dash pattern** (solid, dashed, dotted) as well as color, and the mean is thicker and labelled directly.
+13. **The figure caption "the first tests are picked at random"** is kept word for word as asked, although the lab's default start is a fixed spread (see decision 6). For you to confirm.

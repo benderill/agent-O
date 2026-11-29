@@ -156,6 +156,14 @@ async function actProblems(page, url) {
   const title = () => page.locator('#problemTitle').innerText();
   if ((await page.locator('[role="tablist"] [role="tab"]').count()) !== 3) bad.push('expected 3 tabs');
   if ((await sel()) !== 'dilution' || (await title()) !== '1D dilution problem') bad.push(`default tab: ${await sel()}`);
+  // S3, S4: tiles, the Method figure and the spoiler (nothing about the truth in the DOM until it is ticked).
+  if ((await page.locator('#problemPanel .tiles-7 > li').count()) !== 7 || (await page.locator('#problemPanel .tiles-3 > li').count()) !== 3) bad.push('expected 7 Define and 3 Initialize tiles');
+  const truthInDom = () => page.evaluate(() => /true minimum|mf-truth/.test(document.getElementById('problemPanel').innerHTML));
+  if (await truthInDom()) bad.push('spoiler off: the true curve is in the DOM');
+  await page.check('#spoiler');
+  if (!(await truthInDom()) || !(await page.locator('.mf-truth-min').count())) bad.push('spoiler on: the true curve and its minimum should show');
+  await page.uncheck('#spoiler');
+  if (await truthInDom()) bad.push('spoiler off again: the true curve should be gone');
   await page.click('#tab-tenD');
   if ((await sel()) !== 'tenD' || (await title()) !== '10D optimization' || !page.url().includes('problem=tenD')) bad.push(`click: ${await sel()} ${page.url()}`);
   await page.keyboard.press('ArrowLeft');

@@ -100,3 +100,57 @@ test('S3: seven Define tiles and three Initialize tiles, with the values of the 
   assert.equal((tilesHtml(d, '1 Define').match(/<li class="tile">/g) || []).length, 7);
   assert.equal((tilesHtml(i, '2 Initialize').match(/<li class="tile">/g) || []).length, 3);
 });
+
+test('S4: the Method figure in its prior state: deterministic, both axis titles, no data, no "next test", no spoiler', async () => {
+  const { methodFigure, priorSamples, trueDeltaE, GRID_U, PRIOR } = await import('../src/site/method-figure.js');
+  const { readCamera } = await import('../src/lab/dilution/lab.js');
+  const { KERNELS } = await import('../src/surrogates/gp.js');
+  const a = methodFigure({});
+  assert.equal(a, methodFigure({}), 'the same string twice');
+  assert.ok(a.startsWith('<svg class="method-svg"') && a.includes('role="img" aria-label="The model before any test:'));
+  assert.ok(a.includes('ΔE (lower is better)') && a.includes('score (higher is better)'), 'both y axis titles');
+  assert.ok(a.includes('>water (ml)<'), 'x axis title');
+  assert.ok(a.includes('mean: no idea yet'));
+  assert.ok(a.includes('Flat: no water amount looks better than another, so the first tests are picked at random'));
+  assert.ok(!a.includes('<circle'), 'no data points');
+  assert.ok(!/next test/i.test(a), 'no next test marker');
+  for (const t of ['0', '2', '5', '10', '20', '30']) assert.ok(a.includes(`text-anchor="middle">${t}</text>`), `x tick ${t}`);
+  for (const t of ['0', '10', '20', '30', '40']) assert.ok(a.includes(`text-anchor="end">${t}</text>`), `y tick ${t}`);
+  // Spoiler off: nothing about the true curve or its minimum.
+  for (const s of ['truth', 'true', 'minimum', '11 ml']) assert.ok(!a.includes(s), `spoiler off but found "${s}"`);
+  const b = methodFigure({ showTruth: true });
+  assert.ok(b.includes('class="mf-truth-line"') && b.includes('class="mf-truth-min"') && b.includes('true minimum, 11 ml'));
+  // Three samples from the engine's Matérn 5/2 kernel with length scale 0.22, fixed seeds.
+  assert.equal((a.match(/class="mf-sample /g) || []).length, 3);
+  const s = priorSamples();
+  assert.deepEqual(s, priorSamples());
+  assert.equal(s.length, 3);
+  assert.ok(s.every((c) => c.length === GRID_U.length && c.every(Number.isFinite)));
+  assert.equal(PRIOR.lengthscale, 0.22);
+  assert.equal(KERNELS.matern52(0, 0.22), 1);
+  // The truth is the lab camera's color distance.
+  for (const w of [1, 7, 11, 25]) assert.equal(trueDeltaE(w), readCamera(w).dE);
+  assert.ok(!a.includes('NaN'));
+});
+
+test('S4: the figure can later take tests and the engine\'s model (posterior and the real EI score)', async () => {
+  const { methodFigure, GRID_U } = await import('../src/site/method-figure.js');
+  const { Optimizer } = await import('../src/optimizer.js');
+  const { makeDilutionProblem } = await import('../src/lab/dilution/lab.js');
+  const problem = makeDilutionProblem({ bounds: [[0, 30]] });
+  const tests = [2, 25, 5, 18].map((w) => ({ x: [w], y: problem.evaluate([w]) }));
+  const opt = new Optimizer({ problem, surrogate: 'gp-matern', acquisition: 'ei', initData: tests });
+  const a = opt.analyze(GRID_U);
+  const svg = methodFigure({ tests, model: { mean: a.mean, sd: a.std, score: a.score } });
+  assert.equal((svg.match(/class="mf-test"/g) || []).length, 4);
+  assert.match(svg, /next test, [\d.]+ ml/);
+  assert.throws(() => methodFigure({ tests }), /pass the fitted model/);
+});
+
+test('S4: the Method section: chips from the registries and the note', async () => {
+  const { methodHtml } = await import('../src/site/problem-panel.js');
+  const html = methodHtml();
+  for (const c of ['Model: Gaussian process (Matérn 5/2)', 'Acquisition: expected improvement', 'Tests so far: 0']) assert.ok(html.includes(c), c);
+  assert.ok(html.includes('<input type="checkbox" id="spoiler"> Reveal the true curve (spoiler)'));
+  assert.ok(html.includes('Illustrative. With no tests the model has no data, so it has no preference.'));
+});

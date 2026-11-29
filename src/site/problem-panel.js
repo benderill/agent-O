@@ -2,6 +2,9 @@
 import { visualHtml } from './problem-list.js';
 import { vialStripSvg } from './vial-strip.js';
 import { defineTiles, initTiles, tilesHtml } from './problem-tiles.js';
+import { methodFigure } from './method-figure.js';
+import { getSurrogate } from '../surrogates/index.js';
+import { getAcquisition } from '../acquisition/index.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -28,8 +31,27 @@ export function rowsHtml() {
   return rowHtml('hDefine', '1 Define', 'what you optimize', defineTiles()) + rowHtml('hInitialize', '2 Initialize', 'how you start', initTiles());
 }
 
+/** The figure's chips: the lab's default model for this page and EI, by their registry labels, and the test count. */
+export function chipsHtml(tests = 0) {
+  const chips = [['model', `Model: ${getSurrogate('gp-matern').label}`], ['acq', `Acquisition: ${getAcquisition('ei').label.toLowerCase()}`], ['tests', `Tests so far: ${tests}`]];
+  return `<ul class="chips">${chips.map(([k, t]) => `<li class="chip chip-${k}"><span class="chip-key" aria-hidden="true"></span>${esc(t)}</li>`).join('')}</ul>`;
+}
+
+/** "Method": the heading, the spoiler checkbox, and the card with the figure (the prior today), chips and note. */
+export function methodHtml({ showTruth = false } = {}) {
+  return `<section class="method" aria-labelledby="hMethod">
+    <div class="row-head method-head"><div><h3 id="hMethod">Method</h3> <span class="row-sub">Build a model by searching the space with an acquisition function</span></div>
+      <label class="check"><input type="checkbox" id="spoiler"${showTruth ? ' checked' : ''}> Reveal the true curve (spoiler)</label></div>
+    <div class="method-card">
+      <div id="methodFig">${methodFigure({ showTruth })}</div>
+      ${chipsHtml(0)}
+      <p class="note">Illustrative. With no tests the model has no data, so it has no preference.</p>
+    </div>
+  </section>`;
+}
+
 /** The whole panel for problem `p`. */
 export function panelHtml(p) {
   if (p.status !== 'built') return headerHtml(p);
-  return headerHtml(p) + rowsHtml();
+  return headerHtml(p) + rowsHtml() + methodHtml();
 }
