@@ -80,3 +80,38 @@ test('M1: the log-likelihood argmax is the ℓ createGP chooses', () => {
     }
   }
 });
+
+test('M3: the sandbox plot: prior with 0 tests, prior and a marker with 1, fitted from 2; marker shapes; x*', async () => {
+  const { sandboxSvg, xOf } = await import('../src/site/model-figure.js');
+  const empty = sandboxSvg({});
+  assert.ok(empty.includes('mean: no idea yet') && !empty.includes('class="mm-test"'));
+  const one = sandboxSvg({ tests: [{ ml: 6.8, y: trueDeltaE(6.8), kind: 'added' }], hint: 'One test cannot show how much the values vary. Place one more.' });
+  assert.ok(one.includes('mean: no idea yet') && (one.match(/class="mm-test"/g) || []).length === 1 && one.includes('Place one more.'));
+  const tests = [{ ml: 2, y: trueDeltaE(2), kind: 'design' }, { ml: 12, y: trueDeltaE(12), kind: 'added' }];
+  const model = posteriorGrid({ ml: [2, 12], y: tests.map((t) => t.y) });
+  const two = sandboxSvg({ tests, model, xStar: 9, stats: { mu: 5, sd: 2 } });
+  assert.ok(!two.includes('mean: no idea yet'));
+  assert.ok(/data-kind="design"[^>]*><circle class="mm-design"/.test(two), 'design tests are circles');
+  assert.ok(/data-kind="added"[^>]*><polygon class="mm-added"/.test(two), 'added tests are diamonds');
+  assert.ok(two.includes('role="slider"') && two.includes('aria-valuenow="9.0"') && two.includes('x* = 9.0 ml: μ 5.0, σ 2.0'));
+  // The same x function of ml for tests, x*, means and bands.
+  assert.ok(two.includes(`x1="${xOf(9).toFixed(1)}" x2="${xOf(9).toFixed(1)}"`), 'x* line');
+  assert.ok(two.includes(`cx="${xOf(2).toFixed(1)}"`), 'design test');
+  const meanX = /<polyline class="if-mean" points="([^"]+)"/.exec(two)[1].split(' ').map((p) => Number(p.split(',')[0]));
+  GRID_U.forEach(([u], i) => assert.equal(meanX[i], Number(xOf(Math.exp(u * Math.log(31)) - 1).toFixed(1))));
+  assert.ok(!two.includes('mm-truth') && sandboxSvg({ tests, model, showTruth: true }).includes('class="mm-truth"'), 'the true curve only when asked');
+});
+
+test('M3: every Model page plot has role="img", an aria-label and a hidden text equivalent', async () => {
+  const m = await import('../src/site/model-figure.js');
+  const tests = EXAMPLE.map((ml) => ({ ml, y: trueDeltaE(ml) }));
+  const all = [m.sandboxSvg({}), m.kernelPlotSvg(0.25), m.priorSamplesSvg(), m.fitPanelSvg({ tests, lengthscale: 0.25 })];
+  for (const html of all) {
+    assert.match(html, /^<svg [^>]*role="img" aria-label="[^"]{20,}"/);
+    assert.match(html, /<\/svg><p class="visually-hidden">[^<]{20,}<\/p>$/);
+    assert.ok(!html.includes('NaN'));
+  }
+  assert.ok(m.kernelPlotSvg(0.25).includes('Matérn 5/2 (solid)') && m.kernelPlotSvg(0.25).includes('Gaussian (dashed)'));
+  assert.deepEqual(m.SAMPLE_LENGTHSCALES, [0.08, 0.25, 0.6]);
+  assert.equal(m.priorSamplesSvg(), m.priorSamplesSvg(), 'seeded');
+});

@@ -27,6 +27,8 @@ const L = 62;
 const R = 506;
 const TOP = 14;
 const BOTTOM = 196;
+/** The plot geometry (viewBox units), shared with the Model page (src/site/model-figure.js). */
+export const GEOM = Object.freeze({ W, L, R, TOP, BOTTOM });
 export const px = (ml) => L + waterToU(ml) * (R - L);
 const pu = (u) => L + u * (R - L);
 const py = (de) => BOTTOM - (Math.max(0, Math.min(DE_MAX, de)) / DE_MAX) * (BOTTOM - TOP);

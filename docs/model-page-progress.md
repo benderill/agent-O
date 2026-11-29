@@ -13,8 +13,8 @@ in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are lef
 | Step | What | Commit | Left over |
 | --- | --- | --- | --- |
 | M1 | posterior-steps.js and tests | 242ba3b | None. |
-| M2 | downloads/gp_posterior.py | (next commit) | The page links it in M5 (the link check then fetches it). |
-| M3 | model-figure.js | | |
+| M2 | downloads/gp_posterior.py | 3b0b146 | The page links it in M5 (the link check then fetches it). |
+| M3 | model-figure.js | (next commit) | Styles come with the page (M4). |
 | M4 | Shell and sandbox | | |
 | M5 | Calculation panel | | |
 | M6 | Hyperparameters | | |
@@ -43,3 +43,6 @@ Decisions made while building:
 13. **Step numbers differ between the Python file and the flowchart.** The verbatim Python numbers its blocks 1 standardize, 2 K, 3 k*, 4 Cholesky, 5 weights, "6/7" mean and variance, 8 back to units; the page's flowchart is 1 standardize, 2 K, 3 Cholesky, 4 k*, 5 solve, 6 mean and variance, 7 back. The file stays verbatim; the code window's badges follow the flowchart, so the block commented "Step 3" carries badge ④. For you to decide (renumber the Python, or the flowchart).
 14. **posterior-steps.js also exports `posteriorGrid`** (one factorization for all 121 grid points, for the plot and the doubt meter) and `logLikelihoodAt` (for the "too short" and "too long" captions). Like gp.js, a data spread of zero is treated as 1.
 15. **M2: the run tests look for Python** as python3, python, then the repo's .venv, and need numpy; without one they are skipped with "python3 with numpy not found" (CI has python3 but no numpy, so there they skip). The file is plain static content in downloads/, served by GitHub Pages like ax/dilution.py; README names it.
+16. **M3: init-figure.js now exports `GEOM`** (its viewBox geometry) so the Model plots share it; the Initialize page is unchanged. The figure builders return the SVG followed by a visually hidden paragraph (the text equivalent), and reuse the Initialize CSS classes (if-tick, if-band, ...) so both pages look alike.
+17. **M3: markers and x* carry their keyboard roles in the SVG** (tests: role=button with a label naming the test, its kind, ml and ΔE; x*: role=slider with aria-valuenow and aria-valuetext); the page wires the keys in M4. x* has a handle labelled "x*" on the axis and a readout "x* = 9.0 ml: μ 5.6, σ 6.5" in the plot.
+18. **M3: the axis source scan now also rejects `Math.log(31`**, after a first draft of the true curve had its own log mapping.

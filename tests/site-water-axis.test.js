@@ -29,7 +29,7 @@ test('C4: every src/site file that places water on an axis imports src/site/wate
   for (const f of readdirSync(dir).filter((n) => n.endsWith('.js') && n !== 'water-axis.js')) {
     const src = readFileSync(new URL(f, dir), 'utf8');
     if (drawsWater.test(src) && !/from '\.\/water-axis\.js'/.test(src)) offenders.push(`${f}: water on an axis without water-axis.js`);
-    if (/Math\.log\(1 \+|Math\.log1p\(/.test(src)) offenders.push(`${f}: its own log mapping`);
+    if (/Math\.log\(1 \+|Math\.log1p\(|Math\.log\(31/.test(src)) offenders.push(`${f}: its own log mapping`);
     if (/\[0, ?2, ?5, ?10, ?20, ?30\]|\[0, ?5, ?10, ?15, ?20, ?25, ?30\]/.test(src)) offenders.push(`${f}: old water ticks`);
   }
   assert.deepEqual(offenders, []);
