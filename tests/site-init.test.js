@@ -117,3 +117,30 @@ test('B3: site wiring: SITE_PAGES, the Initialize step, the main page card, Next
   assert.ok(html.includes('<a class="btn primary" href="lab/dilution.html">Open the lab</a>'));
   assert.ok(html.includes('<h2 id="hChoices">Your choices</h2><span class="row-sub">1D dilution problem</span>'));
 });
+
+test('B4: placing, moving, removing; clamped to 0.1 to 29 ml; at most N; numbered in click order', async () => {
+  const { place, move, remove, limit, reset } = await import('../src/site/init-state.js');
+  let s = place([], waterToU(8.4), 4);
+  assert.deepEqual(s, { picks: [8.4], message: 'Placed test 1 at 8.4 ml' });
+  s = place(s.picks, 0, 4);
+  assert.deepEqual(s.picks, [8.4, 0.1], 'clamped to the pipette minimum');
+  s = place(s.picks, 1, 4);
+  assert.deepEqual(s.picks, [8.4, 0.1, 29], 'clamped to the vial');
+  s = place(s.picks, waterToU(2), 4);
+  assert.equal(s.message, 'Placed test 4 at 2 ml');
+  const full = place(s.picks, 0.5, 4);
+  assert.equal(full.picks, s.picks, 'the fifth click is ignored');
+  assert.equal(full.message, '');
+  assert.equal(place([], 1.2, 4).message, '', 'outside the axis');
+  let m = move(s.picks, 1, '5.04', 4);
+  assert.deepEqual([m.picks, m.message], [[8.4, 5, 29, 2], 'Moved test 2 to 5 ml']);
+  assert.deepEqual(move(m.picks, 0, '40', 4).picks[0], 29);
+  assert.equal(move(m.picks, 0, 'abc', 4).message, '');
+  assert.deepEqual(move([3], 3, '12', 4), { picks: [3, 12], message: 'Placed test 2 at 12 ml' }, 'an empty slot adds the next test');
+  const r = remove(m.picks, 2);
+  assert.deepEqual([r.picks, r.message], [[8.4, 5, 2], 'Removed test 3']);
+  assert.equal(remove(r.picks, 9).message, '');
+  assert.deepEqual(limit([1, 2, 3, 4, 5], 3).picks, [1, 2, 3]);
+  assert.equal(limit([1, 2], 3).message, '');
+  assert.deepEqual(reset().picks, []);
+});

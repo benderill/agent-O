@@ -14,8 +14,8 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 | A3 | Problems: figure on the 0 to 80 axis | a4dac18 | None. |
 | B1 | init-designs.js: the four designs, seed search | 7bbe5ea | None. |
 | B2 | init-figure.js: model figure and strategy plot | 04e31d3 | Styles come with the page (B3 to B5). |
-| B3 | initialize.html shell, tiles, site wiring, bottom links | (next commit) | None. |
-| B4 | Your turn: click strip, inputs, live refits | | |
+| B3 | initialize.html shell, tiles, site wiring, bottom links | 8a4f0a6 | None. |
+| B4 | Your turn: click strip, inputs, live refits | (next commit) | None. |
 | B5 | The four strategy cards, overlay, slider, new draws | | |
 | B6 | Best practice band, narrow screens | | |
 | B7 | All checks, screenshots, report section | | |
@@ -38,3 +38,7 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 10. **B2, one geometry for all Initialize plots** (viewBox 520 wide, ΔE 0 to 80 from method-figure.js's `DE_TICKS`), x from water-axis.js. The overlay is one `<g class="if-student">` drawn under the strategy's own dots, so removing it gives the plot without it (tested).
 11. **B3: Initialize is not in the header nav.** The brief lists no nav entry; the header keeps Problems, Model, Acquisition, Lab, Take it to Ax, and the page is reached from the main page's step card and the Problems page's "Next". The page uses the shared header (no item current) and footer, and the header test now covers it through SITE_PAGES.
 12. **B3: "Your choices" is an h2** (the page's sections are h2 under the single h1); its tiles are the Problems page's `initTiles()` drawn by `tilesHtml`.
+13. **B4: picks are rounded to 0.1 ml** after clamping to 0.1 to 29 ml, matching the inputs' step, so a click and the number it shows agree.
+14. **B4: typing** commits on change (Enter or leaving the field), not on every keystroke. A value in an empty field adds the next test in order (typing 12 into Test 3 with one pick makes it test 2), so tests stay numbered in placing order; clearing a field removes that test. The live region says "Placed test n at x ml", "Moved test n to x ml", "Removed test n".
+15. **B4: markers are keyboard targets** (role=button, Tab, Delete, Backspace, Enter or Space removes); focus then moves to the next marker or the matching input. Clicks anywhere on the figure within the axis place a test, not only on the strip.
+16. **B4: the pick markers are larger** (radius 14 of 520) so their numbers stay at least 11 px at 390 px.

@@ -41,6 +41,29 @@
       <div class="row-head"><h2 id="hChoices">Your choices</h2><span class="row-sub">1D dilution problem</span></div>
       <div id="choiceTiles"><noscript><p class="note">This page needs JavaScript for its tiles and figures.</p></noscript></div>
     </section>
+
+    <section class="init-section" aria-labelledby="hTurn">
+      <div class="row-head"><h2 id="hTurn">Your turn</h2><span class="row-sub">Pick <span class="n-word">four</span> tests, then see them against each strategy below</span></div>
+      <div class="turn-cards">
+        <section class="init-card" aria-labelledby="hPick">
+          <h3 id="hPick">1 Pick your <span class="n-word">four</span> tests</h3>
+          <p>This is the model before any test. Click <span class="n-word">four</span> places on the water axis where you want to test first.</p>
+          <div class="init-fig click-fig" id="pickFig"></div>
+          <p class="note axis-note" id="axisNote"></p>
+          <div class="pick-bar"><span class="chip" id="pickedChip">Picked 0 of 4</span><button type="button" class="btn" id="resetPicks">Reset</button></div>
+          <fieldset class="pick-inputs">
+            <legend>Or type the water amounts</legend>
+            <div id="pickInputs"></div>
+          </fieldset>
+        </section>
+        <section class="init-card" aria-labelledby="hSee">
+          <h3 id="hSee">2 See your model</h3>
+          <p>The model now uses your tests. The band is where the model thinks the curve could be. It is wide where you did not test.</p>
+          <div class="init-fig" id="seeFig"></div>
+        </section>
+      </div>
+      <p class="visually-hidden" id="pickStatus" aria-live="polite"></p>
+    </section>
   </div>
 
   <div class="inner problem-links"><a class="btn primary" href="lab/dilution.html">Open the lab</a></div>

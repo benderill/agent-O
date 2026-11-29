@@ -70,7 +70,7 @@ function stripParts(picks, interactive) {
       (picks.length ? '' : `<text class="if-strip-label" x="${(L + R) / 2}" y="${cy + 5}" text-anchor="middle">Click here to place a test</text>`)
     : `<line class="if-axis" x1="${L}" x2="${R}" y1="${cy}" y2="${cy}"/>`;
   const marks = picks.map((w, i) => `<g class="if-pick" data-i="${i}"${interactive ? ` role="button" tabindex="0" aria-label="Test ${i + 1} at ${ml1(w)} ml. Press Delete to remove it."` : ''}>` +
-    `<circle cx="${f1(px(w))}" cy="${cy}" r="11"/><text x="${f1(px(w))}" y="${cy + 4.5}" text-anchor="middle">${i + 1}</text></g>`).join('');
+    `<circle cx="${f1(px(w))}" cy="${cy}" r="14"/><text x="${f1(px(w))}" y="${cy + 5}" text-anchor="middle">${i + 1}</text></g>`).join('');
   return bg + marks;
 }
 

@@ -263,3 +263,43 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 /* ---------- Initialize page ---------- */
 .init-main { padding-top: 8px; padding-bottom: 8px; }
 .row-head h2 { margin: 0; font-size: 24px; }
+.init-section { margin-top: 32px; }
+.turn-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 800px) { .turn-cards { grid-template-columns: minmax(0, 1fr); } }
+.init-card { background: var(--white); border: 1px solid var(--dove); padding: 16px; min-width: 0; }
+.init-card h3 { margin: 0 0 6px; font-size: 20px; }
+.init-card > p { font-size: 15px; margin-bottom: 8px; }
+.init-svg { display: block; width: 100%; height: auto; font-family: var(--sans); }
+.init-svg .if-tick { font-size: 12px; fill: var(--slate); }
+.init-svg .if-axis-title { font-size: 13px; fill: var(--slate); }
+.init-svg .if-axis { stroke: var(--line); }
+.init-svg .if-grid { stroke: var(--dove); }
+.init-svg .if-band { fill: var(--mist-blue); }
+.init-svg .if-band.strat { fill: var(--steel); fill-opacity: 0.18; }
+.init-svg .if-mean { fill: none; stroke: var(--steel); stroke-width: 2.6; }
+.init-svg .if-mean-label { font-size: 13px; font-weight: 600; fill: var(--steel); }
+.init-svg .if-sample { fill: none; stroke-width: 1.4; }
+.init-svg .if-s1 { stroke: var(--slate); }
+.init-svg .if-s2 { stroke: var(--pine); stroke-dasharray: 6 3; }
+.init-svg .if-s3 { stroke: var(--navy); stroke-dasharray: 2 3; }
+.init-svg .if-test { fill: var(--navy); stroke: var(--white); stroke-width: 1.5; }
+.init-svg .if-strip { fill: var(--mist-blue); fill-opacity: 0.5; stroke: var(--steel); stroke-dasharray: 5 4; }
+.init-svg .if-strip-label { font-size: 13px; fill: var(--navy); }
+.init-svg .if-pick circle { fill: var(--navy); }
+.init-svg .if-pick text { font-size: 13px; font-weight: 600; fill: var(--white); }
+.click-fig .init-svg { cursor: crosshair; }
+.click-fig .if-pick { cursor: pointer; }
+.click-fig .if-pick:focus { outline: none; }
+.click-fig .if-pick:focus-visible circle { stroke: var(--steel); stroke-width: 3; stroke-dasharray: none; fill: var(--steel); }
+.init-svg .if-slice { stroke: var(--slate); stroke-dasharray: 4 4; }
+.axis-note { margin-top: 4px; }
+.pick-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.pick-inputs { border: 0; padding: 0; margin: 12px 0 0; }
+.pick-inputs legend { font-size: 13px; color: var(--navy); font-weight: 600; padding: 0; margin-bottom: 6px; }
+#pickInputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px 12px; }
+.pick-input { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.pick-input input { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: 15px; color: var(--navy); background: var(--white); width: 100%; }
+@media (max-width: 800px) {
+  .init-svg .if-tick, .init-svg .if-axis-title, .init-svg .if-mean-label, .init-svg .if-strip-label { font-size: 19px; }
+  .init-svg .if-pick text { font-size: 18px; }
+}

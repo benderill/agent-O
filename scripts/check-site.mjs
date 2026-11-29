@@ -36,7 +36,7 @@ const PAGES = [
   { name: 'home', path: '', act: actHome },
   { name: 'problems-define', path: 'problems.html?step=define', act: actProblems },
   { name: 'problems-selected', path: 'problems.html?problem=mixing' },
-  { name: 'initialize', path: 'initialize.html' },
+  { name: 'initialize', path: 'initialize.html', act: actInitialize },
   { name: 'design', path: 'design.html', act: actDesign },
   { name: 'model', path: 'model.html' },
   { name: 'acquisition', path: 'acquisition.html', act: actAcquisition },
@@ -257,6 +257,55 @@ async function actAcquisition(page, url) {
   if (o.side > 1 || o.cols !== 1) bad.push(`400 px: sideways ${o.side}px, ${o.cols} columns`);
   await page.click('#run-pi');
   await page.setViewportSize({ width: 1280, height: 900 });
+  return bad;
+}
+
+/** initialize.html: "Your turn" (clicks, typing, Delete, Reset, live models); grows with B5 and B6. */
+async function actInitialize(page, url) {
+  const bad = [];
+  const picks = () => page.evaluate(() => window.__init.state.picks.slice());
+  const chip = () => page.locator('#pickedChip').innerText();
+  const status = () => page.locator('#pickStatus').innerText();
+  // Click the strip at four places (fractions of the plot width), then a fifth that must be ignored.
+  const clickAt = async (frac) => {
+    await page.locator('#pickFig svg').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    const box = await page.locator('#pickFig svg').boundingBox();
+    const x = box.x + ((62 + frac * 444) / 520) * box.width;
+    const y = box.y + box.height - 0.08 * box.height; // the strip, under the axis
+    await page.mouse.click(x, y);
+  };
+  if ((await chip()) !== 'Picked 0 of 4') bad.push(`chip at start: ${await chip()}`);
+  if ((await page.locator('#seeFig .if-mean-label').count()) !== 1) bad.push('with no picks, card 2 shows the prior');
+  for (const f of [0.1, 0.35, 0.6, 0.9]) await clickAt(f);
+  let p = await picks();
+  if (p.length !== 4 || (await chip()) !== 'Picked 4 of 4') bad.push(`four clicks: ${p} / ${await chip()}`);
+  if (!/^Placed test 4 at [\d.]+ ml$/.test(await status())) bad.push(`live region: ${await status()}`);
+  await clickAt(0.5);
+  if ((await picks()).length !== 4) bad.push('a fifth click should be ignored');
+  if ((await page.locator('#seeFig .if-test').count()) !== 4 || (await page.locator('#seeFig .if-mean-label').count())) bad.push('card 2 should show the fitted model with four tests');
+  const inputs = await page.$$eval('#pickInputs input', (els) => els.map((e) => e.value));
+  if (inputs.join() !== p.map(String).join()) bad.push(`inputs ${inputs} should match picks ${p}`);
+  // Typing moves a test.
+  await page.fill('#pickIn1', '8.4');
+  await page.locator('#pickIn1').dispatchEvent('change');
+  p = await picks();
+  if (p[1] !== 8.4 || (await status()) !== 'Moved test 2 to 8.4 ml') bad.push(`typing: ${p} / ${await status()}`);
+  // Delete on a focused marker removes it.
+  await page.focus('#pickFig .if-pick[data-i="2"]');
+  await page.keyboard.press('Delete');
+  if ((await picks()).length !== 3 || (await status()) !== 'Removed test 3') bad.push(`Delete: ${await picks()} / ${await status()}`);
+  // Clicking a marker removes it too.
+  await page.click('#pickFig .if-pick[data-i="0"]');
+  if ((await picks()).length !== 2) bad.push('clicking a marker should remove it');
+  await page.click('#resetPicks');
+  if ((await picks()).length || (await chip()) !== 'Picked 0 of 4') bad.push('Reset');
+  // Keyboard only: type all four.
+  for (const [i, v] of ['1', '4', '12', '25'].entries()) {
+    await page.fill(`#pickIn${i}`, v);
+    await page.keyboard.press('Tab');
+  }
+  if ((await picks()).join() !== '1,4,12,25') bad.push(`typed four: ${await picks()}`);
+  await page.click('#resetPicks');
   return bad;
 }
 
