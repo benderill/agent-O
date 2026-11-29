@@ -1,8 +1,8 @@
 // model.html (step 3): the sandbox ("More tests, less uncertainty"). Later sections subscribe with onChange.
 // Nothing here touches the lab: the tests are free and are not stored.
 import { sandboxSvg, sandboxGeom } from './model-figure.js';
-import { posteriorGrid, posteriorSteps, doubtRemoved } from './posterior-steps.js';
-import { add, move, remove, replaceWith, clear, undo, measured, doubtState, clampXStar, MAX_TESTS } from './model-state.js';
+import { posteriorGrid, posteriorSteps, uncertaintyMinimization } from './posterior-steps.js';
+import { add, move, remove, replaceWith, clear, undo, measured, uncertaintyState, clampXStar, MAX_TESTS } from './model-state.js';
 import { sobolTests, lhsTests, randomTests, firstSeed } from './init-designs.js';
 import { LOG_AXIS_NOTE, uToWater } from './water-axis.js';
 
@@ -20,14 +20,14 @@ export const onChange = (cb) => listeners.push(cb);
 $('axisNote').textContent = LOG_AXIS_NOTE;
 const announce = (m) => m && ($('modelStatus').textContent = m);
 
-/** The model of the current tests (null below two), the stats at x*, the doubt. */
+/** The model of the current tests (null below two), the stats at x*, the uncertainty minimization. */
 export function current() {
   const tests = measured(state.tests, state.noiseSd);
   const opts = { ml: tests.map((t) => t.ml), y: tests.map((t) => t.y), lengthscale: state.lengthscale, noiseSd: state.noiseSd, kernel: state.kernel };
-  if (tests.length < 2) return { tests, opts, model: null, stats: null, doubt: 0 };
+  if (tests.length < 2) return { tests, opts, model: null, stats: null, um: 0 };
   const g = posteriorGrid(opts);
   const stats = posteriorSteps({ ...opts, xStarMl: state.xStar });
-  return { tests, opts, model: { mean: g.mean, sd: g.sd }, stats, doubt: doubtRemoved(opts) };
+  return { tests, opts, model: { mean: g.mean, sd: g.sd }, stats, um: uncertaintyMinimization(opts) };
 }
 
 let focusAfter = null; // { kind: 'test', i } or { kind: 'xstar' }, restored after a redraw
@@ -35,11 +35,11 @@ let focusAfter = null; // { kind: 'test', i } or { kind: 'xstar' }, restored aft
 export function render() {
   const c = current();
   $('sandboxFig').innerHTML = sandboxSvg({ tests: c.tests, model: c.model, xStar: state.xStar, stats: c.stats, showTruth: state.showTruth, hint: c.tests.length === 1 ? ONE_TEST_HINT : '', wide: wide() });
-  const d = doubtState(c.doubt, c.tests.length);
-  $('doubtPct').textContent = `${d.percent}%`;
-  $('doubtFill').style.width = `${Math.min(100, Math.max(0, c.doubt * 100))}%`;
-  $('doubtBar').setAttribute('aria-valuenow', String(d.percent));
-  $('doubtBar').setAttribute('aria-valuetext', `${d.percent}%, goal 90%`);
+  const d = uncertaintyState(c.um, c.tests.length);
+  $('umPct').textContent = `${d.percent}%`;
+  $('umFill').style.width = `${Math.min(100, Math.max(0, c.um * 100))}%`;
+  $('umBar').setAttribute('aria-valuenow', String(d.percent));
+  $('umBar').setAttribute('aria-valuetext', `${d.percent}%, goal 90%`);
   $('testsUsed').textContent = d.line;
   $('xStarIn').value = String(state.xStar);
   $('lookLine').hidden = !c.model; // shown once there is a model (two tests or more)
@@ -52,7 +52,7 @@ export function render() {
   return { c, d };
 }
 
-/** Applies a change from model-state.js, redraws, and announces it (with the doubt after an added test). */
+/** Applies a change from model-state.js, redraws, and announces it (with the uncertainty minimization after an added test). */
 export function apply(r, { added = false } = {}) {
   if (!r) return;
   const changed = r.tests !== state.tests;
@@ -63,7 +63,7 @@ export function apply(r, { added = false } = {}) {
   if (!changed) return announce(r.message);
   const { d } = render();
   let msg = r.message;
-  if (added) msg += `, doubt removed ${d.percent}%`;
+  if (added) msg += `, uncertainty minimization ${d.percent}%`;
   if (d.reached && !state.reached) msg += `. You reached 90% with ${state.tests.length} tests.`;
   state.reached = d.reached;
   announce(msg);

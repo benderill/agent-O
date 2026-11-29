@@ -60,11 +60,11 @@ export function undo(prev) {
   return { tests: prev, prev: null, message: 'Undid the last test' };
 }
 
-/** The doubt state: the share of doubt removed (0 to 1), the goal and whether it is reached. */
+/** The uncertainty minimization state: the share of the starting uncertainty removed (0 to 1), the goal and whether it is reached. */
 export const GOAL = 0.9;
-export function doubtState(doubt, n) {
-  const reached = n >= 2 && doubt >= GOAL - 1e-12;
-  return { percent: Math.round(doubt * 100), reached, line: reached ? `Reached 90% with ${n} tests` : `Tests used: ${n}` };
+export function uncertaintyState(um, n) {
+  const reached = n >= 2 && um >= GOAL - 1e-12;
+  return { percent: Math.round(um * 100), reached, line: reached ? `Reached 90% with ${n} tests` : `Tests used: ${n}` };
 }
 
 /** x*: kept inside the equipment range, to 0.1 ml. */

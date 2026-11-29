@@ -144,7 +144,7 @@ would no longer be the engine's model.
 model.html is now the real page, built in steps M1 to M8; steps, commits and decisions are in
 [model-page-progress.md](model-page-progress.md).
 
-- **1 More tests, less uncertainty:** a sandbox on the log water axis. Start from 4 Sobol, Latin hypercube or random tests, or click or type your own (diamonds, numbered; design tests are numbered circles), up to 12. x* can be dragged, moved with the keys or typed. Controls for ℓ, the kernel, noise and the spoiler. A doubt meter (share of the prior doubt removed) with the 90% challenge. One test shows the prior and a hint; the model starts at two.
+- **1 More tests, less uncertainty:** a sandbox on the log water axis. Start from 4 Sobol, Latin hypercube or random tests, or click or type your own (diamonds, numbered; design tests are numbered circles), up to 12. x* can be dragged, moved with the keys or typed. Controls for ℓ, the kernel, noise and the spoiler. An uncertainty minimization meter (the share of the starting uncertainty the tests have removed) with a 90% goal. One test shows the prior and a hint; the model starts at two.
 - **2 The mechanics of a Gaussian process:** the seven steps as a flowchart (box 7 shows μ and σ at x*), the code of downloads/gp_posterior.py with numbered badges and the live ℓ and noise, the printed w, μ̂ and (μ, σ) before -> after the last test, Undo last test, and the full script to download. src/site/posterior-steps.js is the displayed maths; a test holds it to createGP to 1e-9, and another to the Python to 1e-6.
 - **3 The hyperparameters:** both kernels in MathML next to a live similarity plot (k against distance, with the ℓ marker), too short / chosen / too long panels on the sandbox's tests (the middle one is the engine's own choice), noise ignored against noise told, Let the data choose, and links to Compare.
 - **4 Check yourself:** five questions, with explanations and review links, a score and Try again.
@@ -163,7 +163,7 @@ That is accurate but may confuse a student; renumbering the Python comments (or 
 ### Model page, review fixes (F1 to F7)
 
 - **Step numbers:** downloads/gp_posterior.py now runs its blocks in the flowchart's order, Step 1 to Step 7. Each code-window badge is the number in its block's own comment. Every printed number is unchanged.
-- **Section 1:** the plot spans the full width. From 601 px it is drawn 900 units wide so its text keeps its size. The controls sit under it in one card with three columns: Your tests, Doubt removed, The model.
+- **Section 1:** the plot spans the full width. From 601 px it is drawn 900 units wide so its text keeps its size. The controls sit under it in one card with three columns: Your tests, the uncertainty meter, The model (later made compact, see below).
 - **Section 2:** each flowchart box is level with its code block. Arrows join each step to the next, and a return arrow from step 7 into step 2 carries "A new test is added" and reads "add a test". The figure's text says "Seven steps in order. After step 7, a new test sends you back to step 2."
 - **Section 3:** the prior-samples card is gone. The similarity-against-distance plot now has its own card next to "The rule". The visible plain-text copies of the formulas are now for screen readers only. The too-long caption reads "It is stiff".
 - **Section 1, F7:** once there is a model, a line under the plot says "The band is narrow near your tests and wide between them."

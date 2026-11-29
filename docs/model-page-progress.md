@@ -35,6 +35,15 @@ in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are lef
 | F6 | Checks, screenshots and report | 1ef4046 | None. |
 | F7 | (optional) "What to look at" line in section 1 | 6e3379a | None. |
 
+## Second fixes (model-fixes-2-prompt.md)
+
+| Step | What | Commit | Left over |
+| --- | --- | --- | --- |
+| G1 | "Doubt removed" becomes "Uncertainty minimization" | (next commit) | None. |
+| G2 | A compact dashboard under the section 1 plot | | |
+| G3 | The length scale slider goes under the similarity plot | | |
+| G4 | Checks, screenshots and report | | |
+
 ## Decisions
 
 Decisions 1 to 10 are the brief's own (model-page-prompt.md, "Decisions"), kept as written:
@@ -89,3 +98,4 @@ Decisions made while building:
 45. **F5: dots** above the slide: the current one filled, answered ones with a ✓ (not their correctness, which the result text gives); each dot has its state in words for screen readers. A slide enters with a 250 ms sideways move and fade, only when the reader has not asked for reduced motion. After Back or Next, focus moves to the question's text and the page's live region says "Question n of 5"; Try again clears every answer, returns to question 1 and focuses its first option. model-quiz.js (data and scoring) is unchanged.
 46. **F6: screenshots** add the quiz mid-way (site-model-quiz, two answered, at question 3) and at the end (site-model-quiz-end, 4 of 5); site-model-picked shows the flowchart with its arrows next to the code. All at 1280 and 390 px.
 47. **F7: one line under the sandbox**, "The band is narrow near your tests and wide between them.", shown only while there is a model (two tests or more) and hidden otherwise; a text change and a visibility toggle, no new logic. The Model screenshots were retaken with it.
+48. **G1: the meter is "Uncertainty minimization"** everywhere on the Model page: the label, the meter's aria-label (with a hidden sentence, "The share of the starting uncertainty that the tests have removed.", tied by aria-describedby), the announcements ("Added test 5 at 12.0 ml, uncertainty minimization 83%") and the code names (`uncertaintyMinimization`, `uncertaintyState`, ids umPct, umBar, umFill, hUncertainty, classes um-*). The number and the 90% goal are unchanged. The quiz's first explanation keeps its word "doubt" ("so the doubt falls near 12 ml"): it is the first brief's Appendix B wording, not the meter's label. Earlier decisions below still say "doubt" because they record what was done then.

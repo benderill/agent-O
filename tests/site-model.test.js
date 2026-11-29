@@ -1,7 +1,7 @@
 // The Model page (model.html, step 3). Progress: docs/model-page-progress.md.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { posteriorSteps, posteriorGrid, doubtRemoved, logLikelihoods } from '../src/site/posterior-steps.js';
+import { posteriorSteps, posteriorGrid, uncertaintyMinimization, logLikelihoods } from '../src/site/posterior-steps.js';
 import { createGP, BASE_LENGTHSCALES } from '../src/surrogates/gp.js';
 import { waterToU } from '../src/site/water-axis.js';
 import { trueDeltaE, GRID_U } from '../src/site/method-figure.js';
@@ -58,8 +58,8 @@ test('M1: the worked example (four tests, x* = 9 ml, ℓ 0.25, Matérn) and afte
   for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) assert.equal(b.K[i][j], a.K[i][j]);
 });
 
-test('M1: doubt removed at ℓ 0.25, Matérn, no noise', () => {
-  const d = (ml) => doubtRemoved({ ml, y: ml.map(trueDeltaE) });
+test('M1: uncertainty minimization at ℓ 0.25, Matérn, no noise', () => {
+  const d = (ml) => uncertaintyMinimization({ ml, y: ml.map(trueDeltaE) });
   near(d([...EXAMPLE, 12]), 0.83, 0.01, 'the five tests');
   near(d(sobolTests(4)), 0.78, 0.01, 'Sobol');
   near(d(fixedTests(4)), 0.70, 0.01, 'Fixed');
@@ -141,8 +141,8 @@ test('M4: the sandbox state: add, move, remove, design, clear, undo, the 12-test
   assert.equal(s.measure(9, 0, 0), trueDeltaE(9));
   near(s.measure(9, 2, 2) - trueDeltaE(9), 2 * s.NOISE_DRAWS[2], 1e-12, 'scaled draw');
   assert.ok(s.measure(11, 0, 5) >= 0);
-  assert.deepEqual(s.doubtState(0.912, 5), { percent: 91, reached: true, line: 'Reached 90% with 5 tests' });
-  assert.deepEqual(s.doubtState(0.5, 3), { percent: 50, reached: false, line: 'Tests used: 3' });
+  assert.deepEqual(s.uncertaintyState(0.912, 5), { percent: 91, reached: true, line: 'Reached 90% with 5 tests' });
+  assert.deepEqual(s.uncertaintyState(0.5, 3), { percent: 50, reached: false, line: 'Tests used: 3' });
   assert.equal(s.MAX_TESTS, 12);
 });
 
@@ -292,4 +292,17 @@ test('F4: section 3 opens with "The rule" and the similarity card side by side, 
   const rule = top.slice(0, top.indexOf('aria-labelledby="hSimilarity"'));
   assert.equal((rule.match(/<math /g) || []).length, 2, 'The rule keeps both formulas');
   assert.ok(!rule.includes('kernelFig'));
+});
+
+test('G1: "Uncertainty minimization" replaces "Doubt removed" on the Model page; the number is unchanged', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../model.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('Uncertainty minimization <strong id="umPct">0%</strong>'));
+  assert.ok(html.includes('role="meter" id="umBar" aria-label="Uncertainty minimization" aria-describedby="umWhat"'));
+  assert.ok(html.includes('<p class="visually-hidden" id="umWhat">The share of the starting uncertainty that the tests have removed.</p>'));
+  for (const f of ['../model.html', '../src/site/model-page.js', '../src/site/model-state.js', '../src/site/posterior-steps.js']) {
+    assert.ok(!/doubt/i.test(readFileSync(new URL(f, import.meta.url), 'utf8')), `${f} still says doubt`);
+  }
+  const { uncertaintyMinimization } = await import('../src/site/posterior-steps.js');
+  near(uncertaintyMinimization({ ml: [...EXAMPLE, 12], y: [...EXAMPLE, 12].map(trueDeltaE) }), 0.831, 0.001, 'the same number as before');
 });

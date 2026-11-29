@@ -370,12 +370,12 @@ async function actTicks(page, url) {
   return bad;
 }
 
-/** model.html: the sandbox (designs, click and typed adds, keyboard markers, x*, controls, doubt meter, 390 px). */
+/** model.html: the sandbox (designs, click and typed adds, keyboard markers, x*, controls, uncertainty meter, 390 px). */
 async function actModel(page, url) {
   const bad = [];
   const st = () => page.evaluate(() => ({ n: window.__model.state.tests.length, xs: window.__model.state.xStar, tests: window.__model.state.tests.map((t) => t.ml) }));
   const say = () => page.locator('#modelStatus').innerText();
-  const pct = async () => Number((await page.locator('#doubtPct').innerText()).replace('%', ''));
+  const pct = async () => Number((await page.locator('#umPct').innerText()).replace('%', ''));
   if ((await page.locator('#sandboxFig .if-mean-label').count()) !== 1 || (await pct()) !== 0) bad.push('no tests: the prior and 0%');
   if (await page.locator('#lookLine').isVisible()) bad.push('F7: no model, no "what to look at" line');
   await page.click('[data-design="sobol"]');
@@ -386,7 +386,7 @@ async function actModel(page, url) {
   await page.locator('#sandboxFig svg').evaluate((e) => e.scrollIntoView({ block: 'center' }));
   const box = await page.locator('#sandboxFig svg').boundingBox();
   await page.mouse.click(box.x + ((62 + 0.75 * 822) / 900) * box.width, box.y + 0.3 * box.height); // the wide sandbox (900 units) at 1280 px
-  if ((await st()).n !== 5 || !/^Added test 5 at [\d.]+ ml, doubt removed \d+%$/.test(await say())) bad.push(`click add: ${(await st()).n} / ${await say()}`);
+  if ((await st()).n !== 5 || !/^Added test 5 at [\d.]+ ml, uncertainty minimization \d+%$/.test(await say())) bad.push(`click add: ${(await st()).n} / ${await say()}`);
   if ((await page.locator('#sandboxFig polygon.mm-added').count()) !== 1) bad.push('an added test is a diamond');
   // Typed add.
   await page.fill('#addMl', '12');
@@ -504,12 +504,12 @@ async function actModel(page, url) {
     if (w >= 1024 && (o.sandbox !== 3 || o.three !== 3)) bad.push(`${w} px: wide layout expected ${JSON.stringify(o)}`);
   }
   await page.setViewportSize({ width: 1280, height: 900 });
-  // prefers-reduced-motion: the doubt bar does not animate.
+  // prefers-reduced-motion: the uncertainty bar does not animate.
   const rctx = await page.context().browser().newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
   const rp = await rctx.newPage();
   await rp.goto(url, { waitUntil: 'networkidle' });
-  const tr = await rp.evaluate(() => getComputedStyle(document.getElementById('doubtFill')).transitionDuration);
-  if (tr !== '0s') bad.push(`reduced motion: the doubt bar still animates (${tr})`);
+  const tr = await rp.evaluate(() => getComputedStyle(document.getElementById('umFill')).transitionDuration);
+  if (tr !== '0s') bad.push(`reduced motion: the uncertainty bar still animates (${tr})`);
   await rctx.close();
   // 390 px: no sideways scroll, nothing under 11 px.
   await page.click('[data-design="lhs"]');

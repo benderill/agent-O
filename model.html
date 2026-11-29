@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Choose your model · Optimization Live</title>
-<meta name="description" content="Step 3: the surrogate model. Add tests and watch the doubt shrink, see the calculation, and try the length scale and noise.">
+<meta name="description" content="Step 3: the surrogate model. Add tests and watch the uncertainty shrink, see the calculation, and try the length scale and noise.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f5f85'/%3E%3Cpath d='M5 24 L12 10 L18 19 L27 6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -60,12 +60,13 @@
             <button type="submit" class="btn">Add</button>
           </form>
         </section>
-        <section class="controls-col doubt" aria-labelledby="hDoubt">
-          <h3 id="hDoubt">Doubt removed <strong id="doubtPct">0%</strong></h3>
-          <div class="doubt-bar" role="meter" id="doubtBar" aria-label="Doubt removed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%, goal 90%">
-            <div class="doubt-fill" id="doubtFill"></div><div class="doubt-goal" title="Goal: 90%"></div>
+        <section class="controls-col um" aria-labelledby="hUncertainty">
+          <h3 id="hUncertainty">Uncertainty minimization <strong id="umPct">0%</strong></h3>
+          <p class="visually-hidden" id="umWhat">The share of the starting uncertainty that the tests have removed.</p>
+          <div class="um-bar" role="meter" id="umBar" aria-label="Uncertainty minimization" aria-describedby="umWhat" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%, goal 90%">
+            <div class="um-fill" id="umFill"></div><div class="um-goal" title="Goal: 90%"></div>
           </div>
-          <p class="doubt-scale" aria-hidden="true"><span>0%</span><span>goal 90%</span></p>
+          <p class="um-scale" aria-hidden="true"><span>0%</span><span>goal 90%</span></p>
           <p class="card-line">Challenge: reach 90% with as few tests as you can.</p>
           <p class="card-line strong tests-used" id="testsUsed">Tests used: 0</p>
         </section>

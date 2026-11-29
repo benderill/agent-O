@@ -53,8 +53,8 @@ export function posteriorGrid({ ml, y, lengthscale = 0.25, noiseSd = 0, kernel =
   return { mean: pts.map((p) => p.mu), sd: pts.map((p) => p.sd), varHat: pts.map((p) => p.varHat) };
 }
 
-/** Doubt removed: 1 − the mean over GRID_U of the posterior sd in standardized units (prior sd 1). 0 below two tests. */
-export function doubtRemoved({ ml, y, lengthscale = 0.25, noiseSd = 0, kernel = 'matern52' }) {
+/** Uncertainty minimization: 1 − the mean over GRID_U of the posterior sd in standardized units (prior sd 1). 0 below two tests. */
+export function uncertaintyMinimization({ ml, y, lengthscale = 0.25, noiseSd = 0, kernel = 'matern52' }) {
   if (ml.length < 2) return 0;
   const g = posteriorGrid({ ml, y, lengthscale, noiseSd, kernel });
   return 1 - g.varHat.reduce((t, v) => t + Math.sqrt(v), 0) / g.varHat.length;
