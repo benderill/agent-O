@@ -89,3 +89,27 @@ tests.
 ## The thing I am least sure about
 
 **The layout of the acquisition figure's three panels.** "Below it three small panels, one per function, each … with a dashed line up to the top panel at that x" and "panels stack at 400 px" can mean three panels side by side under the model panel. I stacked them as full-width rows on the model's x axis, so the dashed lines really line up with the top panel's x. On a wide screen the figure is taller than a side-by-side row would be. If you meant side by side, the change is in the CSS grid and the panel SVG widths in `src/site/acq-figure.js`. The dashed lines would then only mark each panel's own axis.
+
+## Problems page (steps 1 and 2), rebuilt from the mockup
+
+`problems.html` now follows the board "Page: Problems (steps 1 and 2)". Steps S1 to S6 and every decision are in
+[problems-page-progress.md](problems-page-progress.md).
+
+- **Hero:** "Steps 1 and 2", "Problems", "Define your problem".
+- **Tab strip:** a white strip with a tablist of the three problems. Arrow keys, Home and End work, and `?problem=` keeps the choice. On narrow screens the strip scrolls sideways.
+- **Selected problem:** title, one line, and the vial strip (1, 3, 7, 15 and 30 ml and the target), drawn with the lab's color model. Planned problems keep the placeholder.
+- **Tile rows:** seven read-only "1 Define" tiles and three "2 Initialize" tiles, with values from the lab configuration. On narrow screens each row scrolls sideways.
+- **Method:** the prior drawn by `methodFigure(state)`: a flat mean, the band, and three fixed-seed Matérn 5/2 samples from the engine's kernel, above a flat EI. It comes with chips, the note, and a spoiler checkbox that adds the true curve. Until the box is ticked, nothing about the true curve is in the page.
+- **Bottom links:** "Open the lab" and the next step. A planned problem shows the sage band with "To come" tiles instead.
+- **`?step=`:** `?step=define` and `?step=initialize` highlight and scroll to their row.
+- **design.html** still uses the shared list ("open" mode) and links the dilution problem to the lab. This is checked in the browser and in a unit test.
+
+Screenshots: `site-problems-{1280,390}.png`, `site-problems-spoiler-*`, `site-problems-initialize-*` and
+`site-problems-planned-*` (`node scripts/site-shots.mjs --only problems`).
+
+**What I am least sure about: the Initialize "Prior" tile and the figure's caption disagree.** The brief asked for
+"Prior: Random" and the caption "the first tests are picked at random". But the lab starts every run from the same
+fixed spread (2, 25, 5 and 18 ml) unless "same starting points" is turned off, which gives a seeded Latin hypercube.
+The tile shows the lab's real default, "Fixed spread". The caption is kept word for word, as asked, so the two now
+disagree. One of them should change: either the caption becomes "so the first tests come from a fixed spread", or
+the lab's default changes.

@@ -48,6 +48,8 @@ const TOP = { title: 16, y0: 30, y1: 178, max: 40 };
 const BOT = { title: 226, y0: 238, y1: 330 };
 const px = (ml) => L0 + toU(ml) * (R0 - L0);
 const pyTop = (y) => TOP.y1 - (Math.max(0, Math.min(TOP.max, y)) / TOP.max) * (TOP.y1 - TOP.y0);
+/** Like pyTop without the clamp: the true curve leaves the panel at the top and is clipped there. */
+const pyRaw = (y) => TOP.y1 - (y / TOP.max) * (TOP.y1 - TOP.y0);
 const pts = (xs, ys, py) => xs.map((x, i) => `${px(x).toFixed(1)},${py(ys[i]).toFixed(1)}`).join(' ');
 const XT = [0, 2, 5, 10, 20, 30];
 
@@ -82,7 +84,8 @@ export function methodFigure({ tests = [], model = null, showTruth = false } = {
   let truth = '';
   if (showTruth) {
     const tw = DILUTION_LAB.targetVial.water;
-    truth = `<g class="mf-truth"><polyline class="mf-truth-line" points="${pts(xs, xs.map(trueDeltaE), pyTop)}"/>` +
+    truth = `<clipPath id="mfPlot"><rect x="${L0}" y="${TOP.y0}" width="${R0 - L0}" height="${TOP.y1 - TOP.y0}"/></clipPath>` +
+      `<g class="mf-truth"><polyline class="mf-truth-line" clip-path="url(#mfPlot)" points="${pts(xs, xs.map(trueDeltaE), pyRaw)}"/>` +
       `<circle class="mf-truth-min" cx="${px(tw).toFixed(1)}" cy="${pyTop(trueDeltaE(tw)).toFixed(1)}" r="5"/>` +
       `<text class="mf-tick" x="${(px(tw) + 8).toFixed(1)}" y="${pyTop(0) - 8}">true minimum, ${tw} ml</text></g>`;
   }

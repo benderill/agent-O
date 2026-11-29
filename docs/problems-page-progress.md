@@ -15,8 +15,8 @@ follow-up commit).
 | S2 | Vial strip (src/site/vial-strip.js) | 00b1642 | None. |
 | S3 | Define and Initialize tiles from DILUTION_LAB | 3429df0 | None. |
 | S4 | Method figure (src/site/method-figure.js), chips, spoiler | 141a9d5 | Only the prior is wired on the page; the posterior path is tested but not shown. |
-| S5 | Planned-problem band, bottom links, ?step=, narrow screens | (next commit) | None. |
-| S6 | design.html check, screenshots, report | | |
+| S5 | Planned-problem band, bottom links, ?step=, narrow screens | 0282d93 | None. |
+| S6 | design.html check, screenshots, report | (follow-up commit) | Decisions 6 and 13 are for you to confirm. |
 
 ## Decisions
 
@@ -37,3 +37,5 @@ follow-up commit).
 15. **The panel is no longer inside `.inner`**, so the planned band can run the full width like the mockup; each part wraps itself in `.inner`.
 16. **?step=** highlights the row heading (pale blue behind the heading plus a "You are here" tag, so not by color alone) and scrolls to it on the first load only. It stays when you change tabs; a planned problem has no rows, so nothing is highlighted there. Without ?step= nothing is highlighted and "Next" is step 2.
 17. **On screens under 700 px the Method figure keeps a 600 px width and scrolls inside its card** (a focusable region), because at 390 px its labels were about 6 px tall.
+18. **The spoiler curve is clipped to the plot**, not clamped: below 2 ml the true ΔE is above 40, so the dashed line leaves the panel at the top instead of running along its edge.
+19. **Screenshots** come from `node scripts/site-shots.mjs --only problems` (1280 and 390 px: default, spoiler on, ?step=initialize, a planned problem).

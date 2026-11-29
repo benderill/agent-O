@@ -14,6 +14,11 @@ const STATES = [
   { name: 'index', path: '', wait: 3500 }, // the robot loop mid-test
   { name: 'problems-define', path: 'problems.html?step=define' },
   { name: 'problems-selected', path: 'problems.html?problem=mixing' },
+  // The Problems page (docs/problems-page-progress.md), also at 390 px.
+  { name: 'problems', path: 'problems.html', widths: [1280, 390] },
+  { name: 'problems-spoiler', path: 'problems.html', widths: [1280, 390], act: (p) => p.check('#spoiler') },
+  { name: 'problems-initialize', path: 'problems.html?step=initialize', widths: [1280, 390] },
+  { name: 'problems-planned', path: 'problems.html?problem=tenD', widths: [1280, 390] },
   { name: 'design', path: 'design.html' },
   { name: 'model', path: 'model.html' },
   { name: 'acquisition', path: 'acquisition.html' },
@@ -23,9 +28,11 @@ const STATES = [
 await mkdir(out, { recursive: true });
 const server = await serve({ port: PORT, base: BASE });
 const browser = await chromium.launch();
-for (const width of [1280, 400]) {
+const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
+for (const width of [1280, 400, 390]) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1, isMobile: width < 500, hasTouch: width < 500 });
   for (const s of STATES) {
+    if (!(s.widths || [1280, 400]).includes(width) || (only && !s.name.startsWith(only))) continue;
     const page = await ctx.newPage();
     await page.goto(`http://localhost:${PORT}${BASE}${s.path}`, { waitUntil: 'networkidle' });
     if (s.act) await s.act(page);

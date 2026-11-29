@@ -179,3 +179,13 @@ test('S5: the Next line follows ?step=; both step headings exist for the built p
   const html = panelHtml(PROBLEMS[0], 'define');
   for (const t of Object.values(STEP_TARGETS)) assert.ok(html.includes(`<h3 id="${t.id}">`));
 });
+
+test('S6: design.html still lists the problems with the shared list and links the built one to its lab', async () => {
+  const { listHtml } = await import('../src/site/problem-list.js');
+  const page = read('src/site/design-page.js');
+  assert.ok(page.includes('mountProblemList(') && page.includes("{ mode: 'open' })"));
+  const html = listHtml('open');
+  assert.equal((html.match(/class="problem-item"/g) || []).length, 3);
+  assert.ok(html.includes('href="lab/dilution.html"'));
+  assert.ok(read('design.html').includes('src="src/site/design-page.js"'));
+});
