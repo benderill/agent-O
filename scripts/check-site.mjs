@@ -410,12 +410,12 @@ async function actModel(page, url) {
   if ((await st()).xs !== 9 || !(await page.locator('#sandboxFig .mm-readout').textContent()).startsWith('x* = 9.0 ml: μ')) bad.push('x* field and readout');
   // Controls change the model.
   const before = await page.locator('#sandboxFig .if-mean').getAttribute('points');
-  await page.locator('#lengthscale').fill('0.5');
-  if ((await page.locator('#sandboxFig .if-mean').getAttribute('points')) === before || (await page.locator('#lengthscaleVal').innerText()) !== '0.50') bad.push('ℓ slider');
+  await page.locator('#lengthscale2').fill('0.5');
+  if ((await page.locator('#sandboxFig .if-mean').getAttribute('points')) === before || (await page.locator('#lsLink').innerText()) !== 'ℓ = 0.50, change in section 3') bad.push('ℓ slider');
   if (!(await page.locator('#kernelFig').innerHTML()).includes('ℓ = 0.5<')) bad.push('the section 1 ℓ slider should move the ℓ marker in the similarity plot');
   await page.check('input[name="kernel"][value="rbf"]');
   await page.check('input[name="kernel"][value="matern52"]');
-  await page.locator('#lengthscale').fill('0.25');
+  await page.locator('#lengthscale2').fill('0.25');
   if (await page.locator('#sandboxFig .mm-truth').count()) bad.push('spoiler off: no true curve');
   await page.check('#showTruth');
   if (!(await page.locator('#sandboxFig .mm-truth').count())) bad.push('spoiler on: the true curve');
@@ -443,9 +443,9 @@ async function actModel(page, url) {
   if (!m || !r || Number(m[1]).toFixed(1) !== r[1] || Number(m[2]).toFixed(1) !== r[2]) bad.push(`box 7 "${box7}" vs readout "${readout}"`);
   const printed = (await page.locator('#printedText').innerText()).trim();
   if (!/->\s+\(-?\d+\.\d\d, \d+\.\d\d\)$/.test(printed)) bad.push(`printed (mu, sd) after: ${printed.split('\n').at(-1)}`);
-  await page.locator('#lengthscale').fill('0.4');
+  await page.locator('#lengthscale2').fill('0.4');
   if (!(await page.locator('#codeText').innerText()).startsWith('def posterior(u, y, x_star, l=0.40, noise_sd=0.0, verbose=True):')) bad.push('the signature follows ℓ');
-  await page.locator('#lengthscale').fill('0.25');
+  await page.locator('#lengthscale2').fill('0.25');
   await page.click('#undoLast');
   if ((await st()).n !== 4 || (await say()) !== 'Undid the last test' || !(await page.locator('#undoLast').isDisabled())) bad.push(`Undo: ${(await st()).n} / ${await say()}`);
   if ((await page.locator('.code-badge').count()) !== 7) bad.push('seven badges in the code');
@@ -456,7 +456,7 @@ async function actModel(page, url) {
   await page.click('#letDataChoose');
   const chosen = Number(/ℓ = ([\d.]+)/.exec(await page.locator('#lengthPlots [data-panel="chosen"] figcaption').innerText())[1]);
   if ((await page.evaluate(() => window.__model.state.lengthscale)) !== chosen || (await say()) !== `The data chose ℓ = ${chosen}. The sandbox now uses it.`) bad.push(`Let the data choose: ${await say()}`);
-  if ((await page.locator('#lengthscaleVal').innerText()) !== chosen.toFixed(2)) bad.push('the sandbox ℓ read-out follows');
+  if ((await page.locator('#lsLink').innerText()) !== `ℓ = ${chosen.toFixed(2)}, change in section 3`) bad.push('the dashboard ℓ link follows');
   await page.locator('#lengthscale2').fill('0.25');
   if ((await page.evaluate(() => window.__model.state.lengthscale)) !== 0.25) bad.push('the section 3 slider sets the sandbox ℓ');
   // F5: the quiz carousel, keyboard only: pick with the arrow keys and Space, check, then Next.
@@ -496,12 +496,12 @@ async function actModel(page, url) {
     await page.setViewportSize({ width: w, height: 900 });
     const o = await page.evaluate(() => {
       const cols = (sel) => getComputedStyle(document.querySelector(sel)).gridTemplateColumns.split(' ').length;
-      return { side: document.documentElement.scrollWidth - document.documentElement.clientWidth, sandbox: cols('.controls-card'), mech: cols('.mech-cols'), top: cols('.hyper-top'), three: cols('.three-plots'), two: cols('.two-plots'), quiz: cols('.quiz-top') };
+      return { side: document.documentElement.scrollWidth - document.documentElement.clientWidth, mech: cols('.mech-cols'), top: cols('.hyper-top'), three: cols('.three-plots'), two: cols('.two-plots'), quiz: cols('.quiz-top') };
     });
     if (o.side > 1) bad.push(`${w} px: the page scrolls sideways by ${o.side}px`);
-    const stacked = [o.sandbox, o.mech, o.top, o.three, o.two, o.quiz].every((c) => c === 1);
+    const stacked = [o.mech, o.top, o.three, o.two, o.quiz].every((c) => c === 1);
     if (w < 800 && !stacked) bad.push(`${w} px: every two-column block should stack ${JSON.stringify(o)}`);
-    if (w >= 1024 && (o.sandbox !== 3 || o.three !== 3)) bad.push(`${w} px: wide layout expected ${JSON.stringify(o)}`);
+    if (w >= 1024 && o.three !== 3) bad.push(`${w} px: wide layout expected ${JSON.stringify(o)}`);
   }
   await page.setViewportSize({ width: 1280, height: 900 });
   // prefers-reduced-motion: the uncertainty bar does not animate.

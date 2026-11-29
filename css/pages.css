@@ -341,13 +341,31 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 .model-main { padding-top: 8px; }
 .model-section { margin-top: 32px; }
 .model-section > h2 { margin: 0 0 14px; font-size: 26px; }
-.controls-card { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 28px; margin-top: 16px; }
-@media (max-width: 800px) { .controls-card { grid-template-columns: minmax(0, 1fr); } }
-.controls-col { min-width: 0; }
-.controls-col h3 { margin: 0 0 10px; font-size: 19px; }
-.controls-col + .controls-col { border-left: 1px solid var(--dove); padding-left: 24px; }
-@media (max-width: 800px) { .controls-col + .controls-col { border-left: 0; padding-left: 0; border-top: 1px solid var(--dove); padding-top: 14px; } }
-.tests-used { min-height: 1.6em; } /* the "Reached 90%" line keeps the same height, so nothing jumps */
+/* The compact dashboard under the sandbox: three rows (tests, meter, model). */
+.dash { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding: 12px 16px; }
+.dash-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0; }
+.dash-label { font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--navy); margin: 0; }
+.joined { display: inline-flex; flex-wrap: nowrap; }
+.joined .btn { border-radius: 0; }
+.joined .btn + .btn { margin-left: -1px; }
+.joined .btn:first-child { border-radius: 4px 0 0 4px; }
+.joined .btn:last-child { border-radius: 0 4px 4px 0; }
+.dash-add { margin: 0 0 0 auto; }
+.dash-meter { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+.dash-meter .um-bar { margin: 0; }
+.dash-right { font-size: 14px; color: var(--navy); white-space: nowrap; }
+.dash-model { border-top: 1px solid var(--dove); padding-top: 10px; }
+.dash-model .segmented { display: inline-flex; align-items: center; gap: 8px; }
+.dash-noise { flex-direction: row; align-items: center; gap: 8px; }
+.dash-noise input[type=range] { width: 120px; }
+.dash-model .xstar-field { flex-direction: row; align-items: center; gap: 8px; }
+.dash-model .xstar-field input { width: 84px; }
+.dash-ls { margin-left: auto; font-size: 14px; display: inline-block; padding: 11px 0; }
+@media (max-width: 560px) {
+  .dash-meter { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .dash-add { margin-left: 0; }
+  .dash-ls { margin-left: 0; }
+}
 .look-line { margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--navy); }
 .sandbox-plot .init-fig { background: var(--white); border: 1px solid var(--dove); padding: 8px; }
 .design-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -360,21 +378,16 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 .um-bar { position: relative; height: 16px; background: var(--field); border: 1px solid var(--line); border-radius: 3px; margin-top: 6px; }
 .um-fill { height: 100%; width: 0; background: var(--steel); border-radius: 2px; }
 .um-goal { position: absolute; left: 90%; top: -4px; bottom: -4px; border-left: 2px dashed var(--navy); }
-.um-scale { position: relative; height: 18px; font-size: 12px; margin-top: 2px; }
-.um-scale span { position: absolute; top: 0; white-space: nowrap; }
-.um-scale span:nth-child(1) { left: 0; }
-.um-scale span:nth-child(2) { left: 90%; transform: translateX(-50%); }
 @media (prefers-reduced-motion: no-preference) { .um-fill { transition: width 0.2s ease; } }
 .model-controls { display: flex; flex-direction: column; gap: 6px; }
 .model-controls .field { font-size: 14px; color: var(--navy); }
 .model-controls .field input[type=range] { min-height: 44px; }
 .segmented { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0; font-size: 14px; }
-.segmented legend { font-size: 14px; color: var(--navy); padding: 0; margin-bottom: 4px; width: 100%; }
 .segmented label { position: relative; }
 .segmented input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.segmented span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--steel); color: var(--steel); }
-.segmented label:first-of-type span { border-radius: 4px 0 0 4px; }
-.segmented label:last-of-type span { border-radius: 0 4px 4px 0; border-left: 0; }
+.segmented label span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--steel); color: var(--steel); }
+.segmented .joined label:first-child span { border-radius: 4px 0 0 4px; }
+.segmented .joined label:last-child span { border-radius: 0 4px 4px 0; border-left: 0; }
 .segmented input:checked + span { background: var(--steel); color: var(--white); font-weight: 600; }
 .segmented input:focus-visible + span { outline: 2px solid var(--navy); outline-offset: 2px; }
 .xstar-field input { min-height: 44px; width: 100px; padding: 0 10px; border: 1px solid var(--line); border-radius: 4px; font: inherit; color: var(--navy); }
@@ -499,3 +512,8 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 }
 @keyframes quiz-in-next { from { transform: translateX(48px); opacity: 0.2; } to { transform: none; opacity: 1; } }
 @keyframes quiz-in-back { from { transform: translateX(-48px); opacity: 0.2; } to { transform: none; opacity: 1; } }
+.dash .dash-label { font-size: 15px; font-weight: 600; margin: 0; }
+.dash h3.dash-label { font-family: var(--sans); }
+.dash .field { font-size: 14px; color: var(--navy); }
+.dash .field input[type=range] { min-height: 44px; }
+.dash .check { min-height: 44px; }

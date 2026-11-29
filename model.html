@@ -42,44 +42,39 @@
       <div class="sandbox-plot">
         <div class="init-fig click-fig" id="sandboxFig"></div>
         <p class="look-line" id="lookLine" hidden>The band is narrow near your tests and wide between them.</p>
-        <p class="note">Band: mean ± 2σ. <span id="axisNote"></span></p>
+        <p class="note">Or click the plot to add a test of your own. Band: mean ± 2σ. <span id="axisNote"></span></p>
       </div>
-      <div class="init-card controls-card">
-        <section class="controls-col" aria-labelledby="hYourTests">
-          <h3 id="hYourTests">Your tests</h3>
-          <div class="design-buttons">
-            <button type="button" class="btn" data-design="sobol">Start with 4 Sobol</button>
-            <button type="button" class="btn" data-design="lhs">Start with 4 Latin hypercube</button>
-            <button type="button" class="btn" data-design="random">Start with 4 random</button>
-            <button type="button" class="btn" id="clearTests">Clear tests</button>
+      <div class="init-card dash">
+        <section class="dash-row dash-tests" aria-labelledby="hYourTests">
+          <h3 id="hYourTests" class="visually-hidden">Your tests</h3>
+          <span class="dash-label" id="startLabel">Start with</span>
+          <div class="joined" role="group" aria-labelledby="startLabel">
+            <button type="button" class="btn" data-design="sobol" aria-label="Start with 4 Sobol tests">Sobol</button><button type="button" class="btn" data-design="lhs" aria-label="Start with 4 Latin hypercube tests">Latin hypercube</button><button type="button" class="btn" data-design="random" aria-label="Start with 4 random tests">Random</button>
           </div>
-          <p class="card-line">Or click the plot to add a test of your own.</p>
-          <form class="add-form" id="addForm">
+          <button type="button" class="btn" id="clearTests" aria-label="Clear tests">Clear</button>
+          <form class="add-form dash-add" id="addForm">
             <label for="addMl">Add a test at</label>
             <input type="number" id="addMl" min="0.1" max="29" step="0.1" inputmode="decimal"><span>ml</span>
             <button type="submit" class="btn">Add</button>
           </form>
         </section>
-        <section class="controls-col um" aria-labelledby="hUncertainty">
-          <h3 id="hUncertainty">Uncertainty minimization <strong id="umPct">0%</strong></h3>
+        <section class="dash-row dash-meter um" aria-labelledby="hUncertainty">
+          <h3 id="hUncertainty" class="dash-label">Uncertainty minimization <strong id="umPct">0%</strong></h3>
           <p class="visually-hidden" id="umWhat">The share of the starting uncertainty that the tests have removed.</p>
           <div class="um-bar" role="meter" id="umBar" aria-label="Uncertainty minimization" aria-describedby="umWhat" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%, goal 90%">
             <div class="um-fill" id="umFill"></div><div class="um-goal" title="Goal: 90%"></div>
           </div>
-          <p class="um-scale" aria-hidden="true"><span>0%</span><span>goal 90%</span></p>
-          <p class="card-line">Challenge: reach 90% with as few tests as you can.</p>
-          <p class="card-line strong tests-used" id="testsUsed">Tests used: 0</p>
+          <p class="dash-right">goal 90% · <span id="testsUsed">tests used 0</span></p>
         </section>
-        <section class="controls-col model-controls" aria-labelledby="hTheModel">
-          <h3 id="hTheModel">The model</h3>
-          <div class="field"><label for="lengthscale">Length scale ℓ: <output id="lengthscaleVal" for="lengthscale">0.25</output></label><input type="range" id="lengthscale" min="0.05" max="1" step="0.05" value="0.25"></div>
-          <fieldset class="segmented"><legend>Kernel</legend>
-            <label><input type="radio" name="kernel" value="matern52" checked><span>Matérn 5/2</span></label>
-            <label><input type="radio" name="kernel" value="rbf"><span>Gaussian</span></label>
-          </fieldset>
-          <div class="field"><label for="noiseSd">Noise sd: <output id="noiseSdVal" for="noiseSd">0</output></label><input type="range" id="noiseSd" min="0" max="5" step="0.5" value="0"></div>
-          <label class="check"><input type="checkbox" id="showTruth"> Show the true curve (spoiler)</label>
+        <section class="dash-row dash-model" aria-labelledby="hTheModel">
+          <h3 id="hTheModel" class="visually-hidden">The model</h3>
+          <div class="segmented" role="radiogroup" aria-labelledby="kernelLabel"><span class="dash-label" id="kernelLabel">Kernel</span>
+            <span class="joined"><label><input type="radio" name="kernel" value="matern52" checked><span>Matérn 5/2</span></label><label><input type="radio" name="kernel" value="rbf"><span>Gaussian</span></label></span>
+          </div>
+          <div class="field dash-noise"><label for="noiseSd">Noise sd <output id="noiseSdVal" for="noiseSd">0</output></label><input type="range" id="noiseSd" min="0" max="5" step="0.5" value="0"></div>
           <div class="field xstar-field"><label for="xStarIn">x* (ml)</label><input type="number" id="xStarIn" min="0.1" max="29" step="0.5" value="9" inputmode="decimal"></div>
+          <label class="check"><input type="checkbox" id="showTruth"> Show true curve</label>
+          <a class="dash-ls" id="lsLink" href="#lengthscale2">ℓ = 0.25, change in section 3</a>
         </section>
       </div>
     </section>

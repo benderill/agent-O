@@ -42,6 +42,7 @@ export function render() {
   $('umBar').setAttribute('aria-valuetext', `${d.percent}%, goal 90%`);
   $('testsUsed').textContent = d.line;
   $('xStarIn').value = String(state.xStar);
+  $('lsLink').textContent = `ℓ = ${Number(state.lengthscale).toFixed(2)}, change in section 3`;
   $('lookLine').hidden = !c.model; // shown once there is a model (two tests or more)
   if (focusAfter) {
     const el = focusAfter.kind === 'xstar' ? $('sandboxFig').querySelector('.mm-xstar') : $('sandboxFig').querySelector(`.mm-test[data-i="${focusAfter.i}"]`);
@@ -158,11 +159,6 @@ $('addForm').addEventListener('submit', (e) => {
   apply(add(state.tests, v), { added: true });
   $('addMl').value = '';
 });
-$('lengthscale').addEventListener('input', (e) => {
-  state.lengthscale = Number(e.target.value);
-  $('lengthscaleVal').textContent = state.lengthscale.toFixed(2);
-  render();
-});
 for (const r of document.querySelectorAll('input[name="kernel"]')) r.addEventListener('change', () => { state.kernel = r.value; render(); announce(`Kernel: ${r.value === 'rbf' ? 'Gaussian' : 'Matérn 5/2'}`); });
 $('noiseSd').addEventListener('input', (e) => {
   state.noiseSd = Number(e.target.value);
@@ -172,11 +168,9 @@ $('noiseSd').addEventListener('input', (e) => {
 $('showTruth').addEventListener('change', (e) => { state.showTruth = e.target.checked; render(); });
 $('xStarIn').addEventListener('change', (e) => { if (e.target.value !== '') setXStar(Number(e.target.value)); });
 
-/** Set the sandbox's ℓ from elsewhere on the page (section 3), keeping the slider in step. */
+/** Set ℓ for the whole page (the section 3 slider and "Let the data choose" are its only controls). */
 export function setLengthscale(l, message) {
   state.lengthscale = l;
-  $('lengthscale').value = String(l);
-  $('lengthscaleVal').textContent = Number(l).toFixed(2);
   render();
   announce(message);
 }

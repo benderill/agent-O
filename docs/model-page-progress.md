@@ -39,8 +39,8 @@ in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are lef
 
 | Step | What | Commit | Left over |
 | --- | --- | --- | --- |
-| G1 | "Doubt removed" becomes "Uncertainty minimization" | (next commit) | None. |
-| G2 | A compact dashboard under the section 1 plot | | |
+| G1 | "Doubt removed" becomes "Uncertainty minimization" | 524faa2 | None. |
+| G2 | A compact dashboard under the section 1 plot | (next commit) | Screenshots in G4. |
 | G3 | The length scale slider goes under the similarity plot | | |
 | G4 | Checks, screenshots and report | | |
 
@@ -99,3 +99,6 @@ Decisions made while building:
 46. **F6: screenshots** add the quiz mid-way (site-model-quiz, two answered, at question 3) and at the end (site-model-quiz-end, 4 of 5); site-model-picked shows the flowchart with its arrows next to the code. All at 1280 and 390 px.
 47. **F7: one line under the sandbox**, "The band is narrow near your tests and wide between them.", shown only while there is a model (two tests or more) and hidden otherwise; a text change and a visibility toggle, no new logic. The Model screenshots were retaken with it.
 48. **G1: the meter is "Uncertainty minimization"** everywhere on the Model page: the label, the meter's aria-label (with a hidden sentence, "The share of the starting uncertainty that the tests have removed.", tied by aria-describedby), the announcements ("Added test 5 at 12.0 ml, uncertainty minimization 83%") and the code names (`uncertaintyMinimization`, `uncertaintyState`, ids umPct, umBar, umFill, hUncertainty, classes um-*). The number and the 90% goal are unchanged. The quiz's first explanation keeps its word "doubt" ("so the doubt falls near 12 ml"): it is the first brief's Appendix B wording, not the meter's label. Earlier decisions below still say "doubt" because they record what was done then.
+49. **G2: the dashboard is three rows, 174 px tall at 1280** (was about 425): tests (Start with Sobol | Latin hypercube | Random, Clear, and Add a test at the right), the meter (label, bar with the 90% mark, "goal 90% · tests used n" at the right, which becomes "Reached 90% with n tests" at the goal), and the model (Kernel, Noise sd with a 120 px slider, x*, Show true curve, and the link "ℓ = 0.25, change in section 3" to the section 3 slider, updated live). The joined buttons keep their ids and data attributes; as their visible text is short, each has an aria-label ("Start with 4 Sobol tests", "Clear tests"). The "Your tests" and "The model" headings stay for screen readers only. The challenge sentence is gone everywhere.
+50. **G2: "Or click the plot to add a test of your own." moved into the note under the plot**, because the brief's row 1 has no place for it and it is the only visible hint that the plot takes clicks. The sandbox's own ℓ slider was removed here (the link replaces it), so section 3's slider is the page's only ℓ control from this step on; G3 moves it under the similarity plot.
+51. **G2: narrow screens**: the rows wrap; each joined group stays on one line; under 560 px the meter row is the label, the bar, then "goal 90% · tests used n" under it. No sideways scroll at 1280, 1024, 768 or 390 px (checked).

@@ -142,7 +142,7 @@ test('M4: the sandbox state: add, move, remove, design, clear, undo, the 12-test
   near(s.measure(9, 2, 2) - trueDeltaE(9), 2 * s.NOISE_DRAWS[2], 1e-12, 'scaled draw');
   assert.ok(s.measure(11, 0, 5) >= 0);
   assert.deepEqual(s.uncertaintyState(0.912, 5), { percent: 91, reached: true, line: 'Reached 90% with 5 tests' });
-  assert.deepEqual(s.uncertaintyState(0.5, 3), { percent: 50, reached: false, line: 'Tests used: 3' });
+  assert.deepEqual(s.uncertaintyState(0.5, 3), { percent: 50, reached: false, line: 'tests used 3' });
   assert.equal(s.MAX_TESTS, 12);
 });
 
@@ -153,8 +153,9 @@ test('M4: the page: hero, sandbox section, controls, live region, bridge, nav; n
   assert.ok(html.includes('A model starts with high-uncertainty, and as more tests are performed, uncertainty decreases.'));
   assert.equal((html.match(/<h1/g) || []).length, 1);
   assert.ok(html.includes('<h2 id="hSandbox">1 More tests, less uncertainty</h2>'));
-  for (const t of ['Start with 4 Sobol', 'Start with 4 Latin hypercube', 'Start with 4 random', 'Clear tests', 'Or click the plot to add a test of your own.', 'Challenge: reach 90% with as few tests as you can.', 'Show the true curve (spoiler)', 'Band: mean ± 2σ.']) assert.ok(html.includes(t), t);
-  assert.ok(html.includes('id="lengthscale" min="0.05" max="1" step="0.05" value="0.25"') && html.includes('id="noiseSd" min="0" max="5" step="0.5" value="0"'));
+  for (const t of ['aria-label="Start with 4 Sobol tests">Sobol<', 'aria-label="Start with 4 Latin hypercube tests">Latin hypercube<', 'aria-label="Start with 4 random tests">Random<', 'aria-label="Clear tests">Clear<', 'Or click the plot to add a test of your own.', 'Show true curve', 'Band: mean ± 2σ.']) assert.ok(html.includes(t), t);
+  assert.ok(!/challenge/i.test(html), 'the challenge sentence is gone');
+  assert.ok(html.includes('id="noiseSd" min="0" max="5" step="0.5" value="0"'));
   assert.ok(html.includes('id="modelStatus" aria-live="polite"'));
   assert.ok(!html.includes('Content to come') && !html.includes('placeholder'));
   assert.ok(html.includes('<a href="model.html" aria-current="page">Model</a>'));
