@@ -23,6 +23,9 @@ const STATES = [
   { name: 'initialize', path: 'initialize.html', widths: [1280, 390] },
   { name: 'initialize-picked', path: 'initialize.html', widths: [1280, 390], act: async (p) => { for (const [i, v] of ['1', '4', '12', '25'].entries()) { await p.fill(`#pickIn${i}`, v); await p.locator(`#pickIn${i}`).dispatchEvent('change'); } } },
   { name: 'initialize-six', path: 'initialize.html', widths: [1280, 390], act: (p) => p.locator('#nSlider').fill('6') },
+  // The Model page quiz: mid-way (two answered, at question 3) and at the end (4 of 5).
+  { name: 'model-quiz', path: 'model.html', widths: [1280, 390], wait: 500, act: async (p) => { for (const k of [0, 0]) { await p.locator('#quiz .quiz-slide:not([hidden]) input').nth(k).check(); await p.locator('#quiz .quiz-slide:not([hidden]) button').click(); await p.click('#quizNext'); } } },
+  { name: 'model-quiz-end', path: 'model.html', widths: [1280, 390], wait: 500, act: async (p) => { for (const k of [0, 0, 2, 0, 1]) { await p.locator('#quiz .quiz-slide:not([hidden]) input').nth(k).check(); await p.locator('#quiz .quiz-slide:not([hidden]) button').click(); await p.click('#quizNext'); } } },
   { name: 'design', path: 'design.html' },
   // The Model page (docs/model-page-progress.md): default, after Sobol and a test at 12 ml, after reaching 90%.
   { name: 'model', path: 'model.html', widths: [1280, 390] },

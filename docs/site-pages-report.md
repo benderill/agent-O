@@ -159,3 +159,14 @@ Screenshots: `site-model-{1280,390}.png`, `site-model-picked-*` (Sobol and a tes
 its blocks 1, 2, 3 (k*), 4 (Cholesky), 6/7 and 8; the flowchart numbers them 1, 2, 3 (Cholesky), 4 (k*), 5, 6, 7. The
 code window puts the flowchart's number in a badge on each block, so the block commented "Step 3" carries badge 4.
 That is accurate but may confuse a student; renumbering the Python comments (or the flowchart) would remove it.
+
+### Model page, review fixes (F1 to F7)
+
+- **Step numbers:** downloads/gp_posterior.py now runs its blocks in the flowchart's order, Step 1 to Step 7. Each code-window badge is the number in its block's own comment. Every printed number is unchanged.
+- **Section 1:** the plot spans the full width. From 601 px it is drawn 900 units wide so its text keeps its size. The controls sit under it in one card with three columns: Your tests, Doubt removed, The model.
+- **Section 2:** each flowchart box is level with its code block. Arrows join each step to the next, and a return arrow from step 7 into step 2 carries "A new test is added" and reads "add a test". The figure's text says "Seven steps in order. After step 7, a new test sends you back to step 2."
+- **Section 3:** the prior-samples card is gone. The similarity-against-distance plot now has its own card next to "The rule". The visible plain-text copies of the formulas are now for screen readers only. The too-long caption reads "It is stiff".
+- **Section 4:** the quiz is a carousel showing one question at a time, with dots, Back and Next, and a score slide with result dots and Try again.
+
+Screenshots: `site-model-{1280,390}.png`, `site-model-picked-*` (the flowchart with its arrows), `site-model-90-*`,
+`site-model-quiz-*` (mid-way) and `site-model-quiz-end-*` (4 of 5).
