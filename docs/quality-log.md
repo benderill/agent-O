@@ -72,3 +72,14 @@ Checkpoint P (site pages). Screenshots: `node scripts/site-shots.mjs` writes `do
 | Design (`design.html`) | 2 | 1: Playwright will not click an aria-disabled item (the check forces the click to prove it does not navigate). 2: passes. | None found. |
 | Model (`model.html`) | 2 | 1: the article was centred while the hero is left-aligned (aligned to the page edge). 2: passes. | Placeholders by design. |
 | Acquisition (`acquisition.html`) | 3 | 1: at 400 px the figure's labels were about 6 px tall (larger SVG text on phones). 2: "Water (ml)" touched the 15 tick (taller panel). 3: passes. | MathML looks slightly different in each browser; the plain-text line is the fallback. |
+
+## Lab simplified, S1 to S7 (2026-11-29)
+
+Screenshots: `node scripts/lab-shots.mjs` writes `docs/screenshots/lab-state-<state>-<1280|1024|768|390>.png`; `node scripts/compare-shots.mjs` writes `compare-<state>-<1280|400>.png`.
+
+| Page | Rounds | What changed between rounds | Remaining |
+| --- | --- | --- | --- |
+| Lab Run, tabs and length scale (S4, S5) | 2 | S4: a duplicate id hAcq (the column heading and the plot heading; the column's is now hAcqCol). S5: runCampaign ignored the length scale (passed through). | None seen at the four widths. |
+| Lab Run, layout (S6) | 2 | The status row put a list inside a paragraph (now a div). The Speed select wrapped the bench row at 1280 px (moved to the Lab heading). | The fixed note shows in every state (see open issues). |
+| Compare (S1 to S3, S7) | 1 | Rows Equipment, Search range, Reused tests and Tests per round removed; Length scale ℓ added; preset "exploration" renamed "margin". | None found. |
+| Keyboard only, 1280 and 390 px (S7) | 1 | Tab order: skip link, nav, tabs, Model tabs (arrows inside), Acquisition tabs and slider, noise, ℓ Auto/Manual, bench buttons, Show the answer, terminal, footer. Focus is visible on every stop; Cancel run's confirmation takes focus (Yes, cancel run), Keep running returns it to Cancel run and Yes to Start run. No sideways scroll. | None found. |

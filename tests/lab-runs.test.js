@@ -6,7 +6,7 @@ import { toRecord } from '../src/lab/dilution/record.js';
 import { createDilutionLab } from '../src/lab/dilution/lab.js';
 import { DILUTION_LAB } from '../src/lab/dilution/config.js';
 
-const KEY = 'optlive.dilution.runs.v1';
+const KEY = 'optlive.dilution.runs.v2';
 function fakeStorage(initial) {
   const data = new Map(initial == null ? [] : [[KEY, initial]]);
   return { getItem: (k) => (data.has(k) ? data.get(k) : null), setItem: (k, v) => data.set(k, String(v)), raw: () => data.get(KEY) };

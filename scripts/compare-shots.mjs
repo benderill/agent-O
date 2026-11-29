@@ -54,7 +54,7 @@ for (const name of wanted) {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(PAGE, { waitUntil: 'networkidle' });
-    await page.evaluate(() => localStorage.removeItem('optlive.dilution.runs.v1'));
+    await page.evaluate(() => localStorage.removeItem('optlive.dilution.runs.v2'));
     await page.reload({ waitUntil: 'networkidle' });
     try {
       await STATES[name](page);

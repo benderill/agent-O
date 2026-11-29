@@ -741,7 +741,7 @@ async function actLab(page, url) {
   if (!(await page.locator('#targetSw').evaluate((e) => e.style.background)).startsWith('rgb(')) bad.push('target swatch has no color');
   if ((await page.locator('#testOf').innerText()) !== 'Finished, 10 of 10') bad.push(`lab aside: ${await page.locator('#testOf').innerText()}`);
   // D2: Save to Compare, with damaged storage (starts empty) and with all three slots full.
-  const KEY = 'optlive.dilution.runs.v1';
+  const KEY = 'optlive.dilution.runs.v2';
   const finish = async () => {
     await page.click('[data-act="start"]');
     await page.waitForFunction(() => window.__lab.state === 'done', null, { timeout: 30000 });
@@ -777,7 +777,7 @@ async function actLab(page, url) {
 /** The Compare tab. Grows step by step (D4 to D9). */
 async function actCompare(page, url) {
   const bad = [];
-  const KEY = 'optlive.dilution.runs.v1';
+  const KEY = 'optlive.dilution.runs.v2';
   const slot = (s) => page.locator(`[data-slot="${s}"]`);
   const filled = async (s) => (await slot(s).getAttribute('data-filled')) === 'yes';
   await page.evaluate((k) => localStorage.removeItem(k), KEY);

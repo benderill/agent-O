@@ -19,7 +19,7 @@ test('dilution lab constants match the spec', () => {
   assert.deepEqual(C.startPoints.map((x) => [...x]), [[2], [25], [5], [18]]);
   assert.deepEqual({ ...C.targetVial }, { dye: 1, water: 11 });
   assert.equal(MAX_SAVED_RUNS, 3);
-  assert.equal(C.storageKey, 'optlive.dilution.runs.v1');
+  assert.equal(C.storageKey, 'optlive.dilution.runs.v2');
   assert.ok(Object.isFrozen(C) && Object.isFrozen(C.fixedStart));
 });
 

@@ -1,3 +1,5 @@
+> **Note (2026-11-29).** N2.1 to N3.3 (equipment, search range, start from earlier tests) and N5 (batches) were taken back by the lab simplification, steps S1 to S3 (lab-simplify-prompt.md, recorded in docs/next-build-progress.md). Why: together they made the Run tab long and hard to read on a phone for little teaching gain. The vial and pipette choice and the narrowed range taught the bench, not the optimizer. Warm start and batches were each one more concept on top of the model and the acquisition function. The lab now fixes them (water 0 to 30 ml searched in full, the fixed start, one test at a time) and adds the length scale ℓ instead. N4 (noise) stays. The text below is the original plan, kept as history.
+
 Next build: four features on the dilution lab, N2 to N5, in this order. Save this whole message as docs/next-build.md first and commit it. Do not start anything else (starting-design choices, multi-objective, categorical, Ax).
 
 WORKING MODE

@@ -38,9 +38,11 @@
       <table class="map">
         <thead><tr><th scope="col">In this site</th><th scope="col">In Ax</th></tr></thead>
         <tbody>
-          <tr><td>Water (ml), 0 to 30</td><td>A range parameter <code>water</code> with bounds 0 and 30</td></tr>
+          <tr><td>Water (ml), 0 to 30, searched in full (fixed by the bench)</td><td>A range parameter <code>water</code> with bounds 0 and 30</td></tr>
           <tr><td>Color difference ΔE, minimized</td><td>An objective <code>delta_e</code> with <code>minimize=True</code></td></tr>
-          <tr><td>Surrogate and acquisition picker</td><td>Chosen by Ax automatically: a few quasi-random (Sobol) trials, then a Gaussian process with BoTorch. You can override it.</td></tr>
+          <tr><td>The Model and Acquisition function tabs (margin ξ, uncertainty weight κ)</td><td>Chosen by Ax automatically: a few quasi-random (Sobol) trials, then a Gaussian process with BoTorch and its default acquisition function. You can override both. In BoTorch, margin ξ is not a parameter of its expected improvement; the uncertainty weight κ is the <code>beta</code> of <code>UpperConfidenceBound</code> (with κ = √β).</td></tr>
+          <tr><td>Length scale ℓ: Auto</td><td>Nothing to add: Ax fits the length scale to the data, as the lab does.</td></tr>
+          <tr><td>Length scale ℓ: Manual (for example 0.25)</td><td>Fix the kernel's length scale in a custom BoTorch model, for example <code>covar_module.base_kernel.lengthscale = 0.25</code> with the parameter frozen. The lab measures ℓ on water scaled to 0 to 1 (log1p).</td></tr>
           <tr><td>Mix budget (8)</td><td>Number of trials in the loop, <code>N_TRIALS = 8</code></td></tr>
           <tr><td>The pipette and camera</td><td><code>measure_delta_e(water)</code>. Here it is the same simulated color model as the site. In a real lab, replace it with your measurement.</td></tr>
         </tbody>

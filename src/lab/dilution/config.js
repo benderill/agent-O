@@ -18,5 +18,6 @@ export const DILUTION_LAB = Object.freeze({
   targetVial: Object.freeze({ dye: 1, water: TARGET_WATER_ML }),
   lowFraction: LOW_FRACTION,
   noiseFloor: 0, // a color distance is never below 0, also with measurement noise
-  storageKey: 'optlive.dilution.runs.v1',
+  // S7: v2 since the lab was simplified; runs saved under v1 (with equipment, range, reuse, batch) are ignored, not deleted.
+  storageKey: 'optlive.dilution.runs.v2',
 });

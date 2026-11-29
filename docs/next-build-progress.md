@@ -23,7 +23,7 @@ length scale setting (Auto or Manual); a new Run tab layout. Design: `docs/desig
 `docs/design/lab-tabs-board.png`. One commit per step ("lab: S<n> <title>"), wip commits ("lab: S<n> wip") when a
 step is half done; push when `npm test` and `npm run check` pass.
 
-**Now:** S7 (saved runs, Code tab, docs, report) is next. Half-finished work: none.
+**Now:** all of S1 to S7 are done. Half-finished work: none.
 
 | Step | What | State | Commit |
 | --- | --- | --- | --- |
@@ -33,8 +33,8 @@ step is half done; push when `npm test` and `npm run check` pass.
 | S3 | Remove the search range and the equipment | done | 83063f2 |
 | S4 | Tabs for the model and the acquisition function | done | 639a32d |
 | S5 | The length scale ℓ as a hyperparameter | done | ff96086 |
-| S6 | Layout of the Run tab | done | (next commit) |
-| S7 | Saved runs, Code tab, docs, report | next | |
+| S6 | Layout of the Run tab | done | 9c0b3b1 |
+| S7 | Saved runs, Code tab, docs, report | done | (next commit) |
 
 ### Simplify decisions
 
@@ -58,6 +58,10 @@ step is half done; push when `npm test` and `npm run check` pass.
 18. **S6: Start run after a finished run** first clears the finished run (as Start a new run does) and then starts; with full vials it shows the existing "Press Empty vials first" message.
 19. **S6: Step and Speed stay** (they belong to the robot scene, which is kept): Step appears in the bench row only while paused; the Speed select moved to the Lab heading, next to "Test n of 10", so the bench row matches the board.
 20. **S6: readouts** are larger: the status line at 17 px with 14 px progress dots and "Test n of 10" at its end, then cards for Mixed and Target (76 px swatches, role=img as before), Color distance and Best so far (44 px serif numbers with "lower is better" and "lowest color distance"; "lowest reading" under noise). Under noise a fifth card shows the model's pick (a 2 by 2 grid under 600 px). The noise slider's explanatory paragraph was removed (the Run column holds only the slider and the length scale control). Screenshots: `node scripts/lab-shots.mjs` now writes every state at 1280, 1024, 768 and 390 px (lab-state-<state>-<width>.png); the old 400 px files are gone.
+
+21. **S7: saved runs** use the key `optlive.dilution.runs.v2`. Runs under v1 stay in localStorage but are not read. No migration: a v1 record may carry a range or reused tests that the page no longer draws.
+22. **S7: "src/lab/dilution/script.js"** in the brief is the robot's action script for one test (move, dip, aspirate...). It never held equipment, range, batch or reuse text once S3 was done (the pipette's 5 ml limit is the bench's and stays), so nothing changed there or in tests/lab-script.test.js. The Code tab's text is ax/dilution.html. Its mapping had no rows for the removed features; it now names the tabs, margin ξ and uncertainty weight κ (with BoTorch's β), and the length scale (Auto: nothing to add; Manual: fix the kernel's length scale, for example 0.25).
+23. **S7: stale screenshots** removed: lab-state-reuse-1280.png, compare-reuse-*, compare-preset-exploration-* (now compare-preset-margin-*). compare-told-* stays (that preset is kept).
 
 ## Status (N2 to N5, finished)
 - Last completed step: Report.

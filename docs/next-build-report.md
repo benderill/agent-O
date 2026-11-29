@@ -128,3 +128,58 @@ N5.2 `3bb7637`, N5.3 `bd342f1`, N5.4 `eaf1ccc`.
 - **Run now cards are long** with all the new fields: Run now is 9 Tab stops below the surrogate select. A "More settings" disclosure would help.
 - **The Compare progress chart under noise** still plots raw readings (best seen). The table and the takeaway use the picks.
 - **The model's pick diamond** can sit under test points near the target.
+
+## Lab simplified (S1 to S7, 2026-11-29)
+
+The brief is lab-simplify-prompt.md. Steps and commits are in [next-build-progress.md](next-build-progress.md) ("Simplify (S1 to S7)"), and every decision is listed there. What the lab now does is in [lab-spec.md](lab-spec.md), "Run tab controls".
+
+**Removed.**
+- Equipment (vial size, smallest pipette volume).
+- Search range and "Suggest from my tests".
+- Start from earlier tests (warm start).
+- Batches (tests per round, kriging believer).
+- Their settings, engine options, record fields, Compare rows (Equipment, Search range, Reused tests, Tests per round), the R column and hollow reused marks, Run now fields, presets, terminal lines, tests and the screenshot states reuse and round.
+
+S1 was a revert of the four N5 commits. S2 and S3 were done by hand, because the N2 and N3 commits overlap the noise work.
+
+**Kept.**
+- The robot scene.
+- Measurement noise and "Tell the model about the noise".
+- The Compare tab with its saved runs, Save to Compare, the terminal and the Code tab.
+- The Optimizer's `initData` option, which the site pages use.
+
+**Fixed instead.**
+- Water from 0 to 30 ml, searched in full.
+- Reservoirs of 20 ml of dye and 120 ml of water.
+- The starting design [2, 25, 5, 18] ml.
+- 10 tests, with 1 ml of dye per test.
+
+With these values the lab again reproduces the runs recorded before N2 exactly.
+
+**New.**
+- Model and Acquisition function tabs (ARIA tabs).
+- The neutral names "Margin ξ" and "Uncertainty weight κ", with no exploration wording in the lab. The preset is now "Compare margin ξ".
+- The length scale ℓ, Auto | Manual. It goes through the Optimizer to the GP, and into the record and a Compare row. The surrogate plot has a caption, and the terminal's fit line prints the ℓ used.
+- A Bench controls block with Add dye, Add water, Empty vials, Start run, Pause and Cancel run, and the note "Fixed by the bench".
+- Larger readouts.
+- The saved-runs key is now `optlive.dilution.runs.v2`; v1 runs are ignored, not deleted.
+- The Code tab maps the tabs, ξ, κ and ℓ to Ax and BoTorch.
+
+**Checks.**
+- `npm test` passes.
+- The full browser check (`npm run check`) passes at 1280, 1024, 768 and 390 px: no sideways scroll, targets of 44 px, and the tabs, length scale, bench buttons and cancel confirmation exercised.
+- A keyboard-only pass was done at 1280 and 390 px.
+
+**Screenshots (docs/screenshots).** Each state is saved as `lab-state-<state>-{1280,1024,768,390}.png`. The states are:
+- idle, random, midtest, midrun, step, confirm, waiting
+- after4, after7, finished, saved, noise
+
+Compare screenshots are `compare-{empty,one,two,three,preset-surrogates,preset-acquisitions,preset-margin}-{1280,400}.png`. The board images the layout follows are `docs/design/lab-run-board.png` and `docs/design/lab-tabs-board.png`.
+
+**Open items.**
+- Old v1 runs are not migrated.
+- Manual ℓ is not in the Ax notebook.
+- The fixed note repeats in every state.
+- CI on Node 22 still fails the baselines by the last digit.
+
+See [open-issues.md](open-issues.md), "Lab simplified".

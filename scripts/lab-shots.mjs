@@ -86,7 +86,7 @@ const STATES = {
     await page.check('#showAnswer');
   },
   saved: async (page) => {
-    await page.evaluate(() => localStorage.removeItem('optlive.dilution.runs.v1'));
+    await page.evaluate(() => localStorage.removeItem('optlive.dilution.runs.v2'));
     await startAndPauseAfter(page, null);
     await page.click('[data-act="save"]');
   },

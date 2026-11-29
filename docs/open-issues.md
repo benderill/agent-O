@@ -1,5 +1,12 @@
 # Open issues
 
+## Lab simplified (S1 to S7, 2026-11-29)
+- **Removed:** equipment, search range, warm start, batches (see docs/lab-spec.md, "Run tab controls"). The N2, N3 and N5 entries below are history. They no longer describe the lab.
+- **Old saved runs** are kept in localStorage under `optlive.dilution.runs.v1` but not read (the key is now v2). A visitor who had runs saved sees an empty Compare tab once. No migration was written, because a v1 record could carry a range or reused tests that the page can no longer draw.
+- **Manual ℓ in Ax.** The Code tab says how to fix the length scale in BoTorch, but the generated notebook keeps Ax's fitted default. Adding a Manual variant to the notebook would need a custom model in the script (not done).
+- **The fixed note repeats** the bench facts in every state. It is short, but a returning visitor may find it redundant; it could fold after the first run.
+- **CI on Node 22** still fails the three baseline comparisons by the last digit (see below). Not changed here.
+
 ## Lab: dilution (L0 summary, 2026-11-28)
 
 Baseline at L0: `npm test` 41 of 41 passed; `npm run check` passed (the lesson's known layout issues only, below).
@@ -34,7 +41,7 @@ Supply check on proposals (decided 2026-11-28, tell the owner):
 - **Updates while waiting.** After an addition the engine checks again and sends a new `short` only when the numbers change, so the banner updates and the terminal does not repeat itself. Enough sends `supplied`.
 - **Starting tests checked once.** The four starting tests are checked together before test 1; tests 2 to 4 then get the per-test check only.
 - **The gauge word** names the proposal: "Too little for the starting tests" or "Too little for the next test".
-- **Open for G6 (batches).** A proposal that needs more than a reservoir holds can never run. Today it cannot happen (four starts of at most 30 ml need at most 120 ml, the water capacity), but a batch round could; G6 should cap the round or say so.
+- **(Obsolete since S1: batches were removed.) Open for G6 (batches).** A proposal that needs more than a reservoir holds can never run. Today it cannot happen (four starts of at most 30 ml need at most 120 ml, the water capacity), but a batch round could; G6 should cap the round or say so.
 
 Pipette volume limit (2026-11-28):
 - **Animation time grows with the trips.** The pipette holds 5 ml, so a test takes 1 dye trip plus ceil(water / 5) water trips: up to 7 trips for 30 ml, against 2 before. The scene (checkpoint C) will play every trip, so a test with a lot of water takes noticeably longer to watch. Speed per action, or a shorter move between trips, may be needed.
@@ -46,7 +53,7 @@ Compare tab (Part 4, 2026-11-28):
 - **Use a saved lab run (question).** Saved lab runs already sit in slots (D1 keeps at most three runs). The select in a slot therefore lists lab runs in the other slots and moves the chosen one into this slot, swapping with what is there. If the intent was a separate archive of lab runs beyond the three slots, D1 needs more storage; say so.
 - **No View in Lab, no same-start checkbox.** Part 4 lists the slot controls; the board's View in Lab and the same-starting-points checkbox are not in it, so they are not built (the checkbox belongs to the starting-design work, S).
 - **Progress chart on a log scale.** The differences that matter are below 2 (0.06, 0.21, 1.4); on a linear 0 to 40 axis they would sit in the bottom few pixels. The axis says "log scale".
-- **The exploration preset ties.** With xi 0.01, 0.1 and 0.5 all three first get below 2 at test 5 (the first model pick is near 10 ml for all), so the sentence reads "All three got below 2 at test 5." The runs differ a lot afterwards (best 0.21, 1.52 and 0.62; xi = 0.5 spends four tests at almost 0 ml). The summary table shows it; the sentence rule could add the best value when runs tie.
+- **The margin ξ preset ties** (was "exploration", renamed in S4). With xi 0.01, 0.1 and 0.5 all three first get below 2 at test 5 (the first model pick is near 10 ml for all), so the sentence reads "All three got below 2 at test 5." The runs differ a lot afterwards (best 0.21, 1.52 and 0.62; xi = 0.5 spends four tests at almost 0 ml). The summary table shows it; the sentence rule could add the best value when runs tie.
 - **A proposal that needs more than a full reservoir** can never run. The page cannot reach it with the dilution capacities, but a headless campaign now stops at once with "The run cannot go on: ... Even a full reservoir is not enough." instead of waiting forever. The engine itself still just waits (see the G6 note above).
 
 Robot animation (Checkpoint C, 2026-11-28):
@@ -80,7 +87,7 @@ Next build, N2 to N5 (decided while working; also in docs/next-build-progress.md
 - **N4.5: a noise-free run's answer in a mixed comparison** is the water of its lowest reading (its readings are exact). Answers are scored by the true color distance at that water, which only the page knows (like "Show the answer").
 - **N4.5: the progress chart still plots readings** (best seen). Under noise those can dip below what the model believes; the takeaway and the table use the picks.
 - **N4 report (scripts/noise-report.mjs, tested).** Noise sd 1.5, seeds 1 to 20, GP RBF + EI, default equipment. Distance of the model's pick from 11 ml: median 0.40 ml told, 0.78 ml not told (worst 1.20 ml against 7.99 ml). True color distance at the pick: median 0.55 told, 0.98 not told. The lowest reading's water: median 0.40 ml told, 0.61 ml not told.
-- **Run now cards are long**: with range, reuse, noise, seed and the toggle, Run now is 9 Tab stops below the surrogate select. A "More settings" disclosure could fold the N3/N4 fields.
+- **(Mostly resolved by S2 and S3, which removed range and reuse.) Run now cards are long**: with range, reuse, noise, seed and the toggle, Run now is 9 Tab stops below the surrogate select. A "More settings" disclosure could fold the N3/N4 fields.
 - **N5.1: rounds include the starting tests.** The plan's "10 = 3+3+3+1" is read literally: the rounds split all ten tests, so with 3 per round the fixed start fills round 1 (tests 1 to 3) and the first slot of round 2 (test 4), whose other two tests are model picks made from three data points. The alternative (the four starting tests first, then rounds over six) would give 4, 3, 3.
 - **N5.2: a minimum spacing in a round.** With a confident model the believer's EI collapses next to a believed point but still peaks right beside it (after six tests the three picks were 0.1 ml apart: 11.7, 11.8 and 11.6 ml). Besides the believer, a believed point now rules out candidates within 0.02 of the unit axis (about 0.3 ml near 11 ml), so a round makes three distinct vials. The believer also lowers EI's reference value to the believed means, as the method does.
 - **N5.3: fits per round.** "Not refit between tests of a round" is tested by counting fits to real data: batch 3 makes 3 (rounds 2 to 4), batch 2 makes 4 (rounds 2 to 5), batch 1 refits after every test. Inside a round the plots ask the model again and get the frozen one.
