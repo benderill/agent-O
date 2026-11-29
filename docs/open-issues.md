@@ -99,6 +99,9 @@ Next build, N2 to N5 (decided while working; also in docs/next-build-progress.md
 - **P5: the problem list needs JavaScript.** It is drawn from `PROBLEMS` in `src/site/site.js` so both pages share one component; without JavaScript the pages say so.
 - **P5: planned problems on the Design page are focusable** (`role="link" aria-disabled="true" tabindex="0"`) so the visual follows keyboard focus as well as hover.
 - **CI has been red since N2.2 on Node 22 only** (before Checkpoint P): `lab-bounds`, `lab-batch` and `lab-noise` compare runs with the recorded baseline exactly, and Node 22 differs in the last digit (1.139255279005256 against 1.1392552790052586). Node 18 and 20 and the local Node 26 pass. A tolerance of 1e-9 in those three comparisons would fix it; it was left because it is lab test code outside Checkpoint P.
+- **P7: the acquisition figure runs on 0 to 30 ml**, the problem's own range, not the lab's default 0.1 to 29 ml; the starting tests are written for 0 to 30 ml.
+- **P7: score panels are stacked under the model panel**, sharing its x axis, so the dashed pick lines line up; "three small panels below it" was read as three rows.
+- **P7: MathML rendering differs between browsers**; each formula also has a plain-text line.
 
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 

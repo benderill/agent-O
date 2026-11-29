@@ -6,9 +6,9 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 
 ## Status
 
-- Last completed step: P6.
+- Last completed step: P7.
 - Step in progress: none.
-- Next action: P7, `acquisition.html`: lead, EI/PI/UCB sections with MathML (aria-label in words, plain-text line), the live figure built with src/surrogates/gp.js and src/acquisition/index.js on the dilution curve with tests [2, 25, 5, 18] and Matérn 5/2, ξ and κ sliders, "Run the next test" per function, Reset, generated sentences and the "Next test at" table; links; tests. Then set STEPS[acquisition].ready, add Acquisition to every nav, link card 4, and update the Model page's Next line.
+- Next action: P8, the quality loop and docs: screenshots at 1280 and 400 px of index, problems (define and with a selected problem), design, model, acquisition (initial and after one "Run the next test") into docs/screenshots; update README (page list and SITE_URL), docs/architecture.md (site map), open-issues.md and quality-log.md; write docs/site-pages-report.md.
 
 ## Steps
 
@@ -20,8 +20,8 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 | P4 | Robot loop visual | done |
 | P5 | Problems and Design pages | done |
 | P6 | Model page | done |
-| P7 | Acquisition page | next |
-| P8 | Quality loop and docs | |
+| P7 | Acquisition page | done |
+| P8 | Quality loop and docs | next |
 
 ## How to continue in a fresh session
 
@@ -58,3 +58,9 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 22. **The list is drawn by JavaScript** from `PROBLEMS`, so there is one list component for both pages; without JavaScript the pages say the list needs it.
 23. **Model page "Next" is static HTML** (no script on the page); a test keeps it equal to `nextStepHtml(3)`, so P7 must turn it into a link.
 24. **Every placeholder on the Model page carries the "Content to come" tag**, the lead, both paragraphs and both figures; each says what the real content will be.
+25. **The figure uses the problem's own 0 to 30 ml** (`src/problems/dilution.js`, the log1p axis the lab uses) rather than the lab's default 0.1 to 29 ml equipment range, because the starting tests 2, 25, 5 and 18 ml are written for 0 to 30 ml and the figure should not load the lab engine.
+26. **The figure calls the GP and the scores directly** (`getSurrogate('gp-matern').fit`, `getAcquisition(id).score`) on the optimizer's 401-point grid and skips tested points as the optimizer does. A test checks its three picks against `Optimizer.propose()` with the same data for four ξ/κ settings over three added tests.
+27. **The sentences do not recompute any formula**: EI's says how many model sd the mean is below or above the best (without ξ), PI's quotes the PI score as a percentage, UCB's quotes −score (= μ − κσ).
+28. **"The maximum marked, and a dashed line up to the top panel"**: the three score panels sit under the model panel on the same x axis (full width, not side by side), so each pick's dashed line continues in the model panel, labelled EI, PI or UCB. The controls and sentences are in a column on the right; at 400 px everything stacks.
+29. **One run adds the true value at that function's pick for everyone**: the data are shared, so after "Run the next test with PI" all three panels show the refit model.
+30. **MathML is hand-written**, five formulas, each with an aria-label in words and a plain-text `<code>` line under it.

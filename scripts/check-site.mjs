@@ -38,6 +38,7 @@ const PAGES = [
   { name: 'problems-selected', path: 'problems.html?problem=mixing' },
   { name: 'design', path: 'design.html', act: actDesign },
   { name: 'model', path: 'model.html' },
+  { name: 'acquisition', path: 'acquisition.html', act: actAcquisition },
   { name: 'lesson', path: 'lessons/surrogate-acquisition.html', layoutKnown: true }, // see docs/open-issues.md
   { name: 'ax-dilution', path: 'ax/dilution.html', act: actAx },
   { name: 'lab-run', path: 'lab/dilution.html', act: actLab },
@@ -192,6 +193,41 @@ async function actDesign(page) {
   await page.click('.problem-item[data-id="dilution"]');
   await page.waitForLoadState('networkidle');
   if (!page.url().endsWith('lab/dilution.html')) bad.push(`the dilution item should open the lab (${page.url()})`);
+  return bad;
+}
+
+/** acquisition.html: the figure draws, the sliders move the picks, Run adds a test, Reset, the keyboard, 400 px. */
+async function actAcquisition(page, url) {
+  const bad = [];
+  const next = () => page.$$eval('#next-ei, #next-pi, #next-ucb', (els) => els.map((e) => e.textContent));
+  const dots = () => page.locator('#modelPanel circle.pt').count();
+  if ((await dots()) !== 4) bad.push(`expected 4 tested points, found ${await dots()}`);
+  if ((await next()).join() !== '10.8 ml,16.7 ml,10.0 ml') bad.push(`next tests: ${await next()}`);
+  for (const id of ['ei', 'pi', 'ucb']) if (!(await page.locator(`#say-${id}`).innerText()).includes(' picks ')) bad.push(`sentence for ${id}`);
+  // Keyboard: focus ξ, End sets 0.5; PI then leaves 16.7 ml.
+  await page.focus('#xi');
+  await page.keyboard.press('End');
+  if ((await page.locator('#xiVal').innerText()) !== '0.50') bad.push('ξ read-out should show 0.50 after End');
+  if ((await next())[1] === '16.7 ml') bad.push('moving ξ should move the PI pick');
+  await page.locator('#kappa').fill('0');
+  await page.locator('#kappa').dispatchEvent('input');
+  if ((await page.locator('#kappaVal').innerText()) !== '0.0') bad.push('κ read-out');
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.click('#run-ei');
+  if ((await dots()) !== 5) bad.push('Run the next test with EI should add a point');
+  if (!(await page.locator('#figStatus').innerText()).startsWith('Test 5 at 10.8 ml')) bad.push(`status: ${await page.locator('#figStatus').innerText()}`);
+  if (!(await page.locator('#testCount').innerText()).startsWith('5 tests')) bad.push('test count');
+  if (shots) await page.screenshot({ path: `${shotsDir}acquisition-after-run-1280.png`, fullPage: true });
+  await page.click('#reset');
+  if ((await dots()) !== 4) bad.push('Reset should go back to 4 points');
+  const small = await page.$$eval('.acq-fig button, .acq-fig input', (els) => els.filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.id));
+  if (small.length) bad.push(`targets under 44 px: ${small}`);
+  await page.setViewportSize({ width: 400, height: 860 });
+  const o = await page.evaluate(() => ({ side: document.documentElement.scrollWidth - document.documentElement.clientWidth, cols: getComputedStyle(document.querySelector('.acq-fig')).gridTemplateColumns.split(' ').length }));
+  if (o.side > 1 || o.cols !== 1) bad.push(`400 px: sideways ${o.side}px, ${o.cols} columns`);
+  await page.click('#run-pi');
+  if (shots) await page.screenshot({ path: `${shotsDir}acquisition-after-run-400.png`, fullPage: true });
+  await page.setViewportSize({ width: 1280, height: 900 });
   return bad;
 }
 

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Choose your acquisition function · Optimization Live</title>
+<meta name="description" content="Step 4: expected improvement, probability of improvement and the upper confidence bound, with a live figure.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f5f85'/%3E%3Cpath d='M5 24 L12 10 L18 19 L27 6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="./">Optimization Live</a>
+    <nav class="nav" aria-label="Site">
+      <a href="problems.html">Problems</a>
+      <a href="model.html">Model</a>
+      <a href="acquisition.html" aria-current="page">Acquisition</a>
+      <a href="lab/dilution.html">Lab</a>
+      <a href="ax/dilution.html">Take it to Ax</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="inner">
+      <p class="step-label">Step 4</p>
+      <h1>Choose your acquisition function</h1>
+      <p>At every candidate setting <i>x</i>, the model gives a predicted value μ(<i>x</i>) and an uncertainty σ(<i>x</i>). The acquisition function turns these two numbers into one score per setting, and the next test is the setting with the highest score.</p>
+    </div>
+  </section>
+
+  <article class="inner prose acq-page">
+    <section aria-labelledby="hRule">
+      <h2 id="hRule" class="visually-hidden">The rule</h2>
+      <div class="formula">
+        <math display="block" aria-label="x next equals the x that maximizes alpha of x">
+          <mrow><msub><mi>x</mi><mtext>next</mtext></msub><mo>=</mo><munder><mo movablelimits="false">argmax</mo><mi>x</mi></munder><mi>α</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow>
+        </math>
+        <p class="formula-text"><code>x_next = argmax α(x)</code></p>
+      </div>
+      <p>All problems here are minimized: lower is better. <i>y</i>* is the lowest value measured so far. EI and PI both use how far a setting is predicted to beat <i>y</i>*, measured in units of its uncertainty:</p>
+      <div class="formula">
+        <math display="block" aria-label="z of x equals y star minus mu of x minus xi, all divided by sigma of x">
+          <mrow><mi>z</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msup><mi>y</mi><mo>*</mo></msup><mo>−</mo><mi>μ</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>−</mo><mi>ξ</mi></mrow><mrow><mi>σ</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow>
+        </math>
+        <p class="formula-text"><code>z(x) = (y* − μ(x) − ξ) / σ(x)</code></p>
+      </div>
+      <p>Φ is the standard normal cumulative distribution and φ its density.</p>
+    </section>
+
+    <section aria-labelledby="hEI" class="acq-def" id="ei">
+      <h2 id="hEI">Expected improvement (EI)</h2>
+      <p>EI scores a setting by how much better than <i>y</i>* it is expected to be.</p>
+      <div class="formula">
+        <math display="block" aria-label="E I of x equals y star minus mu of x minus xi, times capital phi of z of x, plus sigma of x times small phi of z of x">
+          <mrow><mtext>EI</mtext><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><msup><mi>y</mi><mo>*</mo></msup><mo>−</mo><mi>μ</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>−</mo><mi>ξ</mi><mo stretchy="false">)</mo><mo>·</mo><mi>Φ</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>+</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>·</mo><mi>φ</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow>
+        </math>
+        <p class="formula-text"><code>EI(x) = (y* − μ(x) − ξ)·Φ(z(x)) + σ(x)·φ(z(x))</code></p>
+      </div>
+      <dl class="symbols">
+        <dt>Symbols</dt><dd>μ(<i>x</i>) and σ(<i>x</i>): the model's prediction and uncertainty; <i>y</i>*: the best so far; ξ: a margin to beat; Φ and φ as above.</dd>
+        <dt>Prefers</dt><dd>Settings that could give a large gain: a low prediction, or a wide band where the true value could be far below <i>y</i>*.</dd>
+        <dt>Setting</dt><dd>ξ (default 0.01). A larger ξ asks for a bigger gain, which pushes the pick toward unexplored settings.</dd>
+      </dl>
+    </section>
+
+    <section aria-labelledby="hPI" class="acq-def" id="pi">
+      <h2 id="hPI">Probability of improvement (PI)</h2>
+      <p>PI scores a setting by the chance that it beats <i>y</i>*, however small the gain.</p>
+      <div class="formula">
+        <math display="block" aria-label="P I of x equals capital phi of z of x">
+          <mrow><mtext>PI</mtext><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>Φ</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow>
+        </math>
+        <p class="formula-text"><code>PI(x) = Φ(z(x))</code></p>
+      </div>
+      <dl class="symbols">
+        <dt>Symbols</dt><dd>Φ: the standard normal cumulative distribution; <i>z</i>(<i>x</i>) as above.</dd>
+        <dt>Prefers</dt><dd>Safe settings close to the current best, where a small gain is likely.</dd>
+        <dt>Setting</dt><dd>ξ (default 0.01). A larger ξ counts only gains bigger than ξ, so PI looks further away.</dd>
+      </dl>
+    </section>
+
+    <section aria-labelledby="hUCB" class="acq-def" id="ucb">
+      <h2 id="hUCB">Upper confidence bound (UCB)</h2>
+      <p>UCB scores a setting by an optimistic guess: the prediction, improved by κ times the uncertainty.</p>
+      <div class="formula">
+        <math display="block" aria-label="U C B of x equals minus mu of x plus kappa times sigma of x">
+          <mrow><mtext>UCB</mtext><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mi>μ</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>+</mo><mi>κ</mi><mo>·</mo><mi>σ</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow>
+        </math>
+        <p class="formula-text"><code>UCB(x) = −μ(x) + κ·σ(x)</code></p>
+      </div>
+      <dl class="symbols">
+        <dt>Symbols</dt><dd>κ: how much the uncertainty counts. Because we minimize, the score uses −μ(<i>x</i>): picking the highest UCB is the same as picking the smallest lower confidence bound μ(<i>x</i>) − κσ(<i>x</i>).</dd>
+        <dt>Prefers</dt><dd>With a small κ, the lowest prediction; with a large κ, the widest band.</dd>
+        <dt>Setting</dt><dd>κ (default 2).</dd>
+      </dl>
+    </section>
+
+    <p class="note units-note">ξ is in units of the spread (standard deviation) of the measured values, so the same ξ works on any problem. κ is a plain multiplier. A larger ξ or κ rewards exploring more.</p>
+  </article>
+
+  <section class="inner acq-figure-sec" aria-labelledby="hFig" id="figure">
+    <h2 id="hFig">How each one picks the next point</h2>
+    <p class="fig-lead">The dilution problem after the four starting tests (2, 25, 5 and 18 ml of water), with a Gaussian process (Matérn 5/2). The numbers come from the same code the lab runs.</p>
+    <div class="acq-fig" role="group" aria-labelledby="hFig" aria-describedby="say-ei say-pi say-ucb">
+      <div class="fig-panel" id="modelPanel"></div>
+      <div class="fig-side">
+        <p class="fig-key"><span class="key-mean"></span>Model mean <span class="key-band"></span>Band (±2σ) <span class="key-pt"></span>Tests <span class="key-best"></span>Best so far <i>y</i>*</p>
+        <div class="field"><label for="xi">ξ for EI and PI: <output id="xiVal" for="xi">0.01</output></label><input type="range" id="xi" min="0" max="0.5" step="0.01" value="0.01"></div>
+        <div class="field"><label for="kappa">κ for UCB: <output id="kappaVal" for="kappa">2.0</output></label><input type="range" id="kappa" min="0" max="4" step="0.1" value="2"></div>
+        <p class="fig-count"><span id="testCount">4 tests so far</span> <button type="button" class="btn" id="reset">Reset</button></p>
+      </div>
+      <div class="fig-panel" id="panel-ei"></div>
+      <div class="fig-side"><h3>EI</h3><p id="say-ei"></p><button type="button" class="btn primary" id="run-ei">Run the next test with EI</button></div>
+      <div class="fig-panel" id="panel-pi"></div>
+      <div class="fig-side"><h3>PI</h3><p id="say-pi"></p><button type="button" class="btn" id="run-pi">Run the next test with PI</button></div>
+      <div class="fig-panel" id="panel-ucb"></div>
+      <div class="fig-side"><h3>UCB</h3><p id="say-ucb"></p><button type="button" class="btn" id="run-ucb">Run the next test with UCB</button></div>
+    </div>
+    <p class="visually-hidden" id="figStatus" role="status"></p>
+    <table class="next-table">
+      <caption>Next test at</caption>
+      <thead><tr><th scope="col">EI</th><th scope="col">PI</th><th scope="col">UCB</th></tr></thead>
+      <tbody><tr><td id="next-ei"></td><td id="next-pi"></td><td id="next-ucb"></td></tr></tbody>
+    </table>
+    <noscript><p class="note">The figure needs JavaScript.</p></noscript>
+  </section>
+
+  <section class="inner prose" aria-labelledby="hMove">
+    <h2 id="hMove">What changes when you move ξ and κ</h2>
+    <p>Raise ξ and EI and PI stop chasing small gains next to the best test and move toward settings the model knows little about. Raise κ and UCB trusts the band more than the prediction, so it picks the widest band; at κ = 0 it simply picks the lowest prediction.</p>
+    <p class="link-row"><a href="lab/dilution.html">See it in the lab</a> <a href="lab/dilution-compare.html">Compare them</a> <a href="lessons/surrogate-acquisition.html">Older lesson</a></p>
+  </section>
+
+  <nav class="page-end" aria-label="Next step">
+    <div class="inner">
+      <p id="nextStep">Next: <a href="design.html">5 Design</a></p>
+      <p><a href="./">Back to the main page</a></p>
+    </div>
+  </nav>
+</main>
+
+<footer class="site-foot">
+  <div class="inner">
+    <span>Optimization Live</span>
+    <a href="./">Home</a>
+    <a href="https://github.com/benderill/agent-O" target="_blank" rel="noopener">GitHub</a>
+    <a href="ax/dilution.html">Credits: Honegumi, Ax, BoTorch</a>
+  </div>
+</footer>
+<script type="module" src="src/site/acquisition-page.js"></script>
+</body>
+</html>
