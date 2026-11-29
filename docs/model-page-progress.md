@@ -42,7 +42,7 @@ in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are lef
 | G1 | "Doubt removed" becomes "Uncertainty minimization" | 524faa2 | None. |
 | G2 | A compact dashboard under the section 1 plot | 714fb69 | Screenshots in G4. |
 | G3 | The length scale slider goes under the similarity plot | cfe75b4 | None. |
-| G4 | Checks, screenshots and report | (follow-up commit) | None. |
+| G4 | Checks, screenshots and report | 59add80 | None. |
 
 ## Decisions
 
