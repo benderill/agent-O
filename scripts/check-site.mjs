@@ -29,10 +29,11 @@ const num = (s) => Number(String(s).replace(/[^0-9.\-]/g, ''));
 
 /** Pages to check. `act` exercises the controls and returns a list of failures. */
 const PAGES = [
-  { name: 'dilution', path: '', act: actWorkspace },
-  { name: 'ackley-2d', path: '?problem=ackley' },
-  { name: 'ackley-1d', path: '?problem=ackley&dim=1' },
-  { name: 'ackley-6d', path: '?problem=ackley&dim=6', act: actRunOnly },
+  { name: 'dilution', path: 'app.html', act: actWorkspace },
+  { name: 'ackley-2d', path: 'app.html?problem=ackley' },
+  { name: 'ackley-1d', path: 'app.html?problem=ackley&dim=1' },
+  { name: 'ackley-6d', path: 'app.html?problem=ackley&dim=6', act: actRunOnly },
+  { name: 'home', path: '' },
   { name: 'lesson', path: 'lessons/surrogate-acquisition.html', layoutKnown: true }, // see docs/open-issues.md
   { name: 'ax-dilution', path: 'ax/dilution.html', act: actAx },
   { name: 'lab-run', path: 'lab/dilution.html', act: actLab },

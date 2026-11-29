@@ -7,10 +7,11 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROBLEMS } from '../src/problems/index.js';
+import { NAV, SITE_PAGES } from '../src/site/site.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = 'benderill/agent-O';
-const pages = ['index.html', 'lessons/surrogate-acquisition.html', ...readdirSync(join(root, 'lab')).filter((f) => f.endsWith('.html')).map((f) => `lab/${f}`), ...readdirSync(join(root, 'ax')).filter((f) => f.endsWith('.html')).map((f) => `ax/${f}`)];
+const pages = [...readdirSync(root).filter((f) => f.endsWith('.html')), 'lessons/surrogate-acquisition.html', ...readdirSync(join(root, 'lab')).filter((f) => f.endsWith('.html')).map((f) => `lab/${f}`), ...readdirSync(join(root, 'ax')).filter((f) => f.endsWith('.html')).map((f) => `ax/${f}`)];
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const attrs = (html) => [...html.matchAll(/\s(?:href|src)="([^"]*)"/g)].map((m) => m[1]);
 
@@ -66,3 +67,36 @@ test('the Ax script is Honegumi output plus marked edits only', () => {
   assert.ok(dropped.length > 0 && adapted.includes('# MOD:'), 'expected marked edits');
   for (const l of dropped) assert.ok(/branin|x1|x2|range\(19\)|AxClient\(\)|%pip|^\s+(y = float|\(x2|\+ 10|return y|\))/.test(l), `unexpected removal: ${l}`);
 });
+
+/** The text between the first `start` and the next `end` after it. */
+const between = (html, start, end) => {
+  const i = html.indexOf(start);
+  return i < 0 ? null : html.slice(i + start.length, html.indexOf(end, i));
+};
+
+test('the old workspace moved to app.html; old links still land', () => {
+  assert.ok(existsSync(join(root, 'app.html')) && existsSync(join(root, 'index.html')));
+  assert.ok(read('ax/dilution.html').includes('<a href="../lab/dilution.html">Dilution workspace</a>'));
+  for (const p of ['lab/dilution.html', 'lab/dilution-compare.html']) assert.ok(read(p).includes('<a href="../">Home</a>'), p);
+});
+
+test('site pages share one header (nav of existing pages, current marked) and the lab footer', () => {
+  const existing = SITE_PAGES.filter((p) => existsSync(join(root, p)));
+  assert.ok(existing.includes('index.html'));
+  const shown = NAV.filter((n) => existsSync(join(root, n.href)));
+  for (const p of existing) {
+    const html = read(p);
+    const head = between(html, '<header class="site-head">', '</header>');
+    assert.ok(head, `${p}: header`);
+    assert.ok(head.includes('<a class="brand" href="./">Optimization Live</a>'), `${p}: brand`);
+    const nav = between(head, '<nav class="nav" aria-label="Site">', '</nav>');
+    const items = [...nav.matchAll(/<a href="([^"]+)"( aria-current="page")?>([^<]+)<\/a>/g)];
+    assert.deepEqual(items.map((m) => m[1]), shown.map((n) => n.href), `${p}: nav lists only pages that exist, in order`);
+    assert.deepEqual(items.map((m) => m[3]), shown.map((n) => n.label), `${p}: nav labels`);
+    for (const m of items) assert.equal(Boolean(m[2]), m[1] === p, `${p}: aria-current on ${m[1]}`);
+    const foot = between(html, '<footer class="site-foot">', '</footer>');
+    assert.deepEqual([...foot.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]), ['Home', 'GitHub', 'Credits: Honegumi, Ax, BoTorch'], `${p}: footer`);
+    assert.ok(foot.includes('<a href="./">Home</a>'), `${p}: Home link`);
+  }
+});
+

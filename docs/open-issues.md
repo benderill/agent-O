@@ -21,7 +21,7 @@ Resolved at Checkpoint A (owner, 2026-11-28). All of these are now written into 
 - `finish()` returns `done` to `idle`; a new run needs empty vials and the message points to "Empty vials"; seeds count up and appear on the first `[bo]` line; reservoir levels 1 decimal, moved volumes 3 (terminal only); one aspirate/dispense pair per pipette trip (was four bench lines per test, before the 5 ml pipette limit); the nav lists only pages that exist.
 - Both shortages in one stop; no reservoir level on dispense lines; a `[bo]` note when a proposal lands on a bound.
 - The extra events (`started`, `resumed`, `notice`, `emptied`, `bound`) and `createLab({ makeProblem, config, buildScript, camera })` are approved. The shared lab code is generic (points are arrays, supplies are keyed by liquid).
-- "Home" in the board footer links to the old workspace (`index.html`) until a new Home page exists.
+- "Home" in the footer links to `../`, which since Checkpoint P is the new main page (`index.html`). The old workspace is `app.html`.
 
 Checkpoint B notes (decided, tell the owner):
 - **Colors beyond the design spec's eight.** The board itself uses red `#a32d2d` (Cancel), a field border `#c9d1d7` and three terminal tag colors, and the spec asks for an amber "low" gauge. These are defined once in `css/site.css` as extra roles: `--danger`, `--warn` (`#8a5300`, 6.2:1 on mist), `--line`, `--field`, `--term-*`. The gauges use steel blue, not the board's physical dye blue, because only the scene may use physical colors.
@@ -85,6 +85,13 @@ Next build, N2 to N5 (decided while working; also in docs/next-build-progress.md
 - **N5.2: a minimum spacing in a round.** With a confident model the believer's EI collapses next to a believed point but still peaks right beside it (after six tests the three picks were 0.1 ml apart: 11.7, 11.8 and 11.6 ml). Besides the believer, a believed point now rules out candidates within 0.02 of the unit axis (about 0.3 ml near 11 ml), so a round makes three distinct vials. The believer also lowers EI's reference value to the believed means, as the method does.
 - **N5.3: fits per round.** "Not refit between tests of a round" is tested by counting fits to real data: batch 3 makes 3 (rounds 2 to 4), batch 2 makes 4 (rounds 2 to 5), batch 1 refits after every test. Inside a round the plots ask the model again and get the frozen one.
 - **N5 report: first test below 2, default settings** (GP RBF + EI, 30 ml vial, seed 1): batch 1 at test 5, batch 2 at test 5, batch 3 at test 7 (best 0.06, 0.06 and 0.48).
+
+## Site pages (Checkpoint P, docs/site-pages-progress.md)
+
+- **For you to decide: the step order differs from the lab.** The site path is 1 Define, 2 Initialize, 3 Choose your model, 4 Choose your acquisition function, 5 Design. The lab's control groups are 1 Define, 2 Model, 3 Strategy, 4 Initialize. The lab was not changed, as asked. Options: renumber the lab's groups to match (Initialize second), or keep the lab's order because Initialize settings depend on the range set in Define and the model choice.
+- **P1: a placeholder main page in the move step.** `git mv index.html app.html` leaves the site root empty, which breaks every "Home" link and the GitHub Pages root. P1 therefore adds a short `index.html` with the shared header and footer; P2 fills it.
+- **P1: the shared header is static HTML in each page, checked by a test.** Writing it into each page keeps the nav working without JavaScript. `tests/site.test.js` checks that every site page has the same brand, the nav entries of `NAV` in `src/site/site.js` whose page exists, in order, `aria-current="page"` on the current one only, and the lab footer.
+- **P1: the old workspace keeps its own header.** `app.html` is the old workspace and keeps its old look (`css/style.css`); its brand link now reaches the new main page.
 
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 
