@@ -109,12 +109,12 @@ test('S4: the Method figure in its prior state: deterministic, both axis titles,
   assert.equal(a, methodFigure({}), 'the same string twice');
   assert.ok(a.startsWith('<svg class="method-svg"') && a.includes('role="img" aria-label="The model before any test:'));
   assert.ok(a.includes('ΔE (lower is better)') && a.includes('score (higher is better)'), 'both y axis titles');
-  assert.ok(a.includes('>water (ml)<'), 'x axis title');
+  assert.equal((a.match(/>water \(ml, log scale\)</g) || []).length, 2, 'both x axis titles say log');
   assert.ok(a.includes('mean: no idea yet'));
   assert.ok(a.includes('Flat: no water amount looks better than another, so the first tests can go anywhere.'));
   assert.ok(!a.includes('<circle'), 'no data points');
   assert.ok(!/next test/i.test(a), 'no next test marker');
-  for (const t of ['0', '2', '5', '10', '20', '30']) assert.ok(a.includes(`text-anchor="middle">${t}</text>`), `x tick ${t}`);
+  for (const t of ['0', '1', '3', '10', '30']) assert.ok(a.includes(`text-anchor="middle">${t}</text>`), `x tick ${t}`);
   for (const t of ['0', '20', '40', '60', '80']) assert.ok(a.includes(`text-anchor="end">${t}</text>`), `y tick ${t}`);
   assert.ok(!a.includes('text-anchor="end">10</text>'), 'no old 0 to 40 ticks');
   // Spoiler off: nothing about the true curve or its minimum.
@@ -228,4 +228,21 @@ test('A3: the Method figure\'s ΔE axis runs 0 to 80; prior mean 40, sd 15; the 
   const b = methodFigure({ showTruth: true });
   const truth = /<polyline class="mf-truth-line" clip-path="url\(#mfPlot\)" points="([^"]+)"/.exec(b)[1].split(' ').map((p) => Number(p.split(',')[1]));
   assert.ok(Math.min(...truth) < 30, 'above 80 the true curve leaves the plot (clipped), it is not held at the top edge');
+});
+
+test('C3: the Method figure uses the shared water axis and ticks; the log note shows once under it', async () => {
+  const { methodFigure } = await import('../src/site/method-figure.js');
+  const { methodHtml } = await import('../src/site/problem-panel.js');
+  const { WATER_TICKS, waterToU, LOG_AXIS_NOTE } = await import('../src/site/water-axis.js');
+  const a = methodFigure({});
+  const xt = [...a.matchAll(/<text class="mf-tick" x="[\d.]+" y="[\d.]+" text-anchor="middle">([\d.]+)<\/text>/g)].map((m) => Number(m[1]));
+  assert.deepEqual(xt, [...WATER_TICKS, ...WATER_TICKS], 'both panels');
+  assert.ok(!a.includes('log scale as in the lab'));
+  const b = methodFigure({ showTruth: true });
+  const cx = Number(/<circle class="mf-truth-min" cx="([\d.]+)"/.exec(b)[1]);
+  assert.ok(Math.abs(cx - (62 + waterToU(11) * (764 - 62))) < 0.06, 'the true minimum sits at 11 ml on the shared axis');
+  const html = methodHtml();
+  assert.equal(html.split(LOG_AXIS_NOTE).length - 1, 1);
+  const src = readFileSync(new URL('../src/site/method-figure.js', import.meta.url), 'utf8');
+  assert.ok(!/Math\.log\(1 \+/.test(src), 'no private log mapping');
 });

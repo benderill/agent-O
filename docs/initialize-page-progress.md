@@ -19,8 +19,8 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 | B5 | The four strategy cards, overlay, slider, new draws | 15523e1 | See decision 19. |
 | B6 | Best practice band, narrow screens | 09f034d | None. |
 | B7 | All checks, screenshots, report section | 70c9018 | None. |
-| C2 | Acquisition figure on the log axis | (next commit) | None. |
-| C3 | Method figure on the shared axis | | |
+| C2 | Acquisition figure on the log axis | dcb3a39 | None. |
+| C3 | Method figure on the shared axis | (next commit) | None. |
 | C4 | Axis audit (docs/axis-audit.md) and the source-scan test | | |
 | Final | Every page shows the same ticks | | |
 
@@ -48,3 +48,4 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 20. **B6: the band label "Best practice" is the section's h2** (styled as the small capital label), so the band is a named section. "How many?" is computed from `DILUTION_LAB.budget` and the current N and follows the slider.
 21. **B6: the 11 px rule is checked in the browser** at 390 px: every visible text element in the page body, SVG text included (its font size times the SVG's scale), must be at least 11 px. Cards stack under 800 px; the practice tiles go to two columns under 800 px, as asked, also at 390 px.
 22. **C2: one change does all the x positions.** acq-figure.js has a single `px()`; it now maps through `waterToU`, so the mean, band, tests, the dashed pick lines in the model panel and the score panels move together (a test checks each pick line has the same x in both panels and sits on the log position). The ml numbers in the sentences and the table are unchanged (the picks were already chosen on the log scale). The axis title reads "Water (ml, log scale)" as the C2 brief writes it; the note is written by acquisition-page.js under the figure, once.
+23. **C3: both x axes of the Method figure are titled "water (ml, log scale)"** (WATER_AXIS_TITLE); the old "water (ml), log scale as in the lab" line is gone and LOG_AXIS_NOTE is a note under the figure, once. method-figure.js lost its private `toU`/`fromU` and `X_MAX` (nothing else imported `X_MAX`).

@@ -14,8 +14,8 @@ import { cholesky } from '../core/linalg.js';
 import { mulberry32, randn } from '../core/rng.js';
 import { dilutionRGB, labOf, deltaE76 } from '../problems/color-model.js';
 import { DILUTION_LAB } from '../lab/dilution/config.js';
+import { waterToU, uToWater, WATER_TICKS, WATER_AXIS_TITLE } from './water-axis.js';
 
-export const X_MAX = 30; // ml, the lab's water axis
 export const N_GRID = 121;
 /** The unit grid (the lab's log1p scale of 0 to 30 ml) the figure is drawn on. */
 export const GRID_U = Array.from({ length: N_GRID }, (_, i) => [i / (N_GRID - 1)]);
@@ -25,8 +25,6 @@ export const DE_MAX = 80;
 export const DE_TICKS = [0, 20, 40, 60, 80];
 const JITTER = 1e-4;
 
-const toU = (ml) => Math.log(1 + ml) / Math.log(1 + X_MAX);
-const fromU = (u) => Math.exp(u * Math.log(1 + X_MAX)) - 1;
 
 /** The true color distance at `ml` of water: the lab camera's ΔE against the target vial. */
 export const trueDeltaE = (ml) => deltaE76(labOf(dilutionRGB(ml)), labOf(dilutionRGB(DILUTION_LAB.targetVial.water)));
@@ -49,12 +47,12 @@ const L0 = 62;
 const R0 = 764;
 const TOP = { title: 16, y0: 30, y1: 178, max: DE_MAX };
 const BOT = { title: 226, y0: 238, y1: 330 };
-const px = (ml) => L0 + toU(ml) * (R0 - L0);
+const px = (ml) => L0 + waterToU(ml) * (R0 - L0); // the site's water axis (src/site/water-axis.js)
 const pyTop = (y) => TOP.y1 - (Math.max(0, Math.min(TOP.max, y)) / TOP.max) * (TOP.y1 - TOP.y0);
 /** Like pyTop without the clamp: the true curve leaves the panel at the top and is clipped there. */
 const pyRaw = (y) => TOP.y1 - (y / TOP.max) * (TOP.y1 - TOP.y0);
 const pts = (xs, ys, py) => xs.map((x, i) => `${px(x).toFixed(1)},${py(ys[i]).toFixed(1)}`).join(' ');
-const XT = [0, 2, 5, 10, 20, 30];
+const XT = WATER_TICKS;
 
 function xAxis(y, title) {
   return `<line class="mf-axis" x1="${L0}" x2="${R0}" y1="${y}" y2="${y}"/>` +
@@ -72,7 +70,7 @@ export function describe({ tests = [], showTruth = false } = {}) {
 
 /** The figure as an SVG string. */
 export function methodFigure({ tests = [], model = null, showTruth = false } = {}) {
-  const xs = GRID_U.map(([u]) => fromU(u));
+  const xs = GRID_U.map(([u]) => uToWater(u));
   const prior = !tests.length;
   if (!prior && !model) throw new Error('methodFigure: pass the fitted model ({ mean, sd, score } at GRID_U) with the tests');
   const mean = prior ? xs.map(() => PRIOR.mean) : model.mean;
@@ -115,10 +113,10 @@ export function methodFigure({ tests = [], model = null, showTruth = false } = {
     yTicks +
     `<polygon class="mf-band" points="${band}"/>${samples}` +
     `<polyline class="mf-mean" points="${pts(xs, mean, pyTop)}"/>${meanLabel}${truth}${dots}` +
-    xAxis(TOP.y1, 'water (ml)') +
+    xAxis(TOP.y1, WATER_AXIS_TITLE) +
     `<text class="mf-axis-title" x="16" y="${midTop}" text-anchor="middle" transform="rotate(-90 16 ${midTop})">ΔE (lower is better)</text>` +
     `<text class="mf-title" x="${L0}" y="${BOT.title}">Acquisition function: expected improvement, where to test next</text>` +
-    acq + xAxis(BOT.y1, 'water (ml), log scale as in the lab') +
+    acq + xAxis(BOT.y1, WATER_AXIS_TITLE) +
     `<text class="mf-axis-title" x="16" y="${midBot}" text-anchor="middle" transform="rotate(-90 16 ${midBot})">score (higher is better)</text>` +
     '</svg>';
 }

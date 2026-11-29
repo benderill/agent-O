@@ -4,6 +4,7 @@ import { vialStripSvg } from './vial-strip.js';
 import { defineTiles, initTiles, plannedDefineTiles, tilesHtml } from './problem-tiles.js';
 import { nextStepHtml } from './step-nav.js';
 import { methodFigure } from './method-figure.js';
+import { LOG_AXIS_NOTE } from './water-axis.js';
 import { getSurrogate } from '../surrogates/index.js';
 import { getAcquisition } from '../acquisition/index.js';
 
@@ -47,6 +48,7 @@ export function methodHtml({ showTruth = false } = {}) {
       <div class="method-fig-scroll" id="methodFig" role="region" aria-label="Method figure" tabindex="0">${methodFigure({ showTruth })}</div>
       ${chipsHtml(0)}
       <p class="note">Illustrative. With no tests the model has no data, so it has no preference.</p>
+      <p class="note axis-note">${LOG_AXIS_NOTE}</p>
     </div>
   </section>`;
 }
