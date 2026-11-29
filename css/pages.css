@@ -341,18 +341,21 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 .model-main { padding-top: 8px; }
 .model-section { margin-top: 32px; }
 .model-section > h2 { margin: 0 0 14px; font-size: 26px; }
-.sandbox-cols { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 24px; align-items: start; }
-@media (max-width: 800px) { .sandbox-cols { grid-template-columns: minmax(0, 1fr); } }
+.controls-card { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 28px; margin-top: 16px; }
+@media (max-width: 800px) { .controls-card { grid-template-columns: minmax(0, 1fr); } }
+.controls-col { min-width: 0; }
+.controls-col h3 { margin: 0 0 10px; font-size: 19px; }
+.controls-col + .controls-col { border-left: 1px solid var(--dove); padding-left: 24px; }
+@media (max-width: 800px) { .controls-col + .controls-col { border-left: 0; padding-left: 0; border-top: 1px solid var(--dove); padding-top: 14px; } }
+.tests-used { min-height: 1.6em; } /* the "Reached 90%" line keeps the same height, so nothing jumps */
 .sandbox-plot .init-fig { background: var(--white); border: 1px solid var(--dove); padding: 8px; }
-.tests-card h3 { margin-bottom: 10px; }
 .design-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .design-buttons .btn { white-space: normal; text-align: left; }
 .card-line { font-size: 14px; margin-top: 10px; }
 .card-line.strong { font-weight: 600; color: var(--navy); }
 .add-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; }
 .add-form input { min-height: 44px; width: 90px; padding: 0 10px; border: 1px solid var(--line); border-radius: 4px; font: inherit; color: var(--navy); }
-.doubt { margin-top: 14px; border-top: 1px solid var(--dove); padding-top: 12px; }
-.doubt-label { font-size: 15px; color: var(--navy); }
+#hDoubt strong { font-family: var(--sans); }
 .doubt-bar { position: relative; height: 16px; background: var(--field); border: 1px solid var(--line); border-radius: 3px; margin-top: 6px; }
 .doubt-fill { height: 100%; width: 0; background: var(--steel); border-radius: 2px; }
 .doubt-goal { position: absolute; left: 90%; top: -4px; bottom: -4px; border-left: 2px dashed var(--navy); }
@@ -361,7 +364,7 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 .doubt-scale span:nth-child(1) { left: 0; }
 .doubt-scale span:nth-child(2) { left: 90%; transform: translateX(-50%); }
 @media (prefers-reduced-motion: no-preference) { .doubt-fill { transition: width 0.2s ease; } }
-.model-controls { margin-top: 14px; border-top: 1px solid var(--dove); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.model-controls { display: flex; flex-direction: column; gap: 6px; }
 .model-controls .field { font-size: 14px; color: var(--navy); }
 .model-controls .field input[type=range] { min-height: 44px; }
 .segmented { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0; font-size: 14px; }

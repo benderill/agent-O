@@ -27,8 +27,8 @@ in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are lef
 
 | Step | What | Commit | Left over |
 | --- | --- | --- | --- |
-| F1 | One step numbering, and small text fixes | (next commit) | None. |
-| F2 | Section 1: the plot on top, the controls below it | | |
+| F1 | One step numbering, and small text fixes | 24df906 | None. |
+| F2 | Section 1: the plot on top, the controls below it | (next commit) | Screenshots in F6. |
 | F3 | Section 2: arrows between the steps, and a loop back to step 2 | | |
 | F4 | Section 3: the k-against-distance plot replaces the prior samples | | |
 | F5 | Section 4: the quiz becomes a slider | | |
@@ -80,3 +80,5 @@ Decisions made while building:
 36. **M8: screenshots** come from `node scripts/site-shots.mjs --only model` (site-model, site-model-picked, site-model-90, each at 1280 and 390 px); the old site-model-400.png of the placeholder page was removed. docs/axis-audit.md lists the page's figures; the old open issue about them is closed.
 37. **F1: the Python file's posterior() is in the flowchart's order**: Cholesky before k*, k* before the two solves, mean and variance as one step 6 (both print as "Step 6"), back to units as step 7. The returned values are the same (the Python-vs-engine test to 1e-6 and the printed 6.743 / 2.673 and 3.172 / 1.241 still hold). The code window's badges come from the comment's own number (`stepOfLine`), so the badge mapping table is gone.
 38. **F1: the "New test" pill** reads "A new test is added: u and y each grow by one"; after a test the student added it reads "A new test is added: 12.0 ml gives ΔE 1.24, so u and y each grow by one". The "too long" caption reads "It is stiff: it misses the bends." The plain-text copies of the two kernel formulas in section 3 are visually hidden (screen readers still get them); the Acquisition page keeps its visible copies.
+39. **F2: the sandbox gets a wide drawing.** At full content width the 520-unit plot would scale its text to about 26 px, so from 601 px the sandbox is drawn 900 units wide (same height, ΔE axis and water mapping; `SANDBOX_WIDE` in model-figure.js) and under 601 px with the shared 520-unit geometry. The page redraws when the media query changes, and clicks map through the geometry in use. The other plots on the page keep the shared geometry.
+40. **F2: the controls card has three columns** (Your tests, Doubt removed, The model) separated by hairlines, one column under 800 px. "Doubt removed 78%" is now the middle column's heading (the percentage keeps its id). Every id, label, role, key and announcement is unchanged; the "Tests used" line has a fixed minimum height, so "Reached 90% with n tests" does not move anything.

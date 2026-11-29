@@ -383,7 +383,7 @@ async function actModel(page, url) {
   // Click the plot to add a test.
   await page.locator('#sandboxFig svg').evaluate((e) => e.scrollIntoView({ block: 'center' }));
   const box = await page.locator('#sandboxFig svg').boundingBox();
-  await page.mouse.click(box.x + ((62 + 0.75 * 444) / 520) * box.width, box.y + 0.3 * box.height);
+  await page.mouse.click(box.x + ((62 + 0.75 * 822) / 900) * box.width, box.y + 0.3 * box.height); // the wide sandbox (900 units) at 1280 px
   if ((await st()).n !== 5 || !/^Added test 5 at [\d.]+ ml, doubt removed \d+%$/.test(await say())) bad.push(`click add: ${(await st()).n} / ${await say()}`);
   if ((await page.locator('#sandboxFig polygon.mm-added').count()) !== 1) bad.push('an added test is a diamond');
   // Typed add.
@@ -480,12 +480,12 @@ async function actModel(page, url) {
     await page.setViewportSize({ width: w, height: 900 });
     const o = await page.evaluate(() => {
       const cols = (sel) => getComputedStyle(document.querySelector(sel)).gridTemplateColumns.split(' ').length;
-      return { side: document.documentElement.scrollWidth - document.documentElement.clientWidth, sandbox: cols('.sandbox-cols'), mech: cols('.mech-cols'), top: cols('.hyper-top'), three: cols('.three-plots'), two: cols('.two-plots'), quiz: cols('.quiz') };
+      return { side: document.documentElement.scrollWidth - document.documentElement.clientWidth, sandbox: cols('.controls-card'), mech: cols('.mech-cols'), top: cols('.hyper-top'), three: cols('.three-plots'), two: cols('.two-plots'), quiz: cols('.quiz') };
     });
     if (o.side > 1) bad.push(`${w} px: the page scrolls sideways by ${o.side}px`);
     const stacked = [o.sandbox, o.mech, o.top, o.three, o.two, o.quiz].every((c) => c === 1);
     if (w < 800 && !stacked) bad.push(`${w} px: every two-column block should stack ${JSON.stringify(o)}`);
-    if (w >= 1024 && (o.sandbox !== 2 || o.three !== 3)) bad.push(`${w} px: wide layout expected ${JSON.stringify(o)}`);
+    if (w >= 1024 && (o.sandbox !== 3 || o.three !== 3)) bad.push(`${w} px: wide layout expected ${JSON.stringify(o)}`);
   }
   await page.setViewportSize({ width: 1280, height: 900 });
   // prefers-reduced-motion: the doubt bar does not animate.
@@ -498,6 +498,7 @@ async function actModel(page, url) {
   // 390 px: no sideways scroll, nothing under 11 px.
   await page.click('[data-design="lhs"]');
   await page.setViewportSize({ width: 390, height: 860 });
+  await page.waitForTimeout(150); // the sandbox redraws in its narrow geometry when the media query changes
   const narrow = await page.evaluate(() => {
     const small = [];
     for (const el of document.querySelectorAll('main *')) {

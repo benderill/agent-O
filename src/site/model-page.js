@@ -1,14 +1,17 @@
 // model.html (step 3): the sandbox ("More tests, less uncertainty"). Later sections subscribe with onChange.
 // Nothing here touches the lab: the tests are free and are not stored.
-import { sandboxSvg } from './model-figure.js';
+import { sandboxSvg, sandboxGeom } from './model-figure.js';
 import { posteriorGrid, posteriorSteps, doubtRemoved } from './posterior-steps.js';
 import { add, move, remove, replaceWith, clear, undo, measured, doubtState, clampXStar, MAX_TESTS } from './model-state.js';
 import { sobolTests, lhsTests, randomTests, firstSeed } from './init-designs.js';
 import { LOG_AXIS_NOTE, uToWater } from './water-axis.js';
-import { GEOM } from './init-figure.js';
 
 const $ = (id) => document.getElementById(id);
 const ONE_TEST_HINT = 'One test cannot show how much the values vary. Place one more.';
+// From 601 px the sandbox is drawn 900 units wide across the content width; under, the shared 520-unit plot.
+const WIDE = matchMedia('(min-width: 601px)');
+const wide = () => WIDE.matches;
+WIDE.addEventListener('change', () => render());
 
 export const state = { tests: [], prev: null, lengthscale: 0.25, noiseSd: 0, kernel: 'matern52', xStar: 9, showTruth: false, reached: false, lastAdded: null };
 const listeners = [];
@@ -31,7 +34,7 @@ let focusAfter = null; // { kind: 'test', i } or { kind: 'xstar' }, restored aft
 
 export function render() {
   const c = current();
-  $('sandboxFig').innerHTML = sandboxSvg({ tests: c.tests, model: c.model, xStar: state.xStar, stats: c.stats, showTruth: state.showTruth, hint: c.tests.length === 1 ? ONE_TEST_HINT : '' });
+  $('sandboxFig').innerHTML = sandboxSvg({ tests: c.tests, model: c.model, xStar: state.xStar, stats: c.stats, showTruth: state.showTruth, hint: c.tests.length === 1 ? ONE_TEST_HINT : '', wide: wide() });
   const d = doubtState(c.doubt, c.tests.length);
   $('doubtPct').textContent = `${d.percent}%`;
   $('doubtFill').style.width = `${Math.min(100, Math.max(0, c.doubt * 100))}%`;
@@ -76,8 +79,9 @@ export function setXStar(ml, say = true) {
 // ---- The plot: click to add, markers, x* ----
 const uFromClient = (svg, clientX) => {
   const box = svg.getBoundingClientRect();
-  const x = ((clientX - box.left) / box.width) * GEOM.W;
-  const u = (x - GEOM.L) / (GEOM.R - GEOM.L);
+  const g = sandboxGeom(wide());
+  const x = ((clientX - box.left) / box.width) * g.W;
+  const u = (x - g.L) / (g.R - g.L);
   return u >= 0 && u <= 1 ? u : null;
 };
 

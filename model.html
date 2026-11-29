@@ -39,12 +39,12 @@
   <div class="inner model-main">
     <section class="model-section" aria-labelledby="hSandbox">
       <h2 id="hSandbox">1 More tests, less uncertainty</h2>
-      <div class="sandbox-cols">
-        <div class="sandbox-plot">
-          <div class="init-fig click-fig" id="sandboxFig"></div>
-          <p class="note">Band: mean ± 2σ. <span id="axisNote"></span></p>
-        </div>
-        <section class="init-card tests-card" aria-labelledby="hYourTests">
+      <div class="sandbox-plot">
+        <div class="init-fig click-fig" id="sandboxFig"></div>
+        <p class="note">Band: mean ± 2σ. <span id="axisNote"></span></p>
+      </div>
+      <div class="init-card controls-card">
+        <section class="controls-col" aria-labelledby="hYourTests">
           <h3 id="hYourTests">Your tests</h3>
           <div class="design-buttons">
             <button type="button" class="btn" data-design="sobol">Start with 4 Sobol</button>
@@ -58,25 +58,26 @@
             <input type="number" id="addMl" min="0.1" max="29" step="0.1" inputmode="decimal"><span>ml</span>
             <button type="submit" class="btn">Add</button>
           </form>
-          <div class="doubt">
-            <p class="doubt-label">Doubt removed <strong id="doubtPct">0%</strong></p>
-            <div class="doubt-bar" role="meter" id="doubtBar" aria-label="Doubt removed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%, goal 90%">
-              <div class="doubt-fill" id="doubtFill"></div><div class="doubt-goal" title="Goal: 90%"></div>
-            </div>
-            <p class="doubt-scale" aria-hidden="true"><span>0%</span><span>goal 90%</span></p>
-            <p class="card-line">Challenge: reach 90% with as few tests as you can.</p>
-            <p class="card-line strong" id="testsUsed">Tests used: 0</p>
+        </section>
+        <section class="controls-col doubt" aria-labelledby="hDoubt">
+          <h3 id="hDoubt">Doubt removed <strong id="doubtPct">0%</strong></h3>
+          <div class="doubt-bar" role="meter" id="doubtBar" aria-label="Doubt removed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%, goal 90%">
+            <div class="doubt-fill" id="doubtFill"></div><div class="doubt-goal" title="Goal: 90%"></div>
           </div>
-          <div class="model-controls">
-            <div class="field"><label for="lengthscale">Length scale ℓ: <output id="lengthscaleVal" for="lengthscale">0.25</output></label><input type="range" id="lengthscale" min="0.05" max="1" step="0.05" value="0.25"></div>
-            <fieldset class="segmented"><legend>Kernel</legend>
-              <label><input type="radio" name="kernel" value="matern52" checked><span>Matérn 5/2</span></label>
-              <label><input type="radio" name="kernel" value="rbf"><span>Gaussian</span></label>
-            </fieldset>
-            <div class="field"><label for="noiseSd">Noise sd: <output id="noiseSdVal" for="noiseSd">0</output></label><input type="range" id="noiseSd" min="0" max="5" step="0.5" value="0"></div>
-            <label class="check"><input type="checkbox" id="showTruth"> Show the true curve (spoiler)</label>
-            <div class="field xstar-field"><label for="xStarIn">x* (ml)</label><input type="number" id="xStarIn" min="0.1" max="29" step="0.5" value="9" inputmode="decimal"></div>
-          </div>
+          <p class="doubt-scale" aria-hidden="true"><span>0%</span><span>goal 90%</span></p>
+          <p class="card-line">Challenge: reach 90% with as few tests as you can.</p>
+          <p class="card-line strong tests-used" id="testsUsed">Tests used: 0</p>
+        </section>
+        <section class="controls-col model-controls" aria-labelledby="hTheModel">
+          <h3 id="hTheModel">The model</h3>
+          <div class="field"><label for="lengthscale">Length scale ℓ: <output id="lengthscaleVal" for="lengthscale">0.25</output></label><input type="range" id="lengthscale" min="0.05" max="1" step="0.05" value="0.25"></div>
+          <fieldset class="segmented"><legend>Kernel</legend>
+            <label><input type="radio" name="kernel" value="matern52" checked><span>Matérn 5/2</span></label>
+            <label><input type="radio" name="kernel" value="rbf"><span>Gaussian</span></label>
+          </fieldset>
+          <div class="field"><label for="noiseSd">Noise sd: <output id="noiseSdVal" for="noiseSd">0</output></label><input type="range" id="noiseSd" min="0" max="5" step="0.5" value="0"></div>
+          <label class="check"><input type="checkbox" id="showTruth"> Show the true curve (spoiler)</label>
+          <div class="field xstar-field"><label for="xStarIn">x* (ml)</label><input type="number" id="xStarIn" min="0.1" max="29" step="0.5" value="9" inputmode="decimal"></div>
         </section>
       </div>
     </section>
