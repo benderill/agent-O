@@ -113,13 +113,13 @@
             <math display="block" aria-label="Gaussian kernel: k equals exp of minus r squared over 2 l squared">
               <mrow><mtext>Gaussian:</mtext><mspace width="0.5em"/><mi>k</mi><mo>=</mo><mi>exp</mi><mo>(</mo><mo>−</mo><mfrac><msup><mi>r</mi><mn>2</mn></msup><mrow><mn>2</mn><msup><mi>ℓ</mi><mn>2</mn></msup></mrow></mfrac><mo>)</mo></mrow>
             </math>
-            <p class="formula-text"><code>Gaussian: k = exp(−r² / (2ℓ²))</code></p>
+            <p class="formula-text visually-hidden"><code>Gaussian: k = exp(−r² / (2ℓ²))</code></p>
           </div>
           <div class="formula">
             <math display="block" aria-label="Matern 5 halves kernel: k equals 1 plus root 5 r over l plus 5 r squared over 3 l squared, times exp of minus root 5 r over l">
               <mrow><mtext>Matérn 5/2:</mtext><mspace width="0.5em"/><mi>k</mi><mo>=</mo><mo>(</mo><mn>1</mn><mo>+</mo><mfrac><mrow><msqrt><mn>5</mn></msqrt><mi>r</mi></mrow><mi>ℓ</mi></mfrac><mo>+</mo><mfrac><mrow><mn>5</mn><msup><mi>r</mi><mn>2</mn></msup></mrow><mrow><mn>3</mn><msup><mi>ℓ</mi><mn>2</mn></msup></mrow></mfrac><mo>)</mo><mo>·</mo><mi>exp</mi><mo>(</mo><mo>−</mo><mfrac><mrow><msqrt><mn>5</mn></msqrt><mi>r</mi></mrow><mi>ℓ</mi></mfrac><mo>)</mo></mrow>
             </math>
-            <p class="formula-text"><code>Matérn 5/2: k = (1 + √5·r/ℓ + 5r²/(3ℓ²))·exp(−√5·r/ℓ)</code></p>
+            <p class="formula-text visually-hidden"><code>Matérn 5/2: k = (1 + √5·r/ℓ + 5r²/(3ℓ²))·exp(−√5·r/ℓ)</code></p>
           </div>
           <p>k is 1 for two identical settings and falls to 0 as they move apart. The length scale ℓ says how fast. The Gaussian kernel makes very smooth curves. Matérn 5/2 allows rougher ones and is the usual default in BO. The lab offers both.</p>
           <h4 class="fig-title">Similarity against distance</h4>

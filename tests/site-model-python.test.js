@@ -61,3 +61,14 @@ print(json.dumps(out))`;
     js.w.forEach((v, k) => assert.ok(Math.abs(v - py[i].w[k]) < 1e-6, `w${k}`));
   });
 });
+
+test('F1: the Python file numbers its blocks "Step 1" to "Step 7", in order, once each (the flowchart\'s order)', () => {
+  const src = readFileSync(script, 'utf8');
+  const steps = [...src.matchAll(/# Step (\S+):/g)].map((m) => m[1]);
+  assert.deepEqual(steps, ['1', '2', '3', '4', '5', '6', '7']);
+  // Cholesky before k*, and k* before the solves.
+  const at = (s) => src.indexOf(s);
+  assert.ok(at('np.linalg.cholesky(K)') < at('ks = kernel(x_star - u, l)') && at('ks = kernel(x_star - u, l)') < at('np.linalg.solve(L, ks)'));
+  const printed = [...src.matchAll(/show\(f?"Step (\d)/g)].map((m) => m[1]);
+  assert.deepEqual(printed, ['1', '2', '3', '4', '5', '6', '6', '7'], 'the mean and the variance both print as Step 6');
+});

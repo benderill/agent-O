@@ -26,7 +26,7 @@ export function lengthPanels(tests, { noiseSd = 0, kernel = 'matern52' } = {}) {
   return [
     { id: 'short', lengthscale: TOO_SHORT, title: 'too short', rel: rel(TOO_SHORT), text: 'memorizes the tests: exact at each one, no idea in between; the band balloons between tests' },
     { id: 'chosen', lengthscale: best, title: 'chosen by the data', rel: 0, text: 'chosen by the data' },
-    { id: 'long', lengthscale: TOO_LONG, title: 'too long', rel: rel(TOO_LONG), text: 'stiff: it misses the bends' },
+    { id: 'long', lengthscale: TOO_LONG, title: 'too long', rel: rel(TOO_LONG), text: 'is stiff: it misses the bends' },
   ];
 }
 

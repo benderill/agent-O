@@ -165,7 +165,7 @@ test('M4: the page: hero, sandbox section, controls, live region, bridge, nav; n
 
 test('M5: the code window is the Python file\'s posterior(), with badges in the flowchart\'s order', async () => {
   const { readFileSync } = await import('node:fs');
-  const { POSTERIOR_CODE, CODE_BADGES, codeHtml } = await import('../src/site/model-flow.js');
+  const { POSTERIOR_CODE, codeHtml } = await import('../src/site/model-flow.js');
   const py = readFileSync(new URL('../downloads/gp_posterior.py', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const start = py.indexOf('def posterior(');
   const body = py.slice(start, py.indexOf('\n\n\nif __name__', start));
@@ -175,8 +175,8 @@ test('M5: the code window is the Python file\'s posterior(), with badges in the 
   const html = codeHtml({ lengthscale: 0.4, noiseSd: 2 });
   assert.ok(html.startsWith('<span class="code-line">def posterior(u, y, x_star, l=0.40, noise_sd=2.0, verbose=True):'));
   const badges = [...html.matchAll(/aria-label="flowchart step (\d)">\d</g)].map((m) => Number(m[1]));
-  assert.deepEqual(badges, [1, 2, 4, 3, 5, 6, 7], 'in code order: k* is flowchart step 4, Cholesky step 3');
-  assert.deepEqual(CODE_BADGES.map((b) => b[1]).sort(), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(badges, [1, 2, 3, 4, 5, 6, 7], 'the badge of each block is the step in its own comment');
+  for (const n of badges) assert.ok(html.includes(`# Step ${n}:`));
 });
 
 test('M5: the printed block and box 7: the worked example, before -> after adding 12 ml', async () => {
@@ -191,7 +191,7 @@ test('M5: the printed block and box 7: the worked example, before -> after addin
   assert.ok(p.text.includes('(mu, sd) = (5.58, 6.47)  ->  (3.23, 2.94)'));
   const flow = flowchartSvg({ newTest: { ml: 12, y: trueDeltaE(12) }, xStar: 9, mu: p.after.mu, sd: p.after.sd });
   assert.ok(flow.includes('>μ 3.23 · σ 2.94</text>'), 'box 7 shows the printed (mu, sd)');
-  assert.ok(flow.includes('New test: 12.0 ml gives ΔE 1.24, so u and y grow by one'));
+  assert.ok(flow.includes('A new test is added: 12.0 ml gives ΔE 1.24, so u and y each grow by one'));
   assert.equal((flow.match(/class="fl-box/g) || []).length, 7);
   assert.ok(flow.includes('how close x* (9.0 ml) is to each test'));
   assert.equal(printedBlock({ ml: [1, 2], y: [3, 4], xStarMl: 9, lengthscale: 0.25, noiseSd: 0, kernel: 'matern52' }).text, 'Add tests to see the printed numbers');
@@ -252,4 +252,12 @@ test('M7: five questions, three options each, one correct at A, B, C, A, B; scor
   assert.deepEqual(score({ q1: true, q2: false }), { checked: 2, right: 1, done: false, text: '' });
   assert.equal(score({ q1: true, q2: false, q3: true, q4: true, q5: false }).text, 'You got 3 of 5.');
   assert.ok(html.includes('<h2 id="hCheck">4 Check yourself</h2>'));
+});
+
+test('F1: captions: "It is stiff"; the pill text', async () => {
+  const { lengthPanels, EXAMPLE_TESTS } = await import('../src/site/model-hyper.js');
+  const long = lengthPanels(EXAMPLE_TESTS.map((ml) => ({ ml, y: trueDeltaE(ml) })))[2];
+  assert.equal(`It ${long.text}.`, 'It is stiff: it misses the bends.');
+  const { flowchartSvg } = await import('../src/site/model-flow.js');
+  assert.ok(flowchartSvg({ xStar: 9 }).includes('A new test is added: u and y each grow by one'));
 });

@@ -153,6 +153,8 @@ Checked in the browser at 1280, 1024, 768 and 390 px (no sideways scroll; blocks
 11 px at 390 px), with the keyboard only (adding, moving and removing tests, x*, the quiz) and with reduced motion.
 Screenshots: `site-model-{1280,390}.png`, `site-model-picked-*` (Sobol and a test at 12 ml) and `site-model-90-*` (90% reached).
 
+**Settled by the review fixes (F1):** the Python file now follows the flowchart's order, so the badges and the comments agree. What was written before:
+
 **What I am least sure about: the step numbers in the code window.** The Python file, kept verbatim as asked, numbers
 its blocks 1, 2, 3 (k*), 4 (Cholesky), 6/7 and 8; the flowchart numbers them 1, 2, 3 (Cholesky), 4 (k*), 5, 6, 7. The
 code window puts the flowchart's number in a badge on each block, so the block commented "Step 3" carries badge 4.

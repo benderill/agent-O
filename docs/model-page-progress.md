@@ -1,5 +1,7 @@
 # Model page progress
 
+To resume: "continue from docs/model-page-progress.md".
+
 The task: replace the placeholder model.html with the real Model page (step 3), in steps M1 to M8, following
 model-page-prompt.md. One commit per step ("model: M<n> <title>") after `npm test` and `npm run check` pass, then push.
 Each step's hash is filled in by the next commit. To resume: "continue from docs/model-page-progress.md".
@@ -19,7 +21,19 @@ in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are lef
 | M5 | Calculation panel | fa83230 | None. |
 | M6 | Hyperparameters | 4cb452a | None. |
 | M7 | Check yourself | fce3d19 | None. |
-| M8 | Narrow screens, checks, report | a8e8622 | Decision 13 is for you to decide. |
+| M8 | Narrow screens, checks, report | a8e8622 | None (decision 13 was settled by F1). |
+
+## Fixes (model-fixes-prompt.md)
+
+| Step | What | Commit | Left over |
+| --- | --- | --- | --- |
+| F1 | One step numbering, and small text fixes | (next commit) | None. |
+| F2 | Section 1: the plot on top, the controls below it | | |
+| F3 | Section 2: arrows between the steps, and a loop back to step 2 | | |
+| F4 | Section 3: the k-against-distance plot replaces the prior samples | | |
+| F5 | Section 4: the quiz becomes a slider | | |
+| F6 | Checks, screenshots and report | | |
+| F7 | (optional) "What to look at" line in section 1 | | |
 
 ## Decisions
 
@@ -40,7 +54,7 @@ Decisions made while building:
 
 11. **Checked before building:** every number in the brief matches the engine. The worked example: ȳ 30.72, s 27.52, k* [0.089, 0.371, 0.935, 0.697], w [0.031, −0.132, 0.862, 0.265], μ̂ −0.914, μ 5.58, σ 6.47 (createGP: 5.579, 6.467); after 12 ml μ 3.23, σ 2.94. Python block: 6.743 / 2.673, then 3.172 / 1.241. Doubt removed: 0.831, 0.783, 0.699, 0.746, 0.585.
 12. **gp.js now exports `BASE_LENGTHSCALES`** (one word, as the brief allows; no behavior change), so `logLikelihoods` scores exactly the engine's grid.
-13. **Step numbers differ between the Python file and the flowchart.** The verbatim Python numbers its blocks 1 standardize, 2 K, 3 k*, 4 Cholesky, 5 weights, "6/7" mean and variance, 8 back to units; the page's flowchart is 1 standardize, 2 K, 3 Cholesky, 4 k*, 5 solve, 6 mean and variance, 7 back. The file stays verbatim; the code window's badges follow the flowchart, so the block commented "Step 3" carries badge ④. For you to decide (renumber the Python, or the flowchart).
+13. **Step numbers (settled by F1).** The Python file used to number its blocks 1, 2, 3 (k*), 4 (Cholesky), "6/7", 8, unlike the flowchart. F1 reordered the file to the flowchart's order (1 standardize, 2 K, 3 Cholesky, 4 k*, 5 weights, 6 mean and variance, 7 back to units); the code window's badge on each block is now the number in its own comment.
 14. **posterior-steps.js also exports `posteriorGrid`** (one factorization for all 121 grid points, for the plot and the doubt meter) and `logLikelihoodAt` (for the "too short" and "too long" captions). Like gp.js, a data spread of zero is treated as 1.
 15. **M2: the run tests look for Python** as python3, python, then the repo's .venv, and need numpy; without one they are skipped with "python3 with numpy not found" (CI has python3 but no numpy, so there they skip). The file is plain static content in downloads/, served by GitHub Pages like ax/dilution.py; README names it.
 16. **M3: init-figure.js now exports `GEOM`** (its viewBox geometry) so the Model plots share it; the Initialize page is unchanged. The figure builders return the SVG followed by a visually hidden paragraph (the text equivalent), and reuse the Initialize CSS classes (if-tick, if-band, ...) so both pages look alike.
@@ -64,3 +78,5 @@ Decisions made while building:
 34. **M8: checks** run in npm run check (page "model"): 1280, 1024, 768 and 390 px with no sideways scroll and every two-column block stacked under 800 px (the flowchart and code stack under 1000 px), the 11 px rule at 390 px, keyboard-only use of the sandbox and the quiz, and prefers-reduced-motion (the doubt bar's only animation is off).
 35. **M8: the x* readout sits at the top right of the plot**: at the top left it covered the high-ΔE tests at low water.
 36. **M8: screenshots** come from `node scripts/site-shots.mjs --only model` (site-model, site-model-picked, site-model-90, each at 1280 and 390 px); the old site-model-400.png of the placeholder page was removed. docs/axis-audit.md lists the page's figures; the old open issue about them is closed.
+37. **F1: the Python file's posterior() is in the flowchart's order**: Cholesky before k*, k* before the two solves, mean and variance as one step 6 (both print as "Step 6"), back to units as step 7. The returned values are the same (the Python-vs-engine test to 1e-6 and the printed 6.743 / 2.673 and 3.172 / 1.241 still hold). The code window's badges come from the comment's own number (`stepOfLine`), so the badge mapping table is gone.
+38. **F1: the "New test" pill** reads "A new test is added: u and y each grow by one"; after a test the student added it reads "A new test is added: 12.0 ml gives ΔE 1.24, so u and y each grow by one". The "too long" caption reads "It is stiff: it misses the bends." The plain-text copies of the two kernel formulas in section 3 are visually hidden (screen readers still get them); the Acquisition page keeps its visible copies.

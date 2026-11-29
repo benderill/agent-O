@@ -46,28 +46,28 @@ def posterior(u, y, x_star, l=LENGTHSCALE, noise_sd=NOISE_SD, verbose=True):
     K += ((noise_sd / s) ** 2 + JITTER) * np.eye(n)
     show("Step 2  K =\n", K)
 
-    # Step 3: similarity of x* to each test
-    ks = kernel(x_star - u, l)
-    show("Step 3  k* =", ks)
-
-    # Step 4: Cholesky  K = L L^T
+    # Step 3: Cholesky  K = L L^T
     L = np.linalg.cholesky(K)
-    show("Step 4  L =\n", L)
+    show("Step 3  L =\n", L)
+
+    # Step 4: similarity of x* to each test
+    ks = kernel(x_star - u, l)
+    show("Step 4  k* =", ks)
 
     # Step 5: weights from K w = k*  (two triangular solves, no inverse)
     z = np.linalg.solve(L, ks)             # forward:  L z = k*
     w = np.linalg.solve(L.T, z)            # backward: L^T w = z
     show("Step 5  z =", z, "\n        weights w =", w)
 
-    # Step 6/7: posterior mean and variance (standardized units)
+    # Step 6: posterior mean and variance (standardized units)
     mh = w @ yh
     vh = max(1.0 - ks @ w, 1e-9)           # prior variance k(x*,x*) = 1
     show(f"Step 6  mean_hat = sum(w*y_hat) = {mh:.3f}")
-    show(f"Step 7  var_hat = 1 - k*.w = {vh:.3f}")
+    show(f"Step 6  var_hat = 1 - k*.w = {vh:.3f}")
 
-    # Step 8: back to original units
+    # Step 7: back to original units
     mu, sd = ym + s * mh, s * np.sqrt(vh)
-    show(f"Step 8  mu = {mu:.3f}   sd = {sd:.3f}   ->  Normal({mu:.2f}, {sd:.2f}^2)")
+    show(f"Step 7  mu = {mu:.3f}   sd = {sd:.3f}   ->  Normal({mu:.2f}, {sd:.2f}^2)")
     return mu, sd, w
 
 
