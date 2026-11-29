@@ -3,7 +3,7 @@
 // water axis (water-axis.js) and the ΔE axis 0 to 80 (method-figure.js). Values above 80 are held at the top edge.
 import { GEOM } from './init-figure.js';
 import { waterToU, uToWater, WATER_TICKS, WATER_AXIS_TITLE } from './water-axis.js';
-import { GRID_U, PRIOR, DE_MAX, DE_TICKS, priorSamples, trueDeltaE } from './method-figure.js';
+import { GRID_U, PRIOR, DE_MAX, DE_TICKS, trueDeltaE } from './method-figure.js';
 import { posteriorGrid } from './posterior-steps.js';
 import { KERNELS } from '../surrogates/gp.js';
 import { BOUNDS } from './init-designs.js';
@@ -107,23 +107,6 @@ export function kernelPlotSvg(lengthscale) {
     `<text class="if-axis-title" x="${(L + R) / 2}" y="${B + 38}" text-anchor="middle">distance between two settings (u axis)</text>` +
     `<text class="if-axis-title" x="16" y="${(TOP + B) / 2}" text-anchor="middle" transform="rotate(-90 16 ${(TOP + B) / 2})">similarity k</text>` +
     `</svg>${hidden(aria)}`;
-}
-
-export const SAMPLE_LENGTHSCALES = [0.08, 0.25, 0.6];
-
-/** One seeded prior sample for each of ℓ = 0.08, 0.25 and 0.6, labelled. */
-export function priorSamplesSvg() {
-  const height = BOTTOM + 48;
-  const styles = ['mm-s-short', 'mm-s-mid', 'mm-s-long'];
-  const curves = SAMPLE_LENGTHSCALES.map((l, i) => {
-    const s = priorSamples({ ...PRIOR, lengthscale: l, seeds: [PRIOR.seeds[0]] })[0];
-    const ly = TOP + 16 + i * 20;
-    return `<polyline class="${styles[i]}" points="${K.line(s)}"/>` +
-      `<line class="${styles[i]}" x1="${L + 10}" x2="${L + 40}" y1="${ly - 4}" y2="${ly - 4}"/><text class="mm-s-label" x="${L + 46}" y="${ly}" paint-order="stroke" stroke="#ffffff" stroke-width="4">ℓ = ${l}</text>`;
-  }).join('');
-  const aria = 'Three curves the model finds plausible before any test: with ℓ 0.08 the curve wiggles quickly, with ℓ 0.25 it bends a few times, with ℓ 0.6 it is smooth.';
-  return `<svg class="init-svg model-svg" viewBox="0 0 ${W} ${height}" role="img" aria-label="${esc(aria)}">${K.axes()}` +
-    `<polygon class="if-band" points="${K.band(priorMean(), priorSd())}"/>${curves}</svg>${hidden(`${aria} Solid: ℓ 0.08; dashed: ℓ 0.25; dotted: ℓ 0.6.`)}`;
 }
 
 /** A fitted model for section 3: tests [{ ml, y }], a fixed ℓ and the noise told to the model. */

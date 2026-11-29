@@ -410,6 +410,7 @@ async function actModel(page, url) {
   const before = await page.locator('#sandboxFig .if-mean').getAttribute('points');
   await page.locator('#lengthscale').fill('0.5');
   if ((await page.locator('#sandboxFig .if-mean').getAttribute('points')) === before || (await page.locator('#lengthscaleVal').innerText()) !== '0.50') bad.push('ℓ slider');
+  if (!(await page.locator('#kernelFig').innerHTML()).includes('ℓ = 0.5<')) bad.push('the section 1 ℓ slider should move the ℓ marker in the similarity plot');
   await page.check('input[name="kernel"][value="rbf"]');
   await page.check('input[name="kernel"][value="matern52"]');
   await page.locator('#lengthscale').fill('0.25');

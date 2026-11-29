@@ -1,13 +1,12 @@
-// model.html, section 3: the kernel plot (live ℓ), prior samples, the three length scale panels (the sandbox's tests,
+// model.html, section 3: the kernel plot (live ℓ), the three length scale panels (the sandbox's tests,
 // or the example tests), the two noise panels, and the controls that set the sandbox's ℓ.
 import { onChange, state, render, setLengthscale } from './model-page.js';
-import { kernelPlotSvg, priorSamplesSvg, fitPanelSvg } from './model-figure.js';
+import { kernelPlotSvg, fitPanelSvg } from './model-figure.js';
 import { lengthTests, lengthPanels, relText, noisyExample, NOISE_EXAMPLE_SD } from './model-hyper.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-$('samplesFig').innerHTML = priorSamplesSvg();
 const noisy = noisyExample();
 $('noisePlots').innerHTML = [
   [0, 'Noise ignored. The curve is forced through every noisy reading.'],

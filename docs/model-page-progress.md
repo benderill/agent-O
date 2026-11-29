@@ -29,8 +29,8 @@ in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are lef
 | --- | --- | --- | --- |
 | F1 | One step numbering, and small text fixes | 24df906 | None. |
 | F2 | Section 1: the plot on top, the controls below it | 5c64ef6 | None (screenshots in F6). |
-| F3 | Section 2: arrows between the steps, and a loop back to step 2 | (next commit) | None. |
-| F4 | Section 3: the k-against-distance plot replaces the prior samples | | |
+| F3 | Section 2: arrows between the steps, and a loop back to step 2 | bff2064 | None. |
+| F4 | Section 3: the k-against-distance plot replaces the prior samples | (next commit) | None. |
 | F5 | Section 4: the quiz becomes a slider | | |
 | F6 | Checks, screenshots and report | | |
 | F7 | (optional) "What to look at" line in section 1 | | |
@@ -84,3 +84,4 @@ Decisions made while building:
 40. **F2: the controls card has three columns** (Your tests, Doubt removed, The model) separated by hairlines, one column under 800 px. "Doubt removed 78%" is now the middle column's heading (the percentage keeps its id). Every id, label, role, key and announcement is unchanged; the "Tests used" line has a fixed minimum height, so "Reached 90% with n tests" does not move anything.
 41. **F3: the boxes line up with the code.** Side by side (over 1000 px), the page measures where each "# Step n" comment starts in the code window and puts box n level with it; the flowchart is as tall as the code column minus its two notes. If the blocks were ever closer than a box plus 18 px, or the column too short, it falls back to boxes spread evenly. Stacked (and in the 440 px scroll box under 480 px) the boxes are spread evenly. The layout is recomputed after every change and on resize.
 42. **F3: the return arrow carries a shorter pill.** Turned along the arrow, the pill reads "A new test is added: u and y each grow by one" (the one with the ml and ΔE of the last test was too long to fit); those numbers are in the figure's text equivalent ("The last test added: 12.0 ml gives ΔE 1.24 ...") and in the lead sentence. "add a test" labels the arrow where it leaves box 7. Box outlines, arrows and arrowheads are navy, 2 px arrows with heads drawn in the SVG; the SVG's label and desc say "Seven steps in order. After step 7, a new test sends you back to step 2." and "Step 1 leads to step 2" and so on. Box 7's live μ and σ moved to its caption line so they do not touch the longer equation.
+43. **F4: the prior-samples card is gone** (its plot builder, `SAMPLE_LENGTHSCALES` and their tests too). `priorSamples` itself stays in method-figure.js because the Problems and Initialize figures use it. "Similarity against distance" is now its own card (h3, id hSimilarity) to the right of "The rule", still redrawn with the sandbox's ℓ; the two cards stack under 800 px, and the length scale part follows with the normal section gap.

@@ -105,15 +105,14 @@ test('M3: the sandbox plot: prior with 0 tests, prior and a marker with 1, fitte
 test('M3: every Model page plot has role="img", an aria-label and a hidden text equivalent', async () => {
   const m = await import('../src/site/model-figure.js');
   const tests = EXAMPLE.map((ml) => ({ ml, y: trueDeltaE(ml) }));
-  const all = [m.sandboxSvg({}), m.kernelPlotSvg(0.25), m.priorSamplesSvg(), m.fitPanelSvg({ tests, lengthscale: 0.25 })];
+  const all = [m.sandboxSvg({}), m.sandboxSvg({ wide: true }), m.kernelPlotSvg(0.25), m.fitPanelSvg({ tests, lengthscale: 0.25 })];
   for (const html of all) {
     assert.match(html, /^<svg [^>]*role="img" aria-label="[^"]{20,}"/);
     assert.match(html, /<\/svg><p class="visually-hidden">[^<]{20,}<\/p>$/);
     assert.ok(!html.includes('NaN'));
   }
   assert.ok(m.kernelPlotSvg(0.25).includes('Matérn 5/2 (solid)') && m.kernelPlotSvg(0.25).includes('Gaussian (dashed)'));
-  assert.deepEqual(m.SAMPLE_LENGTHSCALES, [0.08, 0.25, 0.6]);
-  assert.equal(m.priorSamplesSvg(), m.priorSamplesSvg(), 'seeded');
+  assert.equal(m.priorSamplesSvg, undefined, 'the prior-samples plot was removed (F4)');
 });
 
 test('M4: the sandbox state: add, move, remove, design, clear, undo, the 12-test limit, noise per position', async () => {
@@ -281,4 +280,16 @@ test('F3: the flowchart has six forward arrows and one return arrow into step 2,
   assert.deepEqual(alignedLayout(tops, 900).ys, tops);
   assert.deepEqual(alignedLayout([200, 230, 400, 480, 560, 660, 760], 900), evenLayout(), 'too close: even');
   assert.deepEqual(alignedLayout(tops, 700), evenLayout(), 'too short: even');
+});
+
+test('F4: section 3 opens with "The rule" and the similarity card side by side, then the length scale', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../model.html', import.meta.url), 'utf8');
+  assert.ok(!html.includes('samplesFig') && !html.includes('Curves the model finds plausible'));
+  const top = html.slice(html.indexOf('<div class="hyper-top">'), html.indexOf('<section class="hyper-sub" aria-labelledby="hLength">'));
+  assert.deepEqual([...top.matchAll(/<h3 id="(\w+)">/g)].map((m) => m[1]), ['hRule', 'hSimilarity']);
+  assert.ok(top.includes('<div class="init-fig" id="kernelFig"></div>'));
+  const rule = top.slice(0, top.indexOf('aria-labelledby="hSimilarity"'));
+  assert.equal((rule.match(/<math /g) || []).length, 2, 'The rule keeps both formulas');
+  assert.ok(!rule.includes('kernelFig'));
 });

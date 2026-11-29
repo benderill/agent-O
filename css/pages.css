@@ -452,7 +452,6 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 @media (max-width: 800px) { .hyper-top { grid-template-columns: minmax(0, 1fr); } }
 .hyper-top .formula { margin: 8px 0 10px; }
 .hyper-top p { font-size: 15px; }
-.fig-title { font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--navy); margin: 14px 0 4px; }
 .hyper-sub { margin-top: 32px; }
 .hyper-sub h3 { font-size: 21px; margin: 0 0 8px; }
 .three-plots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 10px; }
