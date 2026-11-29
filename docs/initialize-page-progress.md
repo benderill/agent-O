@@ -17,8 +17,8 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 | B3 | initialize.html shell, tiles, site wiring, bottom links | 8a4f0a6 | None. |
 | B4 | Your turn: click strip, inputs, live refits | 6a16406 | None. |
 | B5 | The four strategy cards, overlay, slider, new draws | 15523e1 | See decision 19. |
-| B6 | Best practice band, narrow screens | (next commit) | None. |
-| B7 | All checks, screenshots, report section | | |
+| B6 | Best practice band, narrow screens | 09f034d | None. |
+| B7 | All checks, screenshots, report section | (next commit) | None. |
 | C2 | Acquisition figure on the log axis | | |
 | C3 | Method figure on the shared axis | | |
 | C4 | Axis audit (docs/axis-audit.md) and the source-scan test | | |

@@ -116,3 +116,25 @@ fixed spread (2, 25, 5 and 18 ml) unless "same starting points" is turned off, w
 The tile shows the lab's real default, "Fixed spread". The caption is kept word for word, as asked, so the two now
 disagree. One of them should change: either the caption becomes "so the first tests come from a fixed spread", or
 the lab's default changes.
+
+## Initialize page (step 2)
+
+`initialize.html` is the second step of the path. The main page's step card and the Problems page's "Next" now open
+it; `problems.html?step=initialize` still highlights the row there. Steps and decisions are in
+[initialize-page-progress.md](initialize-page-progress.md).
+
+- **Your choices:** the same read-only tiles as the Problems page (Prior "Fixed", 4 first tests, no earlier tests), taken from the lab config.
+- **Your turn:** click the water axis (or type up to N amounts) to place first tests, from 0.1 to 29 ml. Markers are removed by click or Delete, a live region announces each change, and Reset clears them. "See your model" refits the engine's GP (Matérn 5/2, fixed length scale 0.25) to the true ΔE after every change. With fewer than two tests it shows the prior, as the engine does.
+- **The four strategies:** Fixed (the lab's 2, 25, 5, 18 ml), Random (seeded), Latin hypercube (the optimizer's `latinHypercube`) and an illustrative Sobol pattern. Each card shows its own model in blue and the student's in orange. "Draw new first tests" redraws Random and Latin hypercube, and the First tests slider sets N from 2 to 6 for everyone. The first view uses the first seed where Random leaves a large gap and Latin hypercube does not (seed 1).
+- **Best practice:** four tiles. "How many?" is computed from the lab's budget and N.
+- **Shared parts:** every water axis on the page comes from `src/site/water-axis.js`, and `LOG_AXIS_NOTE` is shown once. ΔE runs from 0 to 80, as on the Problems page.
+
+Screenshots: `site-initialize-{1280,390}.png`, `site-initialize-picked-*` (four typed picks) and `site-initialize-six-*`
+(slider at 6), from `node scripts/site-shots.mjs --only initialize`.
+
+**What I am least sure about: one pick shows no model.** The engine fits no model until it has two tests, and a GP
+fitted to one test scales its band by the spread of the data, which is zero. It would draw a band only about ±2 ΔE
+wide everywhere, the opposite of "wide where you did not test". So after the first click, card 2 still shows the
+prior with that test as a dot. Students may expect the model to react to the first click. If it should, the page
+needs a fixed prior scale (for example the illustrative sd of 15) instead of the engine's data-scaled one, and that
+would no longer be the engine's model.

@@ -19,6 +19,10 @@ const STATES = [
   { name: 'problems-spoiler', path: 'problems.html', widths: [1280, 390], act: (p) => p.check('#spoiler') },
   { name: 'problems-initialize', path: 'problems.html?step=initialize', widths: [1280, 390] },
   { name: 'problems-planned', path: 'problems.html?problem=tenD', widths: [1280, 390] },
+  // The Initialize page (docs/initialize-page-progress.md): default, after four typed picks, the slider at 6.
+  { name: 'initialize', path: 'initialize.html', widths: [1280, 390] },
+  { name: 'initialize-picked', path: 'initialize.html', widths: [1280, 390], act: async (p) => { for (const [i, v] of ['1', '4', '12', '25'].entries()) { await p.fill(`#pickIn${i}`, v); await p.locator(`#pickIn${i}`).dispatchEvent('change'); } } },
+  { name: 'initialize-six', path: 'initialize.html', widths: [1280, 390], act: (p) => p.locator('#nSlider').fill('6') },
   { name: 'design', path: 'design.html' },
   { name: 'model', path: 'model.html' },
   { name: 'acquisition', path: 'acquisition.html' },
