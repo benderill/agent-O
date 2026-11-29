@@ -32,8 +32,8 @@ in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are lef
 | F3 | Section 2: arrows between the steps, and a loop back to step 2 | bff2064 | None. |
 | F4 | Section 3: the k-against-distance plot replaces the prior samples | 6c64a49 | None. |
 | F5 | Section 4: the quiz becomes a slider | 9b52ac4 | None. |
-| F6 | Checks, screenshots and report | (next commit) | None. |
-| F7 | (optional) "What to look at" line in section 1 | | |
+| F6 | Checks, screenshots and report | 1ef4046 | None. |
+| F7 | (optional) "What to look at" line in section 1 | (follow-up commit) | None. |
 
 ## Decisions
 
@@ -88,3 +88,4 @@ Decisions made while building:
 44. **F5: the quiz is a carousel of six slides**: the five questions and a score slide. Only the visible slide is in the page (the others have the hidden attribute, so they take no focus). Next is always available on a question (to look ahead); on the fifth it leads to the score slide, which shows "You got n of 5." (or, if some are unanswered, how many are answered so far), five result dots with ✓, ✗ or – and their meaning in words, and Try again. Back from the score returns to question 5 with its answer and result as they were.
 45. **F5: dots** above the slide: the current one filled, answered ones with a ✓ (not their correctness, which the result text gives); each dot has its state in words for screen readers. A slide enters with a 250 ms sideways move and fade, only when the reader has not asked for reduced motion. After Back or Next, focus moves to the question's text and the page's live region says "Question n of 5"; Try again clears every answer, returns to question 1 and focuses its first option. model-quiz.js (data and scoring) is unchanged.
 46. **F6: screenshots** add the quiz mid-way (site-model-quiz, two answered, at question 3) and at the end (site-model-quiz-end, 4 of 5); site-model-picked shows the flowchart with its arrows next to the code. All at 1280 and 390 px.
+47. **F7: one line under the sandbox**, "The band is narrow near your tests and wide between them.", shown only while there is a model (two tests or more) and hidden otherwise; a text change and a visibility toggle, no new logic. The Model screenshots were retaken with it.

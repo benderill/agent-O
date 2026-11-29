@@ -42,6 +42,7 @@ export function render() {
   $('doubtBar').setAttribute('aria-valuetext', `${d.percent}%, goal 90%`);
   $('testsUsed').textContent = d.line;
   $('xStarIn').value = String(state.xStar);
+  $('lookLine').hidden = !c.model; // shown once there is a model (two tests or more)
   if (focusAfter) {
     const el = focusAfter.kind === 'xstar' ? $('sandboxFig').querySelector('.mm-xstar') : $('sandboxFig').querySelector(`.mm-test[data-i="${focusAfter.i}"]`);
     (el || $('addMl')).focus();

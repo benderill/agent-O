@@ -377,9 +377,11 @@ async function actModel(page, url) {
   const say = () => page.locator('#modelStatus').innerText();
   const pct = async () => Number((await page.locator('#doubtPct').innerText()).replace('%', ''));
   if ((await page.locator('#sandboxFig .if-mean-label').count()) !== 1 || (await pct()) !== 0) bad.push('no tests: the prior and 0%');
+  if (await page.locator('#lookLine').isVisible()) bad.push('F7: no model, no "what to look at" line');
   await page.click('[data-design="sobol"]');
   if ((await st()).n !== 4 || (await pct()) !== 78) bad.push(`Sobol: ${(await st()).n} tests, ${await pct()}%`);
   if ((await page.locator('#sandboxFig circle.mm-design').count()) !== 4) bad.push('design tests are circles');
+  if (!(await page.locator('#lookLine').isVisible())) bad.push('F7: with a model the "what to look at" line shows');
   // Click the plot to add a test.
   await page.locator('#sandboxFig svg').evaluate((e) => e.scrollIntoView({ block: 'center' }));
   const box = await page.locator('#sandboxFig svg').boundingBox();

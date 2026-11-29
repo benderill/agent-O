@@ -166,6 +166,7 @@ That is accurate but may confuse a student; renumbering the Python comments (or 
 - **Section 1:** the plot spans the full width. From 601 px it is drawn 900 units wide so its text keeps its size. The controls sit under it in one card with three columns: Your tests, Doubt removed, The model.
 - **Section 2:** each flowchart box is level with its code block. Arrows join each step to the next, and a return arrow from step 7 into step 2 carries "A new test is added" and reads "add a test". The figure's text says "Seven steps in order. After step 7, a new test sends you back to step 2."
 - **Section 3:** the prior-samples card is gone. The similarity-against-distance plot now has its own card next to "The rule". The visible plain-text copies of the formulas are now for screen readers only. The too-long caption reads "It is stiff".
+- **Section 1, F7:** once there is a model, a line under the plot says "The band is narrow near your tests and wide between them."
 - **Section 4:** the quiz is a carousel showing one question at a time, with dots, Back and Next, and a score slide with result dots and Try again.
 
 Screenshots: `site-model-{1280,390}.png`, `site-model-picked-*` (the flowchart with its arrows), `site-model-90-*`,

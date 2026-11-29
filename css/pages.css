@@ -348,6 +348,7 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 .controls-col + .controls-col { border-left: 1px solid var(--dove); padding-left: 24px; }
 @media (max-width: 800px) { .controls-col + .controls-col { border-left: 0; padding-left: 0; border-top: 1px solid var(--dove); padding-top: 14px; } }
 .tests-used { min-height: 1.6em; } /* the "Reached 90%" line keeps the same height, so nothing jumps */
+.look-line { margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--navy); }
 .sandbox-plot .init-fig { background: var(--white); border: 1px solid var(--dove); padding: 8px; }
 .design-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .design-buttons .btn { white-space: normal; text-align: left; }
