@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Optimization Live</title>
-<meta name="description" content="Bayesian optimization, step by step, with a simulated lab.">
+<title>Bayesian optimization · Optimization Live</title>
+<meta name="description" content="Bayesian optimization, step by step, with a simulated lab you can run in the browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f5f85'/%3E%3Cpath d='M5 24 L12 10 L18 19 L27 6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,10 +25,76 @@
 </header>
 
 <main id="main">
-  <section class="hero">
+  <section class="hero home-hero">
     <div class="inner">
       <h1>Bayesian optimization (BO)</h1>
-      <p>The main page is being built. Open the <a href="lab/dilution.html">dilution lab</a> or the <a href="app.html">older workspace</a>.</p>
+      <blockquote class="quote" cite="https://en.wikipedia.org/wiki/Bayesian_optimization">
+        <p>“Bayesian optimization is a sequential design strategy for global optimization of black-box functions that does not assume any functional forms. It is usually employed to optimize expensive-to-evaluate functions.”</p>
+      </blockquote>
+      <p class="source">Definition from <a href="https://en.wikipedia.org/wiki/Bayesian_optimization">Wikipedia, “Bayesian optimization”</a>, text available under CC BY-SA.</p>
+    </div>
+  </section>
+
+  <section class="inner home-steps" aria-labelledby="hHow">
+    <h2 id="hHow">How to use BO</h2>
+    <p class="kicker" id="kSetup">STEPS 1 TO 5: YOU SET UP AND START</p>
+    <ol class="step-cards" aria-labelledby="kSetup">
+      <li class="step-card" data-step="define">
+        <h3><span class="n">1.</span> <span class="t">Define</span></h3>
+        <p>What is the process you want to improve? Set the inputs, their bounds and the budget. Browse the problems.</p>
+        <p class="soon">Page coming soon</p>
+      </li>
+      <li class="step-card" data-step="initialize">
+        <h3><span class="n">2.</span> <span class="t">Initialize</span></h3>
+        <p>Seed the space with a spread-out design such as Latin hypercube sampling, and choose the first round of experiments.</p>
+        <p class="soon">Page coming soon</p>
+      </li>
+      <li class="step-card" data-step="model">
+        <h3><span class="n">3.</span> <span class="t">Choose your model</span></h3>
+        <p>A surrogate model (for example a Gaussian process) approximates the unknown performance of the system.</p>
+        <p class="soon">Page coming soon</p>
+      </li>
+      <li class="step-card" data-step="acquisition">
+        <h3><span class="n">4.</span> <span class="t">Choose your acquisition function</span></h3>
+        <p>Score every candidate setting and pick the most promising one.</p>
+        <p class="soon">Page coming soon</p>
+      </li>
+      <li class="step-card" data-step="design">
+        <h3><span class="n">5.</span> <span class="t">Design</span></h3>
+        <p>Based on the data so far, the acquisition function peaks at the next points to run. Open a problem's lab.</p>
+        <p class="soon">Page coming soon</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="loop-band" aria-labelledby="kLoop">
+    <div class="inner">
+      <p class="kicker" id="kLoop">STEPS 6 TO 8: THE LOOP REPEATS</p>
+      <ol class="loop-cols" start="6" aria-labelledby="kLoop">
+        <li><h3><span class="n">6.</span> Make</h3><p>Do the round of experiments.</p></li>
+        <li><h3><span class="n">7.</span> Test</h3><p>Measure the outcome of the experiments.</p></li>
+        <li><h3><span class="n">8.</span> Analyze</h3><p>Update the model and propose new candidates. Then back to step 5.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="inner home-lab" aria-labelledby="hLab">
+    <h2 id="hLab">BO in a lab</h2>
+    <div class="lab-cols">
+      <div class="lab-scene-col" id="sceneCol">
+        <p class="placeholder-box">Robot scene: added in the next step.</p>
+      </div>
+      <div class="lab-qr-col" id="qrCol">
+        <p class="placeholder-box">QR code: added in the next step.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band" aria-labelledby="hCompare">
+    <div class="inner">
+      <h2 id="hCompare">Compare them yourself</h2>
+      <p>Run the dilution lab with different models and acquisition functions, then see the runs side by side.</p>
+      <a class="btn primary" href="lab/dilution-compare.html">Try the Compare page</a>
     </div>
   </section>
 </main>

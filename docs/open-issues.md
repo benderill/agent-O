@@ -92,6 +92,7 @@ Next build, N2 to N5 (decided while working; also in docs/next-build-progress.md
 - **P1: a placeholder main page in the move step.** `git mv index.html app.html` leaves the site root empty, which breaks every "Home" link and the GitHub Pages root. P1 therefore adds a short `index.html` with the shared header and footer; P2 fills it.
 - **P1: the shared header is static HTML in each page, checked by a test.** Writing it into each page keeps the nav working without JavaScript. `tests/site.test.js` checks that every site page has the same brand, the nav entries of `NAV` in `src/site/site.js` whose page exists, in order, `aria-current="page"` on the current one only, and the lab footer.
 - **P1: the old workspace keeps its own header.** `app.html` is the old workspace and keeps its old look (`css/style.css`); its brand link now reaches the new main page.
+- **P2: step cards before their pages exist.** A card links only once its page exists; until then it reads "Page coming soon". P5 to P7 turn the cards into links.
 
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 

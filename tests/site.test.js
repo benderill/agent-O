@@ -7,7 +7,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROBLEMS } from '../src/problems/index.js';
-import { NAV, SITE_PAGES } from '../src/site/site.js';
+import { NAV, SITE_PAGES, STEPS } from '../src/site/site.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = 'benderill/agent-O';
@@ -73,6 +73,28 @@ const between = (html, start, end) => {
   const i = html.indexOf(start);
   return i < 0 ? null : html.slice(i + start.length, html.indexOf(end, i));
 };
+
+test('main page: five step cards in the fixed order; a card is one link (its title) once its page exists', () => {
+  const html = read('index.html');
+  const cards = [...html.matchAll(/<li class="step-card" data-step="([a-z]+)">([\s\S]*?)<\/li>/g)];
+  assert.deepEqual(cards.map((m) => m[1]), STEPS.map((s) => s.id));
+  for (const [i, m] of cards.entries()) {
+    const step = STEPS[i];
+    const body = m[2];
+    const links = [...body.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)];
+    if (existsSync(join(root, step.href.split('?')[0]))) {
+      assert.deepEqual(links.map((l) => [l[1], l[2]]), [[step.href, step.title]], `${step.id}: one link, the title`);
+      assert.ok(!body.includes('class="soon"'), `${step.id}: no "coming soon" once the page exists`);
+    } else {
+      assert.equal(links.length, 0, `${step.id}: no link before its page exists`);
+      assert.ok(body.includes(`<span class="t">${step.title}</span>`) && body.includes('Page coming soon'), step.id);
+    }
+    assert.ok(body.includes(`<span class="n">${step.n}.</span>`), `${step.id}: number`);
+  }
+  for (const s of ['6.</span> Make', '7.</span> Test', '8.</span> Analyze']) assert.ok(html.includes(s), s);
+  assert.ok(html.includes('<a class="btn primary" href="lab/dilution-compare.html">Try the Compare page</a>'));
+  assert.ok(html.includes('href="https://en.wikipedia.org/wiki/Bayesian_optimization"'));
+});
 
 test('the old workspace moved to app.html; old links still land', () => {
   assert.ok(existsSync(join(root, 'app.html')) && existsSync(join(root, 'index.html')));

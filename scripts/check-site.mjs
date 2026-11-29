@@ -33,7 +33,7 @@ const PAGES = [
   { name: 'ackley-2d', path: 'app.html?problem=ackley' },
   { name: 'ackley-1d', path: 'app.html?problem=ackley&dim=1' },
   { name: 'ackley-6d', path: 'app.html?problem=ackley&dim=6', act: actRunOnly },
-  { name: 'home', path: '' },
+  { name: 'home', path: '', act: actHome },
   { name: 'lesson', path: 'lessons/surrogate-acquisition.html', layoutKnown: true }, // see docs/open-issues.md
   { name: 'ax-dilution', path: 'ax/dilution.html', act: actAx },
   { name: 'lab-run', path: 'lab/dilution.html', act: actLab },
@@ -81,6 +81,30 @@ async function actWorkspace(page) {
   if ((await text('pTitle')) !== 'Ackley function') bad.push('catalog link did not switch problem');
   if (!page.url().includes('problem=ackley')) bad.push('URL not updated after switching problem');
   if (await page.locator('#axCta').isVisible()) bad.push('Ackley has no Ax page, CTA should be hidden');
+  return bad;
+}
+
+/** The main page: five step cards in one row at 1280 px, stacked at 400 px; a linked card is clickable anywhere. */
+async function actHome(page, url) {
+  const bad = [];
+  const rows = async () => page.$$eval('.step-card', (els) => new Set(els.map((e) => Math.round(e.getBoundingClientRect().top))).size);
+  if ((await page.locator('.step-card').count()) !== 5) bad.push('expected 5 step cards');
+  if ((await rows()) !== 1) bad.push(`step cards should sit in one row at 1280 px (${await rows()} rows)`);
+  if ((await page.locator('.loop-cols > li').count()) !== 3) bad.push('expected 3 loop columns');
+  const linked = await page.$$eval('.step-card a', (as) => as.map((a) => a.getAttribute('href')));
+  for (const href of linked) {
+    const card = page.locator(`.step-card:has(a[href="${href}"])`);
+    const box = await card.boundingBox();
+    await page.mouse.click(box.x + 6, box.y + box.height - 6); // the corner of the card, away from the title
+    await page.waitForLoadState('networkidle');
+    if (!page.url().endsWith(href)) bad.push(`clicking the card corner of ${href} went to ${page.url()}`);
+    await page.goto(url, { waitUntil: 'networkidle' });
+  }
+  await page.setViewportSize({ width: 400, height: 860 });
+  if ((await rows()) !== 5) bad.push('step cards should stack at 400 px');
+  const cols = await page.$$eval('.lab-cols > *', (els) => els.map((e) => e.getBoundingClientRect().top));
+  if (!(cols[0] < cols[1])) bad.push('at 400 px the scene should sit above the QR code');
+  await page.setViewportSize({ width: 1280, height: 900 });
   return bad;
 }
 

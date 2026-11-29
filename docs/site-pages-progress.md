@@ -6,17 +6,17 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 
 ## Status
 
-- Last completed step: P1.
+- Last completed step: P2.
 - Step in progress: none.
-- Next action: P2, build the main page (`index.html`) from the mockup's "Page: Bayesian optimization" board: the hero with the Wikipedia quote, "How to use BO" (steps 1 to 5 as whole-card links, steps 6 to 8 on a sage band), "BO in a lab" (two columns, filled in P3 and P4), and the "Compare them yourself" band.
+- Next action: P3, the QR code: devDependencies qrcode and jsqr, `scripts/make-qr.mjs` writing `assets/qr-site.svg` for SITE_URL, the QR card in the right column of "BO in a lab" (`#qrCol`), and the decode and freshness tests.
 
 ## Steps
 
 | Step | Title | State |
 | --- | --- | --- |
 | P1 | Move and wire | done |
-| P2 | Main page | next |
-| P3 | QR code | |
+| P2 | Main page | done |
+| P3 | QR code | next |
 | P4 | Robot loop visual | |
 | P5 | Problems and Design pages | |
 | P6 | Model page | |
@@ -36,3 +36,6 @@ pages are not changed, except for the link fixes in P1. Decisions are also in [o
 2. **P1 adds a placeholder `index.html`**, because moving the old one leaves every "Home" link broken until P2.
 3. **The header is static HTML in each page**, checked by a test, so the nav works without JavaScript.
 4. **`app.html` keeps the old header and look**; only its file name changed.
+5. **Step cards link only to pages that exist.** P2 comes before the pages it links to (P5 to P7). Until a page exists its card shows the title and "Page coming soon" with no link, as the nav does; each later step turns its card into a link. `tests/site.test.js` checks this, and `npm run check` clicks the corner of every linked card.
+6. **"BO in a lab" holds two marked placeholders in P2**, filled by P3 (QR code) and P4 (robot scene).
+7. **The card links use the stretched-link pattern**: the title is the only link text; its `::after` covers the card, so the whole card is one target, and the card shows the focus ring.
