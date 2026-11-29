@@ -15,8 +15,8 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 | B1 | init-designs.js: the four designs, seed search | 7bbe5ea | None. |
 | B2 | init-figure.js: model figure and strategy plot | 04e31d3 | Styles come with the page (B3 to B5). |
 | B3 | initialize.html shell, tiles, site wiring, bottom links | 8a4f0a6 | None. |
-| B4 | Your turn: click strip, inputs, live refits | (next commit) | None. |
-| B5 | The four strategy cards, overlay, slider, new draws | | |
+| B4 | Your turn: click strip, inputs, live refits | 6a16406 | None. |
+| B5 | The four strategy cards, overlay, slider, new draws | (next commit) | See decision 19. |
 | B6 | Best practice band, narrow screens | | |
 | B7 | All checks, screenshots, report section | | |
 | C2 | Acquisition figure on the log axis | | |
@@ -42,3 +42,6 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 14. **B4: typing** commits on change (Enter or leaving the field), not on every keystroke. A value in an empty field adds the next test in order (typing 12 into Test 3 with one pick makes it test 2), so tests stay numbered in placing order; clearing a field removes that test. The live region says "Placed test n at x ml", "Moved test n to x ml", "Removed test n".
 15. **B4: markers are keyboard targets** (role=button, Tab, Delete, Backspace, Enter or Space removes); focus then moves to the next marker or the matching input. Clicks anywhere on the figure within the axis place a test, not only on the strip.
 16. **B4: the pick markers are larger** (radius 14 of 520) so their numbers stay at least 11 px at 390 px.
+17. **B5: "Draw new first tests" changes Random and Latin hypercube only.** The brief says it redraws Random, Latin hypercube and Sobol, but also defines Sobol as the fixed pattern u = (i + 0.4) / N with no seed, so Sobol cannot change; the announcement says so ("Fixed and Sobol follow fixed patterns"). The visible note under the controls stays "Fixed stays the same." as asked.
+18. **B5: the orange #b5541f is a site token** (`--orange` in css/site.css, 4.9:1 on white), used for the student overlay, the legend swatch and the "TO ADD" tag. The card descriptions follow N ("The same six tests every time.", "6 equal slices ...").
+19. **B5: values above 80 are held at the top edge.** On the 0 to 80 axis a test at 0.1 ml (ΔE about 85, as Random's first draw has) is drawn at 80 and the band is cut there; the lab's own plots do the same above their cap. A label with the real value was not added.

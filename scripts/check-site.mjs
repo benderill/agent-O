@@ -305,6 +305,20 @@ async function actInitialize(page, url) {
     await page.keyboard.press('Tab');
   }
   if ((await picks()).join() !== '1,4,12,25') bad.push(`typed four: ${await picks()}`);
+  // B5: the overlay on all four cards, new draws, the First tests slider.
+  if ((await page.locator('#strategyGrid .strategy-card').count()) !== 4) bad.push('four strategy cards expected');
+  if ((await page.locator('#strategyGrid .if-student').count()) !== 4) bad.push('the student overlay should be on all four cards');
+  const card = (id) => page.locator(`#strategyGrid [data-strategy="${id}"] svg`).innerHTML();
+  const before = { fixed: await card('fixed'), random: await card('random'), lhs: await card('lhs') };
+  await page.click('#newDraw');
+  if ((await card('fixed')) !== before.fixed) bad.push('Fixed must not change on a new draw');
+  if ((await card('random')) === before.random || (await card('lhs')) === before.lhs) bad.push('Random and Latin hypercube should change on a new draw');
+  await page.locator('#nSlider').fill('6');
+  if ((await page.locator('#pickInputs input').count()) !== 6 || (await page.locator('#nVal').innerText()) !== '6' || (await chip()) !== 'Picked 4 of 6') bad.push(`slider to 6: ${await chip()}`);
+  if ((await page.locator('#strategyGrid [data-strategy="lhs"] .if-slice').count()) !== 5) bad.push('six slices: five lines');
+  await page.locator('#nSlider').fill('2');
+  if ((await picks()).join() !== '1,4' || (await chip()) !== 'Picked 2 of 2') bad.push(`slider to 2 should drop picks: ${await picks()}`);
+  await page.locator('#nSlider').fill('4');
   await page.click('#resetPicks');
   return bad;
 }

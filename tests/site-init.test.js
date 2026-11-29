@@ -144,3 +144,29 @@ test('B4: placing, moving, removing; clamped to 0.1 to 29 ml; at most N; numbere
   assert.equal(limit([1, 2], 3).message, '');
   assert.deepEqual(reset().picks, []);
 });
+
+test('B5: four strategy cards with tags, descriptions, plots, advantages; the student overlay is the same on all four', async () => {
+  const { cardsHtml, STRATEGIES } = await import('../src/site/init-strategies.js');
+  const { fixedTests } = await import('../src/site/init-designs.js');
+  const html = cardsHtml(4, 1);
+  assert.deepEqual([...html.matchAll(/<h3 id="h-\w+">([^<]+)<\/h3>/g)].map((m) => m[1]), ['Fixed', 'Random', 'Latin hypercube', 'Sobol']);
+  for (const t of ['>BUILT<', '>TO ADD<', '>BEST FOR MANY INPUTS<', '>PLANNED<']) assert.ok(html.includes(t), t);
+  assert.ok(html.includes('The same four tests every time.') && html.includes('4 equal slices of the axis (dashed lines), one random test in each.'));
+  assert.equal((html.match(/<strong>Advantage:<\/strong>/g) || []).length, 4);
+  assert.equal((html.match(/<strong>Disadvantage:<\/strong>/g) || []).length, 2, 'Fixed and Random only');
+  assert.equal((html.match(/class="if-slice"/g) || []).length, 6, 'Latin hypercube and Sobol: 3 lines each');
+  assert.ok(!html.includes('if-student'));
+  const over = cardsHtml(4, 1, [1, 9, 20]);
+  const groups = [...over.matchAll(/<g class="if-student">[\s\S]*?<\/g>/g)].map((m) => m[0]);
+  assert.equal(groups.length, 4);
+  assert.ok(groups.every((g) => g === groups[0]), 'the same overlay on every card');
+  // The strategies' own models do not change when the student picks; Fixed never changes with the seed.
+  const strip = (s) => s.replace(/<g class="if-student">[\s\S]*?<\/g>/g, '').replace(/ aria-label="[^"]*"/g, '');
+  assert.equal(strip(over), strip(html));
+  const fixedCard = (s) => /<article class="strategy-card" data-strategy="fixed"[\s\S]*?<\/article>/.exec(s)[0];
+  assert.equal(fixedCard(cardsHtml(4, 1)), fixedCard(cardsHtml(4, 9)));
+  assert.notEqual(cardsHtml(4, 1), cardsHtml(4, 2));
+  assert.ok(cardsHtml(6, 1).includes('The same six tests every time.'));
+  assert.equal(STRATEGIES.length, 4);
+  assert.deepEqual(fixedTests(4), [2, 25, 5, 18]);
+});

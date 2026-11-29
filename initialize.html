@@ -64,6 +64,24 @@
       </div>
       <p class="visually-hidden" id="pickStatus" aria-live="polite"></p>
     </section>
+
+    <section class="init-section" aria-labelledby="hStrategies">
+      <div class="strategies-head">
+        <div>
+          <div class="row-head"><h2 id="hStrategies">The four strategies</h2><span class="row-sub">Each strategy picks <span class="n-word">four</span> tests.</span></div>
+          <ul class="init-legend" aria-label="Legend">
+            <li><span class="sw sw-strategy" aria-hidden="true"></span>Strategy's model</li>
+            <li><span class="sw sw-student" aria-hidden="true"></span>Your model</li>
+          </ul>
+        </div>
+        <div class="strategies-controls">
+          <button type="button" class="btn" id="newDraw">Draw new first tests</button>
+          <div class="field n-field"><label for="nSlider">First tests: <output id="nVal" for="nSlider">4</output></label><input type="range" id="nSlider" min="2" max="6" step="1" value="4"></div>
+        </div>
+      </div>
+      <p class="note">Fixed stays the same.</p>
+      <div class="strategy-grid" id="strategyGrid"></div>
+    </section>
   </div>
 
   <div class="inner problem-links"><a class="btn primary" href="lab/dilution.html">Open the lab</a></div>

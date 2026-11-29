@@ -6,6 +6,8 @@ import { place, move, remove, limit, reset } from './init-state.js';
 import { BOUNDS } from './init-designs.js';
 import { LOG_AXIS_NOTE } from './water-axis.js';
 import { DILUTION_LAB } from '../lab/dilution/config.js';
+import { firstSeed } from './init-designs.js';
+import { cardsHtml } from './init-strategies.js';
 
 const $ = (id) => document.getElementById(id);
 const WORDS = { 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six' };
@@ -97,5 +99,20 @@ export function setN(n) {
   render();
 }
 
+// The four strategies: their own tests (Random and Latin hypercube from a seed), with the student's model on top.
+let seed = firstSeed(state.n);
+const drawStrategies = () => ($('strategyGrid').innerHTML = cardsHtml(state.n, seed, state.picks));
+onChange(drawStrategies);
+$('newDraw').addEventListener('click', () => {
+  seed += 1;
+  drawStrategies();
+  announce('New first tests drawn for Random and Latin hypercube. Fixed and Sobol follow fixed patterns, so they stay the same.');
+});
+$('nSlider').addEventListener('input', (e) => {
+  const n = Number(e.target.value);
+  $('nVal').textContent = String(n);
+  setN(n);
+});
+
 render();
-window.__init = { state, apply, setN };
+window.__init = { state, apply, setN, get seed() { return seed; } };

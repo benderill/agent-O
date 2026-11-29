@@ -303,3 +303,27 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
   .init-svg .if-tick, .init-svg .if-axis-title, .init-svg .if-mean-label, .init-svg .if-strip-label { font-size: 19px; }
   .init-svg .if-pick text { font-size: 18px; }
 }
+.strategies-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px; }
+.strategies-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; }
+.n-field { min-width: 180px; font-size: 14px; color: var(--navy); }
+.n-field input[type=range] { min-height: 44px; }
+.init-legend { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; }
+.init-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.sw { display: inline-block; width: 28px; height: 0; }
+.sw-strategy { border-top: 3px solid var(--steel); }
+.sw-student { border-top: 3px dashed var(--orange); }
+.strategy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 12px; }
+@media (max-width: 800px) { .strategy-grid { grid-template-columns: minmax(0, 1fr); } }
+.strategy-card { background: var(--white); border: 1px solid var(--dove); padding: 16px; min-width: 0; }
+.s-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.s-head h3 { margin: 0; font-size: 20px; }
+.s-tag { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; padding: 2px 7px; border-radius: 3px; border: 1px solid; }
+.s-tag.built { background: var(--sage); border-color: var(--sage); color: var(--navy); }
+.s-tag.to-add { border-color: var(--orange); color: var(--orange); }
+.s-tag.many { border-color: var(--pine); color: var(--pine); }
+.s-tag.planned { border-color: var(--slate); color: var(--slate); }
+.s-desc { font-size: 15px; margin: 6px 0 8px; }
+.s-text { font-size: 14px; line-height: 1.5; margin-top: 6px; }
+.init-svg .if-st-band { fill: var(--orange); fill-opacity: 0.13; }
+.init-svg .if-st-mean { fill: none; stroke: var(--orange); stroke-width: 2.2; stroke-dasharray: 7 4; }
+.init-svg .if-st-test { fill: var(--orange); stroke: var(--white); stroke-width: 1.5; }
