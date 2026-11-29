@@ -102,6 +102,7 @@ Next build, N2 to N5 (decided while working; also in docs/next-build-progress.md
 - **P7: the acquisition figure runs on 0 to 30 ml**, the problem's own range, not the lab's default 0.1 to 29 ml; the starting tests are written for 0 to 30 ml.
 - **P7: score panels are stacked under the model panel**, sharing its x axis, so the dashed pick lines line up; "three small panels below it" was read as three rows.
 - **P7: MathML rendering differs between browsers**; each formula also has a plain-text line.
+- The Model page figures must use src/site/water-axis.js (log axis, WATER_TICKS).
 
 Problems found by the quality checks (`npm run check`) that are not fixed yet.
 
