@@ -403,3 +403,40 @@ main > .cta-band:last-child { margin-bottom: -40px; } /* meets the footer, which
 @media (max-width: 800px) {
   .init-svg .mm-num, .init-svg .mm-xstar-text, .init-svg .mm-readout, .init-svg .mm-hint, .init-svg .mm-k-label, .init-svg .mm-s-label { font-size: 18px; }
 }
+/* Model page, section 2. The code window's colors (new tokens): */
+:root {
+  --code-bg: #1b2836;      /* code panel; --code-fg on it 12.6:1, --term-bench (comments) 9.3:1 */
+  --code-bg-2: #111a24;    /* printed block; --code-fg on it 14.6:1 */
+  --code-fg: #e4e9ec;
+}
+.mech-head { font-family: var(--serif); font-size: 20px; color: var(--navy); }
+.mech-lead { margin: 6px 0 16px; max-width: 900px; }
+.mech-cols { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 1000px) { .mech-cols { grid-template-columns: minmax(0, 1fr); } .mech-flow { max-width: 520px; } }
+.flow-svg { display: block; width: 100%; height: auto; font-family: var(--sans); }
+.flow-svg .fl-pill { fill: var(--white); stroke: var(--steel); stroke-width: 1.5; }
+.flow-svg .fl-pill-text { font-size: 12px; fill: var(--navy); }
+.flow-svg .fl-box rect { fill: var(--white); stroke: var(--line); }
+.flow-svg .fl-last rect { fill: var(--mist-blue); stroke: var(--steel); }
+.flow-svg .fl-num { fill: var(--navy); }
+.flow-svg .fl-num-text { font-size: 13px; font-weight: 600; fill: var(--white); }
+.flow-svg .fl-eq { font-size: 15px; fill: var(--navy); font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", var(--sans); }
+.flow-svg .fl-cap { font-size: 12px; fill: var(--slate); }
+.flow-svg .fl-result { font-size: 13px; font-weight: 600; fill: var(--navy); }
+.code-window { background: var(--code-bg); border-radius: 6px; overflow: hidden; }
+.code-tabs { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 14px; background: var(--code-bg-2); font-size: 12px; color: var(--code-fg); }
+.code-file { font-family: var(--mono); background: var(--code-bg); padding: 3px 10px; border-radius: 4px 4px 0 0; }
+.code-lang { letter-spacing: 0.06em; }
+.code-pre { margin: 0; padding: 12px 14px; overflow-x: auto; white-space: pre; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; color: var(--code-fg); }
+.code-pre:focus-visible { outline: 2px solid var(--term-camera); outline-offset: -2px; }
+.code-comment { color: var(--term-bench); }
+.code-badge { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 8px; border-radius: 50%; background: var(--term-camera); color: var(--navy); font-family: var(--sans); font-size: 11px; font-weight: 700; vertical-align: 1px; }
+.code-printed { background: var(--code-bg-2); }
+.code-printed-title { padding: 8px 14px 0; font-size: 12px; color: var(--code-fg); }
+.code-pre.printed { padding-top: 6px; }
+.code-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 10px; }
+.code-actions a { display: inline-block; padding: 11px 0; }
+/* Under 480 px the flowchart keeps its 440 px width and scrolls sideways in its own box, so no text gets smaller. */
+.flow-scroll { overflow-x: auto; }
+.flow-scroll:focus-visible { outline: 2px solid var(--steel); outline-offset: 2px; }
+.flow-scroll .flow-svg { min-width: 440px; }

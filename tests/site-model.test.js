@@ -162,3 +162,37 @@ test('M4: the page: hero, sandbox section, controls, live region, bridge, nav; n
   assert.ok(html.includes('The model knows where it is unsure.') && html.includes('So where should we test next? That is the job of the acquisition function.'));
   assert.ok(html.includes('<p id="nextStep">Next: <a href="acquisition.html">4 Choose your acquisition function</a></p>\n      <p><a href="./">Back to the main page</a></p>'));
 });
+
+test('M5: the code window is the Python file\'s posterior(), with badges in the flowchart\'s order', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { POSTERIOR_CODE, CODE_BADGES, codeHtml } = await import('../src/site/model-flow.js');
+  const py = readFileSync(new URL('../downloads/gp_posterior.py', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const start = py.indexOf('def posterior(');
+  const body = py.slice(start, py.indexOf('\n\n\nif __name__', start));
+  const strip = (s) => s.split('\n').slice(1).join('\n');
+  assert.equal(strip(POSTERIOR_CODE), strip(body), 'the body after the signature');
+  assert.equal(POSTERIOR_CODE.split('\n')[0], body.split('\n')[0]);
+  const html = codeHtml({ lengthscale: 0.4, noiseSd: 2 });
+  assert.ok(html.startsWith('<span class="code-line">def posterior(u, y, x_star, l=0.40, noise_sd=2.0, verbose=True):'));
+  const badges = [...html.matchAll(/aria-label="flowchart step (\d)">\d</g)].map((m) => Number(m[1]));
+  assert.deepEqual(badges, [1, 2, 4, 3, 5, 6, 7], 'in code order: k* is flowchart step 4, Cholesky step 3');
+  assert.deepEqual(CODE_BADGES.map((b) => b[1]).sort(), [1, 2, 3, 4, 5, 6, 7]);
+});
+
+test('M5: the printed block and box 7: the worked example, before -> after adding 12 ml', async () => {
+  const { printedBlock, flowchartSvg } = await import('../src/site/model-flow.js');
+  const ml = [...EXAMPLE, 12];
+  const p = printedBlock({ ml, y: ml.map(trueDeltaE), xStarMl: 9, lengthscale: 0.25, noiseSd: 0, kernel: 'matern52' });
+  const want = posteriorSteps({ ml, y: ml.map(trueDeltaE), xStarMl: 9 });
+  assert.equal(p.after.mu, want.mu);
+  assert.ok(p.text.includes('w        = [0.031 -0.132 0.862 0.265]'));
+  assert.ok(p.text.includes('        -> [0.012 -0.052 0.508 -0.185 0.711]'));
+  assert.ok(p.text.includes('mu_hat   = -0.914  ->  -0.791'));
+  assert.ok(p.text.includes('(mu, sd) = (5.58, 6.47)  ->  (3.23, 2.94)'));
+  const flow = flowchartSvg({ newTest: { ml: 12, y: trueDeltaE(12) }, xStar: 9, mu: p.after.mu, sd: p.after.sd });
+  assert.ok(flow.includes('>μ 3.23 · σ 2.94</text>'), 'box 7 shows the printed (mu, sd)');
+  assert.ok(flow.includes('New test: 12.0 ml gives ΔE 1.24, so u and y grow by one'));
+  assert.equal((flow.match(/class="fl-box/g) || []).length, 7);
+  assert.ok(flow.includes('how close x* (9.0 ml) is to each test'));
+  assert.equal(printedBlock({ ml: [1, 2], y: [3, 4], xStarMl: 9, lengthscale: 0.25, noiseSd: 0, kernel: 'matern52' }).text, 'Add tests to see the printed numbers');
+});

@@ -80,6 +80,29 @@
         </section>
       </div>
     </section>
+
+    <section class="model-section" aria-labelledby="hMechanics">
+      <h2 id="hMechanics">2 The mechanics of a Gaussian process</h2>
+      <p class="mech-head">What happens when you add a test</p>
+      <p class="mech-lead" id="mechLead">Add a test and the seven steps run again.</p>
+      <div class="mech-cols">
+        <div class="mech-flow">
+          <div class="flow-scroll" id="flowFig" role="region" aria-label="Flowchart of the seven steps" tabindex="0"></div>
+          <p class="note">Adding a test appends one entry to u and y. Step 2 then gains one new row and column, the old entries stay, and steps 3 to 7 run again, so every weight changes.</p>
+        </div>
+        <div class="mech-code">
+          <div class="code-window">
+            <div class="code-tabs"><span class="code-file">gp_posterior.py</span><span class="code-lang">PYTHON · NUMPY</span></div>
+            <pre class="code-pre" tabindex="0" aria-label="Python code of the posterior, with the steps numbered as in the flowchart"><code id="codeText"></code></pre>
+            <div class="code-printed">
+              <p class="code-printed-title">printed for this page's tests, before -&gt; after the last test</p>
+              <pre class="code-pre printed" tabindex="0" aria-label="Printed numbers before and after the last test"><code id="printedText"></code></pre>
+            </div>
+          </div>
+          <div class="code-actions"><button type="button" class="btn" id="undoLast">Undo last test</button><a href="downloads/gp_posterior.py" download>Full script: gp_posterior.py</a></div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <p class="visually-hidden" id="modelStatus" aria-live="polite"></p>
@@ -107,5 +130,6 @@
   </div>
 </footer>
 <script type="module" src="src/site/model-page.js"></script>
+<script type="module" src="src/site/model-mechanics.js"></script>
 </body>
 </html>

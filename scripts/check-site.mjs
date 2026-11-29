@@ -426,6 +426,26 @@ async function actModel(page, url) {
   await page.press('#addMl', 'Enter');
   if (!(await page.locator('#sandboxFig').innerText()).includes('One test cannot show how much the values vary. Place one more.') || (await pct()) !== 0) bad.push('one test: the prior and the hint');
   await page.click('#clearTests');
+  // M5: the calculation panel follows the sandbox.
+  await page.click('[data-design="sobol"]');
+  if ((await page.locator('#mechLead').innerText()) !== 'Add a test and the seven steps run again.') bad.push('lead without an added test');
+  if ((await page.locator('#printedText').innerText()) === 'Add tests to see the printed numbers') bad.push('four tests: the printed block should show numbers');
+  await page.fill('#addMl', '12');
+  await page.press('#addMl', 'Enter');
+  if (!(await page.locator('#mechLead').innerText()).startsWith('You clicked at 12.0 ml, which is test 5.')) bad.push(`lead: ${await page.locator('#mechLead').innerText()}`);
+  const box7 = await page.locator('#flowFig .fl-result').textContent();
+  const readout = await page.locator('#sandboxFig .mm-readout').textContent();
+  const m = /μ ([\d.]+) · σ ([\d.]+)/.exec(box7);
+  const r = /μ ([\d.]+), σ ([\d.]+)/.exec(readout);
+  if (!m || !r || Number(m[1]).toFixed(1) !== r[1] || Number(m[2]).toFixed(1) !== r[2]) bad.push(`box 7 "${box7}" vs readout "${readout}"`);
+  const printed = (await page.locator('#printedText').innerText()).trim();
+  if (!/->\s+\(-?\d+\.\d\d, \d+\.\d\d\)$/.test(printed)) bad.push(`printed (mu, sd) after: ${printed.split('\n').at(-1)}`);
+  await page.locator('#lengthscale').fill('0.4');
+  if (!(await page.locator('#codeText').innerText()).startsWith('def posterior(u, y, x_star, l=0.40, noise_sd=0.0, verbose=True):')) bad.push('the signature follows ℓ');
+  await page.locator('#lengthscale').fill('0.25');
+  await page.click('#undoLast');
+  if ((await st()).n !== 4 || (await say()) !== 'Undid the last test' || !(await page.locator('#undoLast').isDisabled())) bad.push(`Undo: ${(await st()).n} / ${await say()}`);
+  if ((await page.locator('.code-badge').count()) !== 7) bad.push('seven badges in the code');
   // 390 px: no sideways scroll, nothing under 11 px.
   await page.click('[data-design="lhs"]');
   await page.setViewportSize({ width: 390, height: 860 });

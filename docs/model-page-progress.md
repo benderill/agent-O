@@ -15,8 +15,8 @@ in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are lef
 | M1 | posterior-steps.js and tests | 242ba3b | None. |
 | M2 | downloads/gp_posterior.py | 3b0b146 | The page links it in M5 (the link check then fetches it). |
 | M3 | model-figure.js | 557fae3 | Styles come with the page (M4). |
-| M4 | Shell and sandbox | (next commit) | Sections 2 to 4 come in M5 to M7. |
-| M5 | Calculation panel | | |
+| M4 | Shell and sandbox | e202d49 | Sections 2 to 4 come in M5 to M7. |
+| M5 | Calculation panel | (next commit) | None. |
 | M6 | Hyperparameters | | |
 | M7 | Check yourself | | |
 | M8 | Narrow screens, checks, report | | |
@@ -51,3 +51,8 @@ Decisions made while building:
 21. **M4: the design buttons use firstSeed(4)** (seed 1) for random and Latin hypercube, so "Start with 4 random" always gives the same four, like the Initialize page's first view.
 22. **M4: the doubt meter is a role=meter bar** with a dashed goal mark at 90% and its value in words; reaching 90% is announced once, and "Tests used: n" becomes "Reached 90% with n tests" while it stays at or above 90%. The announcement after an added test reads "Added test 5 at 12.0 ml, doubt removed 83%".
 23. **M4: model.html drops the old placeholder outline**; the P6 test of it in tests/site-problems.test.js is replaced by the Model page tests.
+24. **M5: the four Sobol tests are the worked example's tests** (u = 0.1, 0.35, 0.6, 0.85 give 0.4, 2.3, 6.8 and 17.5 ml), so "Start with 4 Sobol" then adding 12 ml shows exactly the brief's printed numbers.
+25. **M5: the code window shows the Python as written** (`POSTERIOR_CODE`, tested equal to the file's posterior()); only the signature shows the live ℓ and noise. The Python file has no kernel switch in the signature, so choosing Gaussian in the sandbox does not change the code window (the file's KERNEL setting is "m52").
+26. **M5: equations in the flowchart use a math font** (Cambria Math, STIX Two Math or Latin Modern Math, else the sans font) because the serif font drew the hats of μ̂ and σ̂ apart from the letters; boxes 6 and 7 join their two equations with "and" because SVG collapses spaces.
+27. **M5: under 480 px the flowchart keeps its 440 px width and scrolls sideways** in a focusable region (scaled down, its captions fell to 10.6 px); the code and printed blocks scroll sideways and never wrap.
+28. **M5: "Undo last test"** is enabled only right after a test was added (click or typed) and restores the list before it; a removal, a design or Clear ends the undo.
