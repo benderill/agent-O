@@ -8,7 +8,7 @@ commit. To resume: "continue from docs/initialize-page-progress.md".
 
 | Step | What | Commit | Left over |
 | --- | --- | --- | --- |
-| C1 | One shared water axis: src/site/water-axis.js | (next commit) | None. |
+| C1 | One shared water axis: src/site/water-axis.js | 4b0abc0 | None. |
 | A1 to A3 | Part A | | **Blocked: the Part A brief has not been received.** |
 | B1 to B7 | Part B (Initialize page) | | **Blocked: the Part B brief has not been received.** |
 | C2 | Acquisition figure on the log axis | | Waits for A and B (order of the job). |
