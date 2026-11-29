@@ -34,11 +34,6 @@ export function initTiles(cfg = DILUTION_LAB) {
   ];
 }
 
-/** The Define tiles of a planned problem: the labels, with "To come" where nothing is decided. */
-export function plannedDefineTiles(p) {
-  return defineTiles().map((t) => ({ label: t.label, value: t.label === 'Input' ? `${p.inputs} input${p.inputs === 1 ? '' : 's'}` : null, hint: '' }));
-}
-
 /** A row of tiles; a tile without a value reads "To come" (muted). */
 export function tilesHtml(tiles, label) {
   const items = tiles.map((t) => `<li class="tile"><span class="tile-label">${esc(t.label)}</span>` +

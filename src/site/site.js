@@ -35,7 +35,7 @@ export const SITE_PAGES = ['index.html', 'problems.html', 'initialize.html', 'de
 /** The problems shown on the Problems and Design pages (src/site/problem-list.js). */
 export const PROBLEMS = [
   { id: 'dilution', title: '1D dilution problem', status: 'built', inputs: 1, blurb: '1 ml of blue dye. How much water gives the target shade?', description: 'Match a target shade by adding water to 1 ml of dye.', lab: 'lab/dilution.html' },
-  { id: 'mixing', title: 'Mixing materials', status: 'planned', inputs: 2, blurb: 'Mix two dyes to match a target color. Two pipettes, one heatmap.', description: 'Match a target color by mixing two dyes.',
+  { id: 'mixing', title: 'Mixing materials', status: 'notebook', inputs: 1, blurb: 'Mix blue and yellow to match a target green. Two objectives: the color now and after aging.', description: 'Match a target color with two dyes that fade at different speeds, with two objectives: the color now and the color after aging.',
     notebook: {
     "file": "color_mixing_fading.ipynb",
     "heading": "Run it in Colab: two dyes that fade",
@@ -67,7 +67,7 @@ export const PROBLEMS = [
     ],
     "note": "The fading model is invented for teaching: the rates, the 48 hours and the dye strength are not from real dyes. The notebook also runs with three dyes, and with four dyes plus water (four inputs)."
   } },
-  { id: 'tenD', title: '10D optimization', status: 'planned', inputs: 10, blurb: 'Ten inputs. Where the curse of dimensionality starts to bite.', description: 'Ten inputs at once: where the curse of dimensionality starts to bite.',
+  { id: 'tenD', title: '10D optimization', status: 'notebook', inputs: 10, blurb: 'Mix up to ten dyes to match a target color. A template for many inputs and several objectives.', description: 'A general notebook template for problems with many inputs and several objectives.',
     notebook: {
     "file": "color_mixing_template.ipynb",
     "heading": "Run it in Colab: a template for many inputs",

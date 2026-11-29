@@ -2,11 +2,12 @@
 // Arrow keys move between tabs (and select, as automatic activation), Home and End jump to the ends. The selected
 // problem is kept in ?problem= (problemFromQuery from src/site/problem-list.js).
 import { PROBLEMS } from './site.js';
+import { STATUS_LABEL } from './problem-list.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-/** "1 input · Built", "10 inputs · Planned". */
-export const tabMeta = (p) => `${p.inputs} input${p.inputs === 1 ? '' : 's'} · ${p.status === 'built' ? 'Built' : 'Planned'}`;
+/** "1 input · Built", "10 inputs · Notebook". */
+export const tabMeta = (p) => `${p.inputs} input${p.inputs === 1 ? '' : 's'} · ${STATUS_LABEL[p.status]}`;
 
 /** The tablist's HTML; `selected` is a problem id. */
 export function tabsHtml(selected, problems = PROBLEMS) {

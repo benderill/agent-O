@@ -13,8 +13,8 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 test('S1: three tabs from PROBLEMS with title, input count and status', () => {
   assert.deepEqual(PROBLEMS.map((p) => [p.title, tabMeta(p)]), [
     ['1D dilution problem', '1 input · Built'],
-    ['Mixing materials', '2 inputs · Planned'],
-    ['10D optimization', '10 inputs · Planned'],
+    ['Mixing materials', '1 input · Notebook'],
+    ['10D optimization', '10 inputs · Notebook'],
   ]);
   const html = tabsHtml('mixing');
   assert.ok(html.startsWith('<div role="tablist" aria-label="Problems"'));
@@ -61,7 +61,7 @@ test('S2: the vial strip: five vials (1, 3, 7, 15, 30 ml), labels, the target vi
   for (let i = 1; i < 5; i++) assert.ok(heights[i] > heights[i - 1]);
   assert.ok(heights[5] > heights[2] && heights[5] < heights[3]);
   assert.ok(headerHtml(PROBLEMS[0]).includes('<svg class="vial-strip"'));
-  assert.ok(headerHtml(PROBLEMS[1]).includes('Visual placeholder: Mixing materials') && !headerHtml(PROBLEMS[1]).includes('vial-strip'));
+  assert.ok(!headerHtml(PROBLEMS[1]).includes('placeholder') && !headerHtml(PROBLEMS[1]).includes('vial-strip') && !headerHtml(PROBLEMS[1]).includes('<figure'));
 });
 
 test('S3: seven Define tiles and three Initialize tiles, with the values of the lab configuration', async () => {
@@ -155,20 +155,20 @@ test('S4: the Method section: chips from the registries and the note', async () 
   assert.ok(html.includes('Illustrative. With no tests the model has no data, so it has no preference.'));
 });
 
-test('S5: planned problems get the sage band with "To come" tiles, no Method figure and no lab button', async () => {
+test('S5: a notebook problem shows its header, the Colab section and the page-end links; no Define row, figure or lab button', async () => {
   const { panelHtml } = await import('../src/site/problem-panel.js');
-  for (const p of PROBLEMS.filter((x) => x.status === 'planned')) {
+  const nb = PROBLEMS.filter((x) => x.status === 'notebook');
+  assert.deepEqual(nb.map((p) => p.id), ['mixing', 'tenD']);
+  for (const p of nb) {
     const html = panelHtml(p);
-    assert.ok(html.includes('<section class="planned-band"') && html.includes('A planned problem, selected'));
-    assert.equal((html.match(/<li class="tile">/g) || []).length, 7);
-    assert.equal((html.match(/class="tile-value todo">To come</g) || []).length, 6);
-    assert.ok(html.includes(`<span class="tile-value">${p.inputs} inputs</span>`));
-    assert.ok(!html.includes('method-svg') && !html.includes('Open the lab'));
-    assert.ok(html.includes('Visual placeholder:'));
+    assert.ok(html.includes(`<h2 id="problemTitle">${p.title}</h2>`) && html.includes(`<p class="problem-desc">${p.description}</p>`));
+    assert.ok(html.includes('<section class="nb-section"') && html.includes('id="nextStep"') && html.includes('Back to the main page'));
+    assert.ok(!html.includes('To come') && !/Planned/i.test(html) && !html.includes('placeholder'));
+    assert.ok(!html.includes('<li class="tile">') && !html.includes('method-svg') && !html.includes('Open the lab'));
   }
   const built = panelHtml(PROBLEMS[0]);
   assert.ok(built.includes('<a class="btn primary" href="lab/dilution.html">Open the lab</a>'));
-  assert.ok(!built.includes('planned-band'));
+  assert.ok(!built.includes('nb-section'));
 });
 
 test('Notebooks: Mixing materials and 10D get a "Run it in Colab" section; the built problem does not', async () => {
@@ -176,7 +176,7 @@ test('Notebooks: Mixing materials and 10D get a "Run it in Colab" section; the b
   const want = { mixing: ['color_mixing_fading.ipynb', 'Run it in Colab: two dyes that fade', 4], tenD: ['color_mixing_template.ipynb', 'Run it in Colab: a template for many inputs', 3] };
   for (const [id, [file, heading, nFig]] of Object.entries(want)) {
     const p = PROBLEMS.find((x) => x.id === id);
-    assert.equal(p.status, 'planned', 'the problem stays planned');
+    assert.equal(p.status, 'notebook');
     assert.equal(p.notebook.file, file);
     const html = panelHtml(p);
     assert.ok(html.includes(`<section class="nb-section" aria-labelledby="hNotebook-${id}">`) && html.includes(`<h3 id="hNotebook-${id}">${heading}</h3>`));

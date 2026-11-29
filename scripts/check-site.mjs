@@ -188,11 +188,14 @@ async function actProblems(page, url) {
   if (o.rows !== 1) bad.push(`at 390 px the tabs should stay on one row (${o.rows})`);
   if (o.side > 1) bad.push(`at 390 px the page scrolls sideways by ${o.side}px`);
   await page.setViewportSize({ width: 1280, height: 900 });
-  // S5: planned band, links, ?step=, narrow screens.
+  // S5: a notebook problem's panel, links, ?step=, narrow screens.
   await page.goto(url.replace(/\?.*/, '?problem=mixing'), { waitUntil: 'networkidle' });
-  if (!(await page.locator('.planned-band').isVisible()) || (await page.locator('.planned-band .tile-value.todo').count()) !== 6) bad.push('planned band with six "To come" tiles expected');
-  if ((await page.locator('#problemPanel .method-svg').count()) || (await page.locator('#problemPanel a.btn.primary:not(.nb-actions a)').count())) bad.push('a planned problem has no figure and no lab button');
-  // The "Run it in Colab" section of both planned problems: buttons, their URLs and 44 px, the images load, 2 per row
+  const nbText = await page.locator('#problemPanel').innerText();
+  if (/Planned|To come|placeholder/i.test(nbText) || (await page.locator('#problemPanel .tile-row, #problemPanel .tiles').count())) bad.push('a notebook problem has no Define row and no planned or placeholder text');
+  if (!(await page.locator('#problemPanel .nb-section').isVisible())) bad.push('a notebook problem shows its Colab section');
+  if ((await page.locator('#problemPanel .method-svg').count()) || (await page.locator('#problemPanel a.btn.primary:not(.nb-actions a)').count())) bad.push('a notebook problem has no figure and no lab button');
+  if (/Planned/.test(await page.locator('[role="tablist"]').innerText())) bad.push('no tab says Planned');
+  // The "Run it in Colab" section of both notebook problems: buttons, their URLs and 44 px, the images load, 2 per row
   // above 700 px and one column under it, no sideways scroll at 390 px.
   for (const [id, file, nFig] of [['mixing', 'color_mixing_fading.ipynb', 4], ['tenD', 'color_mixing_template.ipynb', 3]]) {
     await page.goto(url.replace(/\?.*/, `?problem=${id}`), { waitUntil: 'networkidle' });
@@ -238,17 +241,22 @@ async function actProblems(page, url) {
   return bad;
 }
 
-/** design.html: one link (the built problem), planned ones disabled, the visual follows hover and focus. */
+/** design.html: the built problem links to its lab, notebook problems to problems.html, the visual follows hover and focus. */
 async function actDesign(page) {
   const bad = [];
   if ((await page.locator('#problemList a[href="lab/dilution.html"]').count()) !== 1) bad.push('the dilution problem should link to its lab');
-  if ((await page.locator('#problemList [aria-disabled="true"]').count()) !== 2) bad.push('two planned problems should be aria-disabled');
+  if ((await page.locator('#problemList [aria-disabled]').count()) !== 0) bad.push('no problem should be aria-disabled');
+  for (const id of ['mixing', 'tenD']) if ((await page.locator(`#problemList a[href="problems.html?problem=${id}"]`).count()) !== 1) bad.push(`${id} should link to problems.html?problem=${id}`);
+  if (/Planned/.test(await page.locator('#problemList').innerText())) bad.push('no problem says Planned');
   await page.hover('.problem-item[data-id="mixing"]');
   if (!(await page.locator('#visual').innerText()).includes('Mixing materials')) bad.push('the visual should follow hover');
   await page.focus('.problem-item[data-id="tenD"]');
   if (!(await page.locator('#visual').innerText()).includes('10D optimization')) bad.push('the visual should follow focus');
-  await page.click('.problem-item[data-id="mixing"]', { force: true });
-  if (!page.url().endsWith('design.html')) bad.push('a planned problem should not navigate');
+  const designUrl = page.url();
+  await page.click('.problem-item[data-id="mixing"]');
+  await page.waitForLoadState('networkidle');
+  if (!page.url().endsWith('problems.html?problem=mixing') || (await page.locator('#problemTitle').innerText()) !== 'Mixing materials') bad.push(`the mixing item should open problems.html?problem=mixing (${page.url()})`);
+  await page.goto(designUrl, { waitUntil: 'networkidle' });
   await page.click('.problem-item[data-id="dilution"]');
   await page.waitForLoadState('networkidle');
   if (!page.url().endsWith('lab/dilution.html')) bad.push(`the dilution item should open the lab (${page.url()})`);
@@ -1203,7 +1211,13 @@ async function main() {
       const errs = [];
       page.on('console', (m) => { if (m.type() === 'error') errs.push(`console: ${m.text()}`); });
       page.on('pageerror', (e) => errs.push(`pageerror: ${e.message}`));
-      page.on('requestfailed', (r) => { if (r.url().startsWith(ORIGIN)) errs.push(`request failed: ${r.url()}`); });
+      // A notebook figure (lazy loaded) can be aborted when a check navigates away mid-load; actProblems checks
+      // separately that every figure loads, so only that abort is ignored.
+      page.on('requestfailed', (r) => {
+        if (!r.url().startsWith(ORIGIN)) return;
+        if (r.url().includes('/assets/notebooks/') && r.failure()?.errorText === 'net::ERR_ABORTED') return;
+        errs.push(`request failed: ${r.url()}`);
+      });
       page.on('response', (r) => { if (r.url().startsWith(ORIGIN) && r.status() >= 400) errs.push(`HTTP ${r.status()}: ${r.url()}`); });
       const label = `${p.name}/${v.tag}`;
       const res = await page.goto(url, { waitUntil: 'networkidle' });

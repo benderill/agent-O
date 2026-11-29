@@ -3,20 +3,21 @@
 //
 //   mode 'select' (problems.html): a list of buttons; the current one has aria-current="true". Click, Enter, Space or
 //     the arrow keys (Up/Down, Home/End) select; the selection is kept in the URL as ?problem=<id>.
-//   mode 'open' (design.html): a built problem is a link to its lab; a planned one is aria-disabled and not a link.
-//     The visual follows hover and focus.
+//   mode 'open' (design.html): a built problem is a link to its lab; a notebook problem is a link to its section on
+//     problems.html (?problem=<id>). The visual follows hover and focus.
 import { PROBLEMS } from './site.js';
 
-/** What each problem's visual will show (the placeholder's second line). */
+/** What a built problem's visual will show (the placeholder's second line). Notebook problems have none. */
 export const VISUALS = {
   dilution: 'It will show the color distance against the water volume.',
-  mixing: 'It will show a two-input heatmap.',
-  tenD: 'It will show a parallel-coordinates plot.',
 };
+
+/** Status words: 'built' or 'notebook'. */
+export const STATUS_LABEL = { built: 'Built', notebook: 'Notebook' };
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const inputs = (n) => `${n} input${n === 1 ? '' : 's'}`;
-const badge = (p) => `<span class="badge ${p.status}">${p.status === 'built' ? 'Built' : 'Planned'}</span>`;
+const badge = (p) => `<span class="badge ${p.status}">${STATUS_LABEL[p.status]}</span>`;
 const body = (p) => `<span class="p-head"><span class="p-title">${esc(p.title)}</span>${badge(p)}</span><span class="p-meta">${inputs(p.inputs)}</span><span class="p-blurb">${esc(p.blurb)}</span>`;
 
 /** The list's HTML. mode 'select' or 'open'; selected: the current problem's id. */
@@ -24,13 +25,14 @@ export function listHtml(mode, selected, problems = PROBLEMS) {
   const items = problems.map((p) => {
     if (mode === 'select') return `<li><button type="button" class="problem-item" data-id="${p.id}" aria-current="${p.id === selected}">${body(p)}</button></li>`;
     if (p.status === 'built' && p.lab) return `<li><a class="problem-item" data-id="${p.id}" href="${p.lab}">${body(p)}</a></li>`;
-    return `<li><span class="problem-item" data-id="${p.id}" role="link" aria-disabled="true" tabindex="0">${body(p)}</span></li>`;
+    return `<li><a class="problem-item" data-id="${p.id}" href="problems.html?problem=${p.id}">${body(p)}</a></li>`;
   });
   return `<ul class="problem-list">${items.join('')}</ul>`;
 }
 
-/** The visual placeholder for a problem (fixed 16:10 box). */
+/** The visual box for a problem (fixed 16:10): a placeholder for a built problem; a notebook problem's title and blurb. */
 export function visualHtml(p) {
+  if (p.status === 'notebook') return `<p class="ph-title">${esc(p.title)}</p><p class="ph-line">A Colab notebook. ${esc(p.blurb)}</p>`;
   return `<p class="ph-title">Visual placeholder: ${esc(p.title)}</p><p class="ph-line">${esc(VISUALS[p.id] || '')}</p>`;
 }
 

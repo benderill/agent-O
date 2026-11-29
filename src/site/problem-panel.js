@@ -1,7 +1,6 @@
 // The selected problem on problems.html, as HTML strings (no DOM), so the parts can be tested in Node.
-import { visualHtml } from './problem-list.js';
 import { vialStripSvg } from './vial-strip.js';
-import { defineTiles, initTiles, plannedDefineTiles, tilesHtml } from './problem-tiles.js';
+import { defineTiles, initTiles, tilesHtml } from './problem-tiles.js';
 import { nextStepHtml } from './step-nav.js';
 import { methodFigure } from './method-figure.js';
 import { LOG_AXIS_NOTE } from './water-axis.js';
@@ -10,9 +9,9 @@ import { getAcquisition } from '../acquisition/index.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-/** The header: the title (h2), one line of description, and the visual. */
+/** The header: the title (h2), one line of description, and (for the dilution problem) the vial strip. */
 export function headerHtml(p) {
-  const visual = p.id === 'dilution' ? `<div class="vial-strip-wrap">${vialStripSvg()}</div>` : `<figure class="visual-ph problem-visual-ph">${visualHtml(p)}</figure>`;
+  const visual = p.id === 'dilution' ? `<div class="vial-strip-wrap">${vialStripSvg()}</div>` : '';
   return `<header class="problem-head">
     <h2 id="problemTitle">${esc(p.title)}</h2>
     <p class="problem-desc">${esc(p.description || p.blurb)}</p>
@@ -56,10 +55,9 @@ export function methodHtml({ showTruth = false } = {}) {
 /** The steps ?step= can point at: the heading to scroll to and the step number for "Next". */
 export const STEP_TARGETS = { define: { id: 'hDefine', n: 1 }, initialize: { id: 'hInitialize', n: 2 } };
 
-/** The sage band for a planned problem: its seven Define tiles, "To come" where nothing is decided. */
 export const COLAB_BASE = 'https://colab.research.google.com/github/benderill/agent-O/blob/main/downloads/';
 
-/** A planned problem's "Run it in Colab" section (p.notebook): heading, paragraphs, figures, note, two buttons. */
+/** A notebook problem's "Run it in Colab" section (p.notebook): heading, paragraphs, figures, note, two buttons. */
 export function notebookHtml(p) {
   const nb = p.notebook;
   if (!nb) return '';
@@ -71,17 +69,6 @@ export function notebookHtml(p) {
       <p class="nb-note">${esc(nb.note)}</p>
       <div class="nb-actions"><a class="btn primary" href="${COLAB_BASE}${esc(nb.file)}" target="_blank" rel="noopener">Open in Colab<span class="ext" aria-label="(opens in a new tab)">↗</span></a><a class="btn" href="downloads/${esc(nb.file)}" download>Download notebook</a></div>
     </section>`;
-}
-
-export function plannedHtml(p) {
-  return `<section class="planned-band" aria-labelledby="hPlanned">
-    <div class="inner">
-      <p class="kicker planned-kicker">A planned problem, selected</p>
-      <h3 id="hPlanned">${esc(p.title)} <span class="row-sub">Planned</span></h3>
-      ${tilesHtml(plannedDefineTiles(p), '1 Define, planned')}
-      ${notebookHtml(p)}
-    </div>
-  </section>`;
 }
 
 /** The bottom: "Open the lab" for a built problem, then the page-end nav every site page has: the next step and
@@ -99,6 +86,6 @@ export function linksHtml(p, step) {
 
 /** The whole panel for problem `p`; step is the ?step= value (or null). */
 export function panelHtml(p, step = null) {
-  if (p.status !== 'built') return `<div class="inner">${headerHtml(p)}</div>${plannedHtml(p)}${linksHtml(p, step)}`;
+  if (p.status === 'notebook') return `<div class="inner">${headerHtml(p)}${notebookHtml(p)}</div>${linksHtml(p, step)}`;
   return `<div class="inner">${headerHtml(p)}${rowsHtml()}${methodHtml()}</div>${linksHtml(p, step)}`;
 }
