@@ -154,3 +154,28 @@ test('S4: the Method section: chips from the registries and the note', async () 
   assert.ok(html.includes('<input type="checkbox" id="spoiler"> Reveal the true curve (spoiler)'));
   assert.ok(html.includes('Illustrative. With no tests the model has no data, so it has no preference.'));
 });
+
+test('S5: planned problems get the sage band with "To come" tiles, no Method figure and no lab button', async () => {
+  const { panelHtml } = await import('../src/site/problem-panel.js');
+  for (const p of PROBLEMS.filter((x) => x.status === 'planned')) {
+    const html = panelHtml(p);
+    assert.ok(html.includes('<section class="planned-band"') && html.includes('A planned problem, selected'));
+    assert.equal((html.match(/<li class="tile">/g) || []).length, 7);
+    assert.equal((html.match(/class="tile-value todo">To come</g) || []).length, 6);
+    assert.ok(html.includes(`<span class="tile-value">${p.inputs} inputs</span>`));
+    assert.ok(!html.includes('method-svg') && !html.includes('Open the lab'));
+    assert.ok(html.includes('Visual placeholder:'));
+  }
+  const built = panelHtml(PROBLEMS[0]);
+  assert.ok(built.includes('<a class="btn primary" href="lab/dilution.html">Open the lab</a>'));
+  assert.ok(!built.includes('planned-band'));
+});
+
+test('S5: the Next line follows ?step=; both step headings exist for the built problem', async () => {
+  const { panelHtml, linksHtml, STEP_TARGETS } = await import('../src/site/problem-panel.js');
+  assert.ok(linksHtml(PROBLEMS[0], null).includes('Next: <a href="problems.html?step=initialize">2 Initialize</a>'));
+  assert.ok(linksHtml(PROBLEMS[0], 'define').includes('Next: <a href="problems.html?step=initialize">2 Initialize</a>'));
+  assert.ok(linksHtml(PROBLEMS[0], 'initialize').includes('Next: <a href="model.html">3 Choose your model</a>'));
+  const html = panelHtml(PROBLEMS[0], 'define');
+  for (const t of Object.values(STEP_TARGETS)) assert.ok(html.includes(`<h3 id="${t.id}">`));
+});

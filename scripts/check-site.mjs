@@ -186,6 +186,26 @@ async function actProblems(page, url) {
   if (o.rows !== 1) bad.push(`at 390 px the tabs should stay on one row (${o.rows})`);
   if (o.side > 1) bad.push(`at 390 px the page scrolls sideways by ${o.side}px`);
   await page.setViewportSize({ width: 1280, height: 900 });
+  // S5: planned band, links, ?step=, narrow screens.
+  await page.goto(url.replace(/\?.*/, '?problem=mixing'), { waitUntil: 'networkidle' });
+  if (!(await page.locator('.planned-band').isVisible()) || (await page.locator('.planned-band .tile-value.todo').count()) !== 6) bad.push('planned band with six "To come" tiles expected');
+  if ((await page.locator('#problemPanel .method-svg').count()) || (await page.locator('#problemPanel a.btn.primary').count())) bad.push('a planned problem has no figure and no lab button');
+  await page.goto(url.replace(/\?.*/, '?step=initialize'), { waitUntil: 'networkidle' });
+  const s = await page.evaluate(() => ({ here: document.querySelector('.row-head.here h3')?.id, tag: !document.querySelector('.row-head.here .here-tag')?.hidden, top: Math.round(document.getElementById('hInitialize').getBoundingClientRect().top) }));
+  if (s.here !== 'hInitialize' || !s.tag) bad.push(`?step=initialize should highlight 2 Initialize (${JSON.stringify(s)})`);
+  if (s.top < 0 || s.top > 120) bad.push(`?step=initialize should scroll to 2 Initialize (top ${s.top})`);
+  if (!(await page.locator('.problem-links .next-line').innerText()).startsWith('Next: 3 Choose your model')) bad.push('Next line for step 2');
+  await page.goto(url, { waitUntil: 'networkidle' });
+  if ((await page.evaluate(() => document.querySelector('.row-head.here h3')?.id)) !== 'hDefine') bad.push('?step=define should highlight 1 Define');
+  if ((await page.locator('.problem-links a.btn.primary').getAttribute('href')) !== 'lab/dilution.html') bad.push('Open the lab should link to lab/dilution.html');
+  await page.setViewportSize({ width: 390, height: 860 });
+  const n = await page.evaluate(() => {
+    const row = document.querySelector('.tiles-7');
+    const scroller = row.parentElement;
+    return { tile: Math.round(row.children[0].getBoundingClientRect().width), scrolls: scroller.scrollWidth > scroller.clientWidth, side: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+  });
+  if (n.tile < 150 || !n.scrolls || n.side > 1) bad.push(`390 px: tiles ${n.tile}px, row scrolls ${n.scrolls}, page sideways ${n.side}px`);
+  await page.setViewportSize({ width: 1280, height: 900 });
   return bad;
 }
 

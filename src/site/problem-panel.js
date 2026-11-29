@@ -1,7 +1,8 @@
 // The selected problem on problems.html, as HTML strings (no DOM), so the parts can be tested in Node.
 import { visualHtml } from './problem-list.js';
 import { vialStripSvg } from './vial-strip.js';
-import { defineTiles, initTiles, tilesHtml } from './problem-tiles.js';
+import { defineTiles, initTiles, plannedDefineTiles, tilesHtml } from './problem-tiles.js';
+import { nextStepHtml } from './step-nav.js';
 import { methodFigure } from './method-figure.js';
 import { getSurrogate } from '../surrogates/index.js';
 import { getAcquisition } from '../acquisition/index.js';
@@ -21,7 +22,7 @@ export function headerHtml(p) {
 /** A titled row: "1 Define" with its subtitle, then the tiles. id: the heading's id (for ?step=). */
 export function rowHtml(id, title, subtitle, tiles) {
   return `<section class="tile-row" aria-labelledby="${id}">
-    <div class="row-head"><h3 id="${id}">${esc(title)}</h3><span class="row-sub">${esc(subtitle)}</span></div>
+    <div class="row-head"><h3 id="${id}">${esc(title)}</h3><span class="row-sub">${esc(subtitle)}</span><span class="here-tag" hidden>You are here</span></div>
     ${tilesHtml(tiles, title)}
   </section>`;
 }
@@ -43,15 +44,36 @@ export function methodHtml({ showTruth = false } = {}) {
     <div class="row-head method-head"><div><h3 id="hMethod">Method</h3> <span class="row-sub">Build a model by searching the space with an acquisition function</span></div>
       <label class="check"><input type="checkbox" id="spoiler"${showTruth ? ' checked' : ''}> Reveal the true curve (spoiler)</label></div>
     <div class="method-card">
-      <div id="methodFig">${methodFigure({ showTruth })}</div>
+      <div class="method-fig-scroll" id="methodFig" role="region" aria-label="Method figure" tabindex="0">${methodFigure({ showTruth })}</div>
       ${chipsHtml(0)}
       <p class="note">Illustrative. With no tests the model has no data, so it has no preference.</p>
     </div>
   </section>`;
 }
 
-/** The whole panel for problem `p`. */
-export function panelHtml(p) {
-  if (p.status !== 'built') return headerHtml(p);
-  return headerHtml(p) + rowsHtml() + methodHtml();
+/** The steps ?step= can point at: the heading to scroll to and the step number for "Next". */
+export const STEP_TARGETS = { define: { id: 'hDefine', n: 1 }, initialize: { id: 'hInitialize', n: 2 } };
+
+/** The sage band for a planned problem: its seven Define tiles, "To come" where nothing is decided. */
+export function plannedHtml(p) {
+  return `<section class="planned-band" aria-labelledby="hPlanned">
+    <div class="inner">
+      <p class="kicker planned-kicker">A planned problem, selected</p>
+      <h3 id="hPlanned">${esc(p.title)} <span class="row-sub">Planned</span></h3>
+      ${tilesHtml(plannedDefineTiles(p), '1 Define, planned')}
+    </div>
+  </section>`;
+}
+
+/** The bottom links: "Open the lab" for a built problem, and the next step. */
+export function linksHtml(p, step) {
+  const n = STEP_TARGETS[step] ? STEP_TARGETS[step].n : 1;
+  const lab = p.status === 'built' && p.lab ? `<a class="btn primary" href="${p.lab}">Open the lab</a>` : '';
+  return `<nav class="problem-links" aria-label="Next">${lab}<p class="next-line">${nextStepHtml(n)}</p></nav>`;
+}
+
+/** The whole panel for problem `p`; step is the ?step= value (or null). */
+export function panelHtml(p, step = null) {
+  if (p.status !== 'built') return `<div class="inner">${headerHtml(p)}</div>${plannedHtml(p)}<div class="inner">${linksHtml(p, step)}</div>`;
+  return `<div class="inner">${headerHtml(p)}${rowsHtml()}${methodHtml()}${linksHtml(p, step)}</div>`;
 }

@@ -14,8 +14,8 @@ follow-up commit).
 | S1 | Page shell: hero, tablist with keyboard and ?problem=, selected problem header | 02d79d5 | None. |
 | S2 | Vial strip (src/site/vial-strip.js) | 00b1642 | None. |
 | S3 | Define and Initialize tiles from DILUTION_LAB | 3429df0 | None. |
-| S4 | Method figure (src/site/method-figure.js), chips, spoiler | (next commit) | Only the prior is wired on the page; the posterior path is tested but not shown. |
-| S5 | Planned-problem band, bottom links, ?step=, narrow screens | | |
+| S4 | Method figure (src/site/method-figure.js), chips, spoiler | 141a9d5 | Only the prior is wired on the page; the posterior path is tested but not shown. |
+| S5 | Planned-problem band, bottom links, ?step=, narrow screens | (next commit) | None. |
 | S6 | design.html check, screenshots, report | | |
 
 ## Decisions
@@ -33,3 +33,7 @@ follow-up commit).
 11. **The true curve is the lab camera's ΔE** (the color model against the target vial; a test checks it equals `readCamera`). It is drawn only while the spoiler is ticked; unticked, the figure is redrawn without it.
 12. **Sample curves differ by dash pattern** (solid, dashed, dotted) as well as color, and the mean is thicker and labelled directly.
 13. **The figure caption "the first tests are picked at random"** is kept word for word as asked, although the lab's default start is a fixed spread (see decision 6). For you to confirm.
+14. **A planned problem shows no lab button.** Item 7 of the brief says a disabled "Planned" button, item 8 says no lab button for a planned problem; the more specific item 8 was followed. The tab and the band already say "Planned".
+15. **The panel is no longer inside `.inner`**, so the planned band can run the full width like the mockup; each part wraps itself in `.inner`.
+16. **?step=** highlights the row heading (pale blue behind the heading plus a "You are here" tag, so not by color alone) and scrolls to it on the first load only. It stays when you change tabs; a planned problem has no rows, so nothing is highlighted there. Without ?step= nothing is highlighted and "Next" is step 2.
+17. **On screens under 700 px the Method figure keeps a 600 px width and scrolls inside its card** (a focusable region), because at 390 px its labels were about 6 px tall.
