@@ -19,7 +19,7 @@ in CI on Node 22, by a last-digit difference (docs/open-issues.md). They are lef
 | M5 | Calculation panel | fa83230 | None. |
 | M6 | Hyperparameters | 4cb452a | None. |
 | M7 | Check yourself | fce3d19 | None. |
-| M8 | Narrow screens, checks, report | (follow-up commit) | Decision 13 is for you to decide. |
+| M8 | Narrow screens, checks, report | a8e8622 | Decision 13 is for you to decide. |
 
 ## Decisions
 

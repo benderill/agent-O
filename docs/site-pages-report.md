@@ -151,7 +151,7 @@ model.html is now the real page, built in steps M1 to M8; steps, commits and dec
 
 Checked in the browser at 1280, 1024, 768 and 390 px (no sideways scroll; blocks stack under 800 px; no text under
 11 px at 390 px), with the keyboard only (adding, moving and removing tests, x*, the quiz) and with reduced motion.
-Screenshots: ,  (Sobol and a test at 12 ml) and  (90% reached).
+Screenshots: `site-model-{1280,390}.png`, `site-model-picked-*` (Sobol and a test at 12 ml) and `site-model-90-*` (90% reached).
 
 **What I am least sure about: the step numbers in the code window.** The Python file, kept verbatim as asked, numbers
 its blocks 1, 2, 3 (k*), 4 (Cholesky), 6/7 and 8; the flowchart numbers them 1, 2, 3 (Cholesky), 4 (k*), 5, 6, 7. The
